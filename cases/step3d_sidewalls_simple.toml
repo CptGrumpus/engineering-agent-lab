@@ -45,6 +45,31 @@
 #   P6 About 1.1-1.4 s per iteration at level 1 and 1.4-1.8 s at 1.41, slower than the 0.78-1.09 s of a free machine
 #      (24 threads busy with the roller run). The 2D stages take 15-25 min. At 6,000-12,000 iterations: 2-5 h at
 #      level 1 and 3-6 h at 1.41. If the floor stays, the cap: about 7 h and 9-10 h.
+#
+# Results (run 20261128-141346_step3d_sidewalls_simple, 14:13-17:32): STOPPED before either point finished. At 17:32
+# the user needed the machine ("can we free up half my cpu ... if we lose progress that's ok I'll run everything
+# tonight"); the two MPI jobs were stopped (kill -TERM on mpirun), so both points failed (3D stage exit 22) and no final
+# fields exist. The harness kept each point's solver logs and probe files; every number below comes from
+# scripts/step3d_simple_partial.py on them. Level 1 reached iteration 5,586 of stage 2, level 1.41 3,610.
+#   P1 Not evaluable (no final fields). The 2D stages converged as before.
+#   P2 Not settled, leaning to FAIL on `converged`, PASS on `continuity`. Continuity fell under its 1e-6 limit on both
+#      levels (level 1: 9.0e-7 at 5,000 and 5,586; level 1.41: 9.3e-7 at 3,000, 8.2e-7 at 3,610), where SIMPLEC sat
+#      at 4-7e-6 for 10,000 iterations: 5-7 x lower. But level 1's p residual levelled: 3.9e-5 at 3,000, 3.2e-5 at
+#      4,000, 3.4e-5 at 5,000, 2.9e-5 at 5,586 (target 1e-6), so SIMPLE does not clear the floor in p either; Uz still
+#      fell (4.7e-5, 2.6e-5, 1.7e-5, 1.5e-5; target 2e-7). Level 1.41's p was still falling (3.3e-5 at 3,000, 2.8e-5
+#      at 3,610).
+#   P3 Holding so far: the probe recovery converges on SIMPLEC's, 0.13241 against 0.13238 at the same iteration on
+#      level 1 (5,550-5,600), 0.13231 against 0.13198 on level 1.41 (3,600), approaching from above.
+#   P4 Part: the jitter under the lip shrank but did not go. Over the last 1,000 iterations the probe 18 mm from the
+#      side wall moves 6.7 x mid-span's range on level 1 (SIMPLEC at 3,000: 10.8 x), detrended std 7.8 x (10.4 x);
+#      range 2.2e-4 U_ref (SIMPLEC 2.9e-4). Level 1.41: 12.2 x and 8.0 x.
+#   P5 FAILED: the p residual fell a decade in about 1,000-1,500 iterations to 3,000, then levelled (above).
+#   P6 FAILED, slower: 2.0 s per iteration on level 1 and 3.0 s on 1.41 (predicted 1.1-1.4 and 1.4-1.8), sharing the
+#      machine with the roller run, the bracket study and scratch solves.
+# What it shows so far: part 2's SIMPLE brings the 3D side-wall step under part 2's continuity limit, which SIMPLEC
+# never did, and gives the same recovery; the pressure residual still stalls, at about 3e-5. The verdicts stay
+# unverified. To be rerun overnight with the machine free (the user's plan); if p stays at its floor to the cap, the
+# floor belongs to the mesh in the stagnant corner behind the step face, not to the coupling (P2's other branch).
 
 [case]
 name = "step3d_sidewalls_simple"

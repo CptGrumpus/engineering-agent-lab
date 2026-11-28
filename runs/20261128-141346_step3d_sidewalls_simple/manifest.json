@@ -1,0 +1,158 @@
+{
+  "run_id": "20261128-141346_step3d_sidewalls_simple",
+  "case_name": "step3d_sidewalls_simple",
+  "model": "openfoam_step3d_rans",
+  "case_source": "cases/step3d_sidewalls_simple.toml",
+  "case_sha256": "db31915ef21b46c134ed43756c5c4d7f9c83bdd76a3d4620c0b79180d66d3a1a",
+  "model_sources_sha256": {
+    "models/cfd/step_openfoam.py": "0419106c775cd31094b8c33d10b0510b5f0f74be06a601c19ba88f2e07a36649",
+    "models/cfd/run_step.sh": "e60924f47b6f0b24d2c573659e9a93509b764a67df1bf80da4fd01569ae759e6",
+    "models/cfd/step3d_openfoam.py": "9d44db9d2576c815864cfcdfe409c55dbf4cc255f254b9427176c6b4d4234d68",
+    "models/cfd/run_step3d.sh": "dc34f0e2afa0dbed5837f8967e97422fae70f48f3b044753f46988d2b6e477cb"
+  },
+  "rerun_of": null,
+  "started_utc": "2026-11-28T19:13:46+00:00",
+  "environment": {
+    "python": "3.14.10",
+    "python_executable": "<repo>\\.venv\\Scripts\\python.exe",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "machine": "AMD64",
+    "packages": {
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "matplotlib": "3.11.2",
+      "cadquery": "2.8.0"
+    },
+    "git": {
+      "commit": "3d129a53b1d49f184e7249ae325e986607c4bcfd",
+      "dirty": false
+    },
+    "tools": {
+      "openfoam_bashrc": "/opt/openfoam14/etc/bashrc"
+    }
+  },
+  "numerics": {
+    "residual_p": 1e-06,
+    "residual_U": 2e-07,
+    "residual_turb": 2e-06,
+    "max_iterations": 20000,
+    "stage1_iterations": 300,
+    "max_iterations_2d": 80000,
+    "stage1_iterations_2d": 500,
+    "consistent": false,
+    "relax_p": 0.3,
+    "relax_U": 0.7,
+    "relax_turb": 0.5,
+    "p_rel_tol": 0.01,
+    "n_procs": 6,
+    "probe_interval": 50,
+    "solver_timeout_s": 50400,
+    "parallel_points": 2,
+    "stall_probes_m": [
+      [
+        0.000961606347063,
+        0.0122909748197,
+        0.0569548958099
+      ],
+      [
+        0.000961606347063,
+        0.0122909748197,
+        0.008545996323
+      ],
+      [
+        0.000961606347063,
+        0.0122909748197,
+        0.07409388898
+      ]
+    ]
+  },
+  "points": [
+    {
+      "label": "p00_spanwise_level-1",
+      "parameters": {
+        "step_height_m": 0.0127,
+        "inlet_height_ratio": 8.0,
+        "reynolds_number_h": 37500.0,
+        "inlet_velocity_m_per_s": 40.91,
+        "inlet_velocity_2d_m_per_s": 41.95,
+        "reference_velocity_m_per_s": 44.2,
+        "upstream_length_m": 1.153,
+        "downstream_length_over_h": 50.0,
+        "inlet_turbulence_intensity": 0.01,
+        "inlet_viscosity_ratio": 10.0,
+        "mesh_level": 0.5,
+        "turbulence_model": "kOmegaSST",
+        "half_span_m": 0.0755,
+        "side_wall": 1.0,
+        "spanwise_level": 1.0,
+        "side_wall_start_m": -1.153
+      },
+      "status": "failed",
+      "derived": {
+        "nu_m2_per_s": 1.4969066666666669e-05,
+        "cells": 566400,
+        "cells_2d": 17700,
+        "nz": 32,
+        "y1_m": 6e-06,
+        "y1z_m": 6e-06,
+        "growth_z": 1.2925282580217856,
+        "dz_mid_m": 0.017091992645836968,
+        "dx_lip_m": 0.000635,
+        "side_wall_split": null
+      },
+      "solver": {
+        "success": false,
+        "message": "3D stage failed (exit 22) ",
+        "nfev": null
+      },
+      "failure_tails": [
+        "case2d/log.foamRun"
+      ]
+    },
+    {
+      "label": "p01_spanwise_level-1.4142",
+      "parameters": {
+        "step_height_m": 0.0127,
+        "inlet_height_ratio": 8.0,
+        "reynolds_number_h": 37500.0,
+        "inlet_velocity_m_per_s": 40.91,
+        "inlet_velocity_2d_m_per_s": 41.95,
+        "reference_velocity_m_per_s": 44.2,
+        "upstream_length_m": 1.153,
+        "downstream_length_over_h": 50.0,
+        "inlet_turbulence_intensity": 0.01,
+        "inlet_viscosity_ratio": 10.0,
+        "mesh_level": 0.5,
+        "turbulence_model": "kOmegaSST",
+        "half_span_m": 0.0755,
+        "side_wall": 1.0,
+        "spanwise_level": 1.4142,
+        "side_wall_start_m": -1.153
+      },
+      "status": "failed",
+      "derived": {
+        "nu_m2_per_s": 1.4969066666666669e-05,
+        "cells": 796500,
+        "cells_2d": 17700,
+        "nz": 45,
+        "y1_m": 6e-06,
+        "y1z_m": 4.242681374628766e-06,
+        "growth_z": 1.19917134543087,
+        "dz_mid_m": 0.0125433945021433,
+        "dx_lip_m": 0.000635,
+        "side_wall_split": null
+      },
+      "solver": {
+        "success": false,
+        "message": "3D stage failed (exit 22) ",
+        "nfev": null
+      },
+      "failure_tails": [
+        "case2d/log.foamRun"
+      ]
+    }
+  ],
+  "study": "step_flow_3d",
+  "status": "failed",
+  "finished_utc": "2026-11-28T22:32:57+00:00"
+}
