@@ -8,6 +8,7 @@ roller_halfspace.py, which has no end face at all) and compares it with the exac
 from the drawing of the crown alone.
 
     python scripts/roller_crown_layers.py            # about 15 minutes
+    python scripts/roller_crown_layers.py 0.025:1.4  # chosen end layer (mm) : growth pairs only
 
 Written 2026-11-28 after roller_fe_mesh's 0.06 mm point read 724 MPa 0.46 mm from the end (0.2 mm end layer).
 """
@@ -44,12 +45,14 @@ def end_max(r) -> float:
     return float(pz[yc > 12.0].max())
 
 
-def main() -> int:
+def main(argv: list[str]) -> int:
+    pairs = [tuple(float(v) for v in a.split(":")) for a in argv] or [
+        (0.2, 1.3), (0.1, 1.3), (0.05, 1.3), (0.1, 1.2), (0.05, 1.2), (0.025, 1.2), (0.05, 1.15)]
     ex = H.solve(P, drop_um=R3.drop_um, **GRID)
     print(f"exact crown: peak {ex['peak_MPa']:.1f} MPa at {ex['peak_y_mm']:.3f} mm from mid-length; "
           f"largest beyond 12 mm {end_max(ex):.1f}")
     print("end layer  growth  layers (roller + beyond)  peak MPa  at mm   vs exact  largest beyond 12 mm")
-    for h, g in [(0.2, 1.3), (0.1, 1.3), (0.05, 1.3), (0.1, 1.2), (0.05, 1.2), (0.025, 1.2), (0.05, 1.15)]:
+    for h, g in pairs:
         f, nr, nb = fe_profile(h, g)
         r = H.solve(P, drop_um=f, **GRID)
         print(f"{h:9.3f}  {g:6.2f}  {nr:7d} + {nb:<14d}  {r['peak_MPa']:8.1f}  {r['peak_y_mm']:6.3f}  "
@@ -58,4 +61,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv[1:]))

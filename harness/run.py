@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import shutil
 import traceback
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -158,9 +159,20 @@ def run_case(case_path: str | Path, runs_root: str | Path = "runs", rerun_of: st
         log.error("backend prepare failed\n%s", traceback.format_exc())
         manifest["prepare_error"] = f"{type(e).__name__}: {e}"
 
-    for label, params in expand_points(case):
-        manifest["points"].append(execute_point(study, backend, case, label, params, run_dir, log,
-                                                prepared))
+    points = expand_points(case)
+    workers = min(max(1, int(case["numerics"].get("parallel_points", 1))), len(points))
+    if workers > 1:
+        # numerics.parallel_points: run up to that many points at once (each solve works in its own temporary
+        # folder); the manifest keeps the case's point order
+        log.info("running up to %d points at once (numerics.parallel_points)", workers)
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = [pool.submit(execute_point, study, backend, case, label, params, run_dir, log, prepared)
+                       for label, params in points]
+            manifest["points"] = [f.result() for f in futures]
+    else:
+        for label, params in points:
+            manifest["points"].append(execute_point(study, backend, case, label, params, run_dir, log,
+                                                    prepared))
     if backend is not None:
         backend.close()
 

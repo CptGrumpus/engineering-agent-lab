@@ -49,6 +49,23 @@ def test_full_pipeline_passes_and_reproduces(tmp_path):
     assert read_json(new_dir / "manifest.json")["rerun_of"] == run_dir.name
 
 
+def test_parallel_points_match_a_serial_run(tmp_path):
+    """numerics.parallel_points runs points at once; the manifest keeps the case order and every point's evidence
+    is byte-identical to a serial run's."""
+    serial = run_case(small_case(tmp_path), runs_root=tmp_path / "serial")
+    (tmp_path / "p").mkdir()
+    par = run_case(small_case(tmp_path / "p", extra_edit=lambda s: s.replace(
+        'method = "DOP853"', 'method = "DOP853"\nparallel_points = 3')), runs_root=tmp_path / "parallel")
+    ms, mp = read_json(serial / "manifest.json"), read_json(par / "manifest.json")
+    assert mp["numerics"]["parallel_points"] == 3 and mp["status"] == "completed"
+    assert [p["label"] for p in mp["points"]] == [p["label"] for p in ms["points"]]
+    for p in ms["points"]:
+        a = (serial / "points" / p["label"] / "timeseries.csv").read_bytes()
+        assert a == (par / "points" / p["label"] / "timeseries.csv").read_bytes()
+    assert "running up to 3 points at once" in (par / "run.log").read_text(encoding="utf-8")
+    assert verify_run(par)["status"] == "PASS"
+
+
 def test_verification_catches_wrong_model(tmp_path):
     """Corrupt the stored response by 0.1 % (e.g. a units or stiffness slip)."""
     run_dir = run_case(small_case(tmp_path, "[0.5]"), runs_root=tmp_path / "runs")
