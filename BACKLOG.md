@@ -201,6 +201,25 @@ Done today, each with predictions committed first, runs scored, page section, fi
   from `scripts/step3d_stall_summary.py`. Page 19
   updated; verdicts stay unverified. **Open (offer to the user, not started):** the same run to 3,000 with part 2's
   SIMPLE (consistent no, relax_p 0.3), about 1 h, to test whether the floor clears. Nothing runs now.
+- **Update (14:15, 2026-11-28; from date):** pushed at the user's request (f0ae6d7..1bc022f, coordinated with the
+  dashboard session; CI tests and Pages passed, both new charts live). Then the user approved every open item ("let's
+  do all of the items above, try to run them in parallel"). **Two runs, detached through WMI since 14:13**, cases and
+  predictions committed first (3d129a5), both using the new `numerics.parallel_points` (harness/run.py):
+  - `cases/step3d_sidewalls_simple.toml` (run 20261128-141346; cmd.exe PID 77216; log scratchpad `step_simple.log`):
+    step3d_sidewalls with part 2's SIMPLE in the 3D stage, both spanwise levels at once, 6 ranks each, cap 20,000.
+    Predicted: the floor clears (a coin flip), 2-6 h; at the cap 7-10 h. The 1 h "to 3,000" version offered earlier
+    could not have told the floor from SIMPLE's slower rate, so it runs to its targets.
+  - `cases/roller_fe_fine.toml` (run 20261128-141345; cmd.exe PID 91020; log scratchpad `roller_fine.log`): in-plane
+    0.08 / 0.06 / 0.045 mm, each with the crown drawn finely (0.025 mm end layer, growth 1.4), three approach steps,
+    all three at once (71.5 k / 95.7 k / 132.9 k nodes; three ccx at about 2.3 GB each). The offered 6-10 h was
+    wrong (about 40 h with growth 1.2); predicted 11-16 h, ending with the 0.045 mm point. It locates the FE peak at
+    every mesh. contact_integral will still fail (edge smearing), so the half-space 617 MPa stays the design number.
+  When they land: score both, then pages 10 and 19 and the dashboard session (it holds both results until scored).
+  The other items: the crack-plane render was already done (c7fdac0, 2026-11-27, page 24 part 2; the line under
+  study 24 part 2 was stale). Three items are blocked on the user. Study 28 part 3 needs AISC 358 in
+  `references/aisc/a358/`, which is still empty. Study I (welded T-joint, the study-24 CAD row) needs DNV-RP-C203:
+  the current edition (2019-09, amended 2021-09) needs a DNV Veracity sign-in, and the free copies online are old
+  editions on unofficial hosts, so they are not used. The bracket arm CAD (4/21/22) needs the client's clamp detail.
 - Pushes: the dashboard session pushes with the user's approval; check `git log origin/main..HEAD` before any push of
   your own (memory shared-git-index).
 
@@ -228,7 +247,7 @@ change:
 | 27 enclosure | 3D CFD boxes | **Done (2026-11-27), as drawn (no fins: the study has none):** extruded housing with bosses, end caps, gland, board on standoffs, U1, C1, screws, STEP (models/cad/enclosure.py) | none (visual, drawing); fins would be a redesign |
 | 11/15 cold plate | CFD channel | **Done (2026-11-27), single passage:** base with the passage, manifold wells, drilled ports, brazed cover, fittings, components, STEP (models/cad/cold_plate.py); the hot spot near the side walls measured in study 11 part 2 | a serpentine version would change the pressure drop (study 5), not built |
 | 25 O-ring | axisymmetric (right) | **Done (2026-11-27):** flange with groove and tapped holes, free O-ring, 6 mm cover, M6 screws and washers, STEP (models/cad/oring_cover.py); squeeze overlap and thread engagement measured against hand formulas | none (visual, drawing); the cover's stiffness checked in part 2 |
-| 24 cracked plate | 2D, 3D surface crack | weld toe of a T-joint (with weld fatigue I) | crack initiation site, life |
+| 24 cracked plate | 2D, 3D surface crack | weld toe of a T-joint (with weld fatigue I). **Waits on the user (2026-11-28):** study I needs DNV-RP-C203, which now needs a DNV Veracity sign-in | crack initiation site, life |
 | 20 motor | 2D EM | **Done (2026-11-27):** stator core with the drawing's three ears, nine OD notches and 48 slots, slot windings and end-winding rings, rotor core with V pockets and two hub keys, 16 magnets, STEP (models/cad/prius_motor.py, portfolio/cad/prius_motor_rev5.step, 2.8 MB with instanced windings and magnets); **end turns (2026-11-28, user via the dashboard session):** the 24 coils' end turns wired from the analysed model's slot phases, crowns at the teardown's 1.5 in (the ring had used the machine file's 19.4 mm), concentric pairs in three radial tiers [synthetic], exact hand volumes (1.5e-8), copper 6.57 kg from the turns (BOM 6.8 incl. leads), mean end turn 116.0 mm (efficiency study 120.6); STEP 3.3 MB, 114 solids; the ears' outline and every feature's position measured from the drawing's vectors (scripts/motor_drawing_stator.py); no housing: the motor bolts into the transaxle case, not in the client data. **For the dashboard session:** a render and a drawing of the STEP (show the ears and the V magnets; the end rings are simplified) | the core mass: 18.88 kg without the drawing's features (-0.9 %), 19.05 kg with them (BOM 19.05); the audit's "four hub keys" corrected to the drawing's two |
 | 01-14, 21, 22 | CadQuery single parts | chamfers, real hole patterns, STEP + drawing links. **Done 2026-11-27:** the strap (2/3/14), the strut (13, pinned about its weak axis) and the mounting plate (8, 9 mm holes) and the clevis (12, the analysed solid plus its mounting holes), STEP; 1 and 4/21/22 deliberately not drawn (study 1's bracket is the same kind of plain bar clamped at its root): the arm is a plain bar clamped at its root face, and any clamp detail (bolts in a clamped length) moves the clamp line and the free length the 261.7 Hz answer rests on (f ~ 1/L^2: a 16 mm clamp is +25 %): ask the client for the clamp first | small; deliverable set |
 
@@ -242,13 +261,13 @@ stands (build-model skill, "Choosing checks" item 5). Finished studies to revisi
 | Study | Simplification | Margin | Fuller check | Status |
 |---|---|---|---|---|
 | 2 strap cable hole (3, 14 share the model) | plane stress (thin analysed layer) | 16 mm hole: 117 MPa, about 2.5 % under the allowable; the page itself says the mid-thickness peak in the 4 mm plate "runs a few percent higher" | 3D solid through the 4 mm thickness, the peak at mid-thickness against plane stress; does 16 mm still pass, and what hole size does | **Done (part 2, runs 20261127-151903/-151911/-152203):** mid-thickness 1.5 % over plane stress; 16 mm passes by 1 % (118.8 MPa); largest hole 16.3 mm (was 16.7) |
-| 10 roller contact | plane strain (no roller ends) | 609 against 650 MPa (6 %), shear 184 against 200 (8 %) | 3D roller of real length with its ends (edge loading), then crowning if the ends fail | **Done (part 2, runs 20261127-172125 .. -172828):** half-space contact; straight roller fails (singular ends); log crown A = 1.3 x Lundberg passes at 617 MPa, window 1.1-2.5 x. **3D FE cross-check done (runs 20261127-180915, 20261128-014852; 82fe616):** six meshes at the chosen crown; the peak at mid-length, 634.5-647.1 MPa (0.4-2.4 % under 650), the end at 0.93-0.98 of mid-length where settled; the three end readings over 650 were unsettled values (end_consistency now checks it). Unverified (contact_integral 6-11 %). **Open:** contact mesh and end layers refined together with 3-4 load steps, to settle the FE margin |
+| 10 roller contact | plane strain (no roller ends) | 609 against 650 MPa (6 %), shear 184 against 200 (8 %) | 3D roller of real length with its ends (edge loading), then crowning if the ends fail | **Done (part 2, runs 20261127-172125 .. -172828):** half-space contact; straight roller fails (singular ends); log crown A = 1.3 x Lundberg passes at 617 MPa, window 1.1-2.5 x. **3D FE cross-check done (runs 20261127-180915, 20261128-014852; 82fe616):** six meshes at the chosen crown; the peak at mid-length, 634.5-647.1 MPa (0.4-2.4 % under 650), the end at 0.93-0.98 of mid-length where settled; the three end readings over 650 were unsettled values (end_consistency now checks it). Unverified (contact_integral 6-11 %). **Running since 14:13, 2026-11-28 (roller_fe_fine):** each in-plane mesh with the crown drawn finely, three load steps; it locates the peak, the contact integral keeps it unverified |
 | 25 O-ring face seal | axisymmetric, flat rigid cover | squeeze 17.2 % against 15 % minimum | 3D cover segment between two bolts: the gap opens between bolts, squeeze at the worst point | **Done (part 2, runs 20261127-161150 .. -162214):** a 4 mm cover lifts about 15 um, 3 mm 29 um, against 75.5 um: the flat-cover assumption holds; flatness tolerance matters more; one convergence check fails (slow convergence at the rigid washer patch, traced) |
 | 11 cold-plate channel | 2D, side walls neglected | wall 44.03 against 45 C (about 1 K) | 3D duct with side walls (the 3D duct check showed 3 % on the flow) | **Done (part 2, runs 20261127-170402 .. -170502):** fully developed section with the plate as a conducting sheet: 44.25 C with 2 mm aluminium (margin 0.75 K); fails below about 0.23 mm of aluminium; one exact check misses at the coarsest grid |
 | 15, 21, 22, 4, 13 | various | wide | none needed: say so on the page with the estimate | **Done for 15 and 13** (2026-11-27: 15's side walls +0.19 K against 4.0 K, from study 11 part 2; 13's beam at slenderness 127, the end fixity named); 4, 21, 22 are already 3D solids |
 | 16, 20 | axisymmetric bolt, 2D motor | - | 16: shown it cannot change the verdict; 20: closed | none |
 | 18, 23, 24, 26, 28 | - | - | already checked with a fuller model | done |
-| 19 step flow (part 2) | 2D, no tunnel side walls (the page's explanation of the 0.022 pressure-recovery miss) | fails by 0.0027 over its 0.02 limit | **Hand estimate done (2026-11-27):** side-wall blockage lowers the recovery by 0.028-0.052, at least the miss. **3D RANS with the side walls (part 3, done 2026-11-28):** symmetry limit reproduces the 2D model to 2e-5; side walls: recovery 0.1317 against the measured 0.1307 (2D 0.1553 same mesh), 0.1349 with thinner side-wall layers; REQ-S1/S2/S3 pass on the numbers at both ends of the bracket, unverified: every 3D run FAILED `converged` and `continuity` (p residual stalled at 17-21x its target; outputs settled to 1e-6). **Stall located (run 20261128-112429, e2d0c25):** a non-oscillating noise floor in the first two cell columns behind the step face (half the continuity error in 2,842 cells), the symmetry case's uz_zero cells | done, unverified; a SIMPLE rerun to 3,000 (about 1 h) would test whether the floor clears (offered) |
+| 19 step flow (part 2) | 2D, no tunnel side walls (the page's explanation of the 0.022 pressure-recovery miss) | fails by 0.0027 over its 0.02 limit | **Hand estimate done (2026-11-27):** side-wall blockage lowers the recovery by 0.028-0.052, at least the miss. **3D RANS with the side walls (part 3, done 2026-11-28):** symmetry limit reproduces the 2D model to 2e-5; side walls: recovery 0.1317 against the measured 0.1307 (2D 0.1553 same mesh), 0.1349 with thinner side-wall layers; REQ-S1/S2/S3 pass on the numbers at both ends of the bracket, unverified: every 3D run FAILED `converged` and `continuity` (p residual stalled at 17-21x its target; outputs settled to 1e-6). **Stall located (run 20261128-112429, e2d0c25):** a non-oscillating noise floor in the first two cell columns behind the step face (half the continuity error in 2,842 cells), the symmetry case's uz_zero cells | done, unverified; **running since 14:13, 2026-11-28 (step3d_sidewalls_simple):** part 2's SIMPLE to its targets on both spanwise levels, to test whether the floor clears |
 
 Study 24 part 2 (user's go-ahead 2026-11-26 evening, "keep working"): semi-elliptical surface crack, 3D FE against
 Newman-Raju. surface_crack_mesh (r0) scored: requirements pass, Newman-Raju within 2.4 % on the front average; the
@@ -257,8 +276,8 @@ surface_crack_noise measured the floor (0.24-0.85 %).
 DONE 21:08, 2026-11-26: surface_crack_mesh_r1 (run 20261126-204858) confirmed the deep profile with energy alone
 (depth-weighted 0.965 of Newman-Raju at a/t 0.75, surface-weighted 1.000); Newman-Raju conservative at the deepest
 point of deep cracks. Answer: K 11.3 MPa sqrt m at the 2 x 10 mm surface flaw, life to 0.8 t at least 133,400 cycles
-(1.45 x part 1), so part 1's edge crack is the conservative case. Page 24 part 2 written. Open (offered, not run):
-a gated 3D render of the crack plane for the site.
+(1.45 x part 1), so part 1's edge crack is the conservative case. Page 24 part 2 written. The gated 3D render of the
+crack plane is done (the dashboard session, c7fdac0, 2026-11-27).
 
 DONE 18:40, 2026-11-26: study 6 closed. FSI3 dt_c at alpha -0.05 (run 20261126-011226, 17 h 19 min) reached 8 s,
 VERIFICATION PASS, every requirement PASS, 2 Newton iterations in all 272,980 solid attempts, tip record within
@@ -861,7 +880,9 @@ elements, probabilistic uncertainty). Each with its tools and independent refere
 - **I. Welded joint fatigue** (proposed 2026-11-25; user: "add them to the list", not to start until the current
   studies are complete and refined). A welded bracket or attachment; weld-toe hot-spot stress from the FE model by
   surface extrapolation; fatigue against the DNV-RP-C203 S-N curves (free from DNV: check that it downloads before
-  framing; if it is blocked like AISC, the user downloads it). Checks: nominal-stress method beside the hot-spot method,
+  framing; if it is blocked like AISC, the user downloads it. **Checked 2026-11-28: blocked.** The current edition,
+  2019-09 amended 2021-09, downloads only after a DNV Veracity sign-in; the free PDFs online are the 2011 edition on
+  unofficial hosts and are not used. Put the user's download in `references/dnv/`). Checks: nominal-stress method beside the hot-spot method,
   the extrapolation points' mesh dependence, Miner's sum against a closed-form constant-amplitude life.
 - **J. Composite laminate plate** (proposed 2026-11-25, same status). Classical laminate theory (ABD matrix, ply
   stresses) in Python and a CalculiX layered-shell model (*SHELL SECTION, COMPOSITE); first-ply failure (Tsai-Wu,

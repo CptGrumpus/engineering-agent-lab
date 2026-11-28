@@ -172,6 +172,19 @@ Run every command from the repository root.
   only after hours.
 - Predict a case's run time as the sum over its points: a sweep's scenarios run one after another (FEMM always,
   being one at a time). Study 7's steel case predicted 45-75 min from one point's 35 min and took 105 min for three.
+  Where the points are independent, set `numerics.parallel_points` (harness/run.py, 2026-11-28): the run then
+  takes as long as its slowest point. Each backend's solve must work in its own temporary folder. Both 3D step
+  and roller backends do; check any other before using it.
+- **Before offering a refined run, price it from the earlier runs' node counts and solve times, not by feel.** On
+  2026-11-28 I offered study 10's "contact mesh and end layers refined together" at 6-10 h. In roller_fe_mesh the
+  solve time had grown about as nodes^2.75 (54 k nodes: 0.38 h per step; 101 k: 2.1 h), so the offer would have
+  taken about 40 h. Read the earlier `job.sta` too: there, step 1 took 87 Newton iterations and each later step
+  10-12, so extra load steps are cheap and the finest mesh sets the time. The affordable version came from checking
+  a cheaper discretisation against the exact one before the run (end layers growing 1.4 instead of 1.2: 29 % fewer
+  layers, the drawn crown within 0.1 % / 0.8 %; scripts/roller_crown_layers.py). Say in the case header that the
+  estimate was wrong and what changed.
+- CalculiX contact solves use about one core whatever `threads` says (roller runs, 2026-11-27/28), so several
+  roller points can run beside a 12-rank OpenFOAM job on the 12-core machine.
 - In a coupled (preCICE) run the slower participant sets the pace: a fluid mesh study on a fixed solid mesh does not
   speed up below the solid's cost. Study 6's 3.54 mm FSI2 level took 8.75 h, as long as the 2.5 mm level (8.9 h),
   against a prediction of 3 h; the solid ran at about 90 % of a core throughout. FSI3 repeated it the next night
