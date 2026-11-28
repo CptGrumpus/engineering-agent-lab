@@ -364,6 +364,48 @@ Traps found while building the studies in this repo, by tool.
   existing contact pair defined" for this surface-to-surface pair.
 - One contact solve can stall on a particular mesh: the 0.7 mm joint hit a 4 h timeout while
   0.5 mm took 22 min. Swap the level (0.75 mm) rather than raise the timeout.
+- **Modes of a preloaded bolted joint (study 4 part 2, 2026-11-28; `models/fea/bracket_bolted.py`).** What worked,
+  after a day of scratch tests:
+  - `*STEP, PERTURBATION` + `*FREQUENCY` after the contact steps keeps the contact: the log prints "number of contact
+    spring elements" for the modal step and the closed contact acts as linear springs. Its eigenvalue table has no
+    eigenvalue column (mode, rad/time, cycles/time, imaginary): a parser written for the plain table read the wrong
+    column and reported 0 Hz, which looked like the contact being dropped (`read_frequencies` handles both).
+  - Print requests carry into the modal step and print each mode shape as a "displacements" block. Read the static
+    state from the step's own block, by order, not as "the last block" (I once read a mode shape as an 11 mm slide).
+  - Parts held only by contact (a bar and a clamp plate between a pad and bolt heads) need holding before the contact
+    grips: pin one node of each in the sliding direction in the preload step, release them (`*BOUNDARY, OP=NEW`) in a
+    second static step where friction holds them, and start the parts overlapping by about 1e-4 mm so the contact is
+    closed at the first iteration. Weak springs (1 N/mm) were not enough: linear convergence, cut-backs.
+  - Bolts as T3D2 trusses shrunk thermally, joined to `*RIGID BODY` footprints, stalled every contact solve at 13 %
+    residual reduction per iteration (CalculiX expands trusses into solids tied by rotation constraints). A two-node
+    SPRINGA at the bolt's stiffness between the same rigid bodies, with the preload as a force pair on their
+    reference nodes, converges in 10-11 iterations per increment. The spring takes its share of the pair (11 % here):
+    scale the pair to the target clamp force from a linear (bonded) solve and report the clamp force reached.
+  - A truss's stress is along its axis: for a vertical truss read szz, not sxx (I read zero preload once).
+  - A deck number field holds at most 20 characters: `repr` of a tiny float (`-1.812609019796174e-15`, a couple's
+    force on the mid-plane node) is 22 and stopped the deck after a 4-minute preload. Write `f"{v:.14g}"` (at most
+    20, with a decimal point added for `*SPRING`) and test the longest field (`tests/test_bracket_bolted.py`).
+  - Constrain the rotation nodes of rigid bodies that cross a symmetry plane (`ROT NODE` dofs 1 and 3 for y = 0),
+    and leave every rigid-body member and tie slave off the symmetry SPC ("DOF ... on the dependent side of a MPC
+    and a SPC").
+  - Slip in the preload state matters little here: mu 0.2 to 0.6 moved f1 by 0.3 %; a 5x stiffer penalty
+    (50 E / h) converged badly. Check both before trusting a contact frequency.
+  - **But know which linearisation the modes use.** With mu 0.2, 84 % of the closed points sat at the friction limit
+    after the preload (the stick slope K / 10 allows only nanometres of elastic slip, and clamping's Poisson strains
+    exceed that). CalculiX linearises those points with its slip tangent: unsymmetric (the modal step factors with
+    the unsymmetric solver), a joint that keeps sliding. The root's compliance from a tip force and a tip couple
+    broke Maxwell reciprocity by 99 %. A vibrating joint reverses and sticks, so that frequency is a lower bound.
+    Bracket it: the same preloaded contact with mu high enough that nothing slips (stick, symmetric: reciprocity
+    holds) and with the real mu (slip). Judge a requirement on the lower bound unless the joint's behaviour is known.
+  - Measure a root's compliance for a beam check with perturbation steps (`*STEP, PERTURBATION` + `*STATIC`), not an
+    ordinary static step: the ordinary step let the points at the friction limit slide under a 10 N tip load and
+    made the root look 27 x softer in deflection than the modes see it. A perturbation static step prints the
+    increment, not the total. Give the couple step the tip force explicitly as zero instead of `*CLOAD, OP=NEW`
+    (OP=NEW would also drop the preload pair), so either reading of a perturbation load gives the pure couple.
+- **Git Bash `timeout` does not stop a Windows grandchild**: `timeout 900 python script.py` killed nothing when
+  the script's ccx.exe ran on; scratch solves kept running for an hour beside the evidence runs. Stop scratch runs
+  by process tree (PowerShell `Get-CimInstance Win32_Process`, by parent id), never by image name: the evidence
+  runs' ccx.exe have the same name.
 
 ## CadQuery (OpenCASCADE)
 
