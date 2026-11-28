@@ -175,7 +175,9 @@ Run every command from the repository root.
   being one at a time). Study 7's steel case predicted 45-75 min from one point's 35 min and took 105 min for three.
   Where the points are independent, set `numerics.parallel_points` (harness/run.py, 2026-11-28): the run then
   takes as long as its slowest point. Each backend's solve must work in its own temporary folder. Both 3D step
-  and roller backends do; check any other before using it.
+  and roller backends do; check any other before using it. To stop one point of such a run, find its solver by
+  working directory (`scripts/proc_cwd.py <pid>`: the processes share name and command line) and stop only that
+  PID; the harness records the point as failed and the others carry on.
 - **Before offering a refined run, price it from the earlier runs' node counts and solve times, not by feel.** On
   2026-11-28 I offered study 10's "contact mesh and end layers refined together" at 6-10 h. In roller_fe_mesh the
   solve time had grown about as nodes^2.75 (54 k nodes: 0.38 h per step; 101 k: 2.1 h), so the offer would have
