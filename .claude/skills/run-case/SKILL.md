@@ -200,7 +200,11 @@ Run every command from the repository root.
   `Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine = 'cmd.exe /c
   "<path>.cmd"'; CurrentDirectory = '<repo>'; ProcessStartupInformation = (New-CimInstance -ClassName
   Win32_ProcessStartup -ClientOnly -Property @{ShowWindow = [uint16]0})}`. wsl and the venv work from it (tested
-  2026-11-27, study 19 part 3). Note the PID and the log path in the BACKLOG handoff.
+  2026-11-27, study 19 part 3). Note the PID and the log path in the BACKLOG handoff. Daytime runs: add
+  `PriorityClass = [uint32]16384` (below normal) to the startup object, and the harness, its ccx children and their
+  threads all inherit it, so the user's programs come first. WSL's MPI ranks do not (nice 19 inside the VM is not a
+  Windows priority): a 12-rank OpenFOAM job saturates the machine whatever its nice value, so run it when the user
+  says the PC is free (2026-11-28: the step run was stopped after 3 h 20 min because the user needed the PC).
 - **Keep long solver logs thinned, not dropped.** The step backends keep files under 5 MB; a 3D foamRun log is
   about 1 KB per iteration, so the first 3D symmetry run lost its stage-2 log. `studies/step_flow_3d.py`
   `thin_log` keeps the header, every 50th iteration and the last ones.

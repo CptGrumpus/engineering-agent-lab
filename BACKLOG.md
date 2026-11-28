@@ -241,6 +241,14 @@ Done today, each with predictions committed first, runs scored, page section, fi
   check, and says so in its Results. ETAs at 17:26: roller 0.08 about 20:30, bracket run 21:00-23:00, step run
   02:00-04:30 (its p residual has levelled at 2.7-3.4e-5, so likely to its cap; level 1.41 at 3 s per iteration
   could reach its 14 h limit at about 04:26 first), roller 0.06 about 03:00-04:00.
+  **17:32: the step SIMPLE run stopped** (the user needs the PC around 20:00: "free up half my cpu ... if we lose
+  progress that's ok I'll run everything tonight"). Both MPI jobs killed; logs and probes kept and committed
+  (f62c652); partial Results in the case header from scripts/step3d_simple_partial.py: continuity under 1e-6 on both
+  levels (SIMPLEC never), recovery on SIMPLEC's, p residual levelled at about 3e-5 on level 1. The roller run's two
+  remaining ccx and its harness set to below-normal priority; the bracket run already was. CPU about 40 %, all of it
+  below normal. **Tonight, when the user says the PC is free:** rerun the step case (scratchpad `overnight.cmd`,
+  12 ranks, about 8-10 h). The roller's 0.045 mm point waits for a day the machine is otherwise free (about 12 h
+  alone); the 0.08 and 0.06 mm points and the bracket run continue at low priority.
 - Pushes: the dashboard session pushes with the user's approval; check `git log origin/main..HEAD` before any push of
   your own (memory shared-git-index).
 
