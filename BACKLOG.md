@@ -220,6 +220,20 @@ Done today, each with predictions committed first, runs scored, page section, fi
   `references/aisc/a358/`, which is still empty. Study I (welded T-joint, the study-24 CAD row) needs DNV-RP-C203:
   the current edition (2019-09, amended 2021-09) needs a DNV Veracity sign-in, and the free copies online are old
   editions on unofficial hosts, so they are not used. The bracket arm CAD (4/21/22) needs the client's clamp detail.
+- **Update (17:24, 2026-11-28; from date):** the user, on the bracket clamp item: "there is no actual client, what
+  would best practices be for building a part like this in America", then "please keep working and run as much as
+  you can" (back later this evening with the AISC 358 and DNV downloads). **Study 4 part 2 committed (a6f3fe8) and
+  running since 17:23** (run 20261128-172356_bracket_bolted, WMI, below-normal priority, log scratchpad
+  `bracket_bolted.log`; 7 points, 3 at once; predicted 3-6 h): the arm bolted flat on a pad under a clamp plate (US
+  practice; CAD and STEP models/cad/bracket_arm.py), part 1's 7 x 25 mm and the stock 5/16 x 7/8 in bar, the first
+  mode with the ideal clamp, bonded, sticking and slipping contact. The smoke run (mesh 1, 7 x 25 mm): 261.89 /
+  252.97 / 250.22 / 248.81 Hz, so part 1's 4.7 % margin is gone with a real root (and at AISC's E every bolted value
+  fails). It took the afternoon to make CalculiX's contact modes trustworthy (tool-notes: perturbation steps, the
+  slip tangent's broken reciprocity, the root read through the tip, the 20-character field). **Other runs:** the
+  step SIMPLE run is below its continuity limit on both levels and its p residual still falls (2.7e-5 at 4,500 on
+  level 1, slowly); the roller's 0.045 mm point takes about 17 min per Newton iteration under this load and may
+  reach its 22 h limit (decide when the step run frees its 12 ranks). When the bracket run lands: score it, page 4
+  part 2, the dashboard session (render and drawing of the STEP, a chart), and pages 21/22 if the section changes.
 - Pushes: the dashboard session pushes with the user's approval; check `git log origin/main..HEAD` before any push of
   your own (memory shared-git-index).
 
