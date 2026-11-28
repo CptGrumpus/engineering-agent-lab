@@ -234,6 +234,13 @@ Done today, each with predictions committed first, runs scored, page section, fi
   level 1, slowly); the roller's 0.045 mm point takes about 17 min per Newton iteration under this load and may
   reach its 22 h limit (decide when the step run frees its 12 ranks). When the bracket run lands: score it, page 4
   part 2, the dashboard session (render and drawing of the STEP, a chart), and pages 21/22 if the section changes.
+  **17:28: roller_fe_fine's 0.045 mm point stopped** (the user's go-ahead, to free the CPU: "let's stop the roller
+  study as you recommend"): 10 Newton iterations in 3 h 14 min, about 18 min each, about 105 needed, so about 28 h
+  more against its 22 h limit; it would have failed on the limit. Recorded by the harness as a failed point (ccx
+  PID 91044, found by its working directory). The 0.08 and 0.06 mm points continue; the run loses its three-mesh
+  check, and says so in its Results. ETAs at 17:26: roller 0.08 about 20:30, bracket run 21:00-23:00, step run
+  02:00-04:30 (its p residual has levelled at 2.7-3.4e-5, so likely to its cap; level 1.41 at 3 s per iteration
+  could reach its 14 h limit at about 04:26 first), roller 0.06 about 03:00-04:00.
 - Pushes: the dashboard session pushes with the user's approval; check `git log origin/main..HEAD` before any push of
   your own (memory shared-git-index).
 
