@@ -8,8 +8,9 @@ A failed run is evidence, not noise: keep it, record it, and put the lesson into
 <!-- The site's 'When the Software Broke' panel parses this heading and the 4-column table below it
 (site/extras.py failures_panel; the build asserts on it): keep '## By software (DATE: N failed points in M runs,
 of P points)' and the columns Software | Failed runs | Fixed | Open, or tell the dashboard session. The ccx_preCICE
-row's status chip keys on its Open cell ("under test"; "runs with" and "fix"; empty = Fixed): tell the dashboard
-session when a row's Open cell is reworded. -->
+row's status chip keys on its Open cell ("under test"; "runs with" and "fix"; empty = Fixed), and any Open cell
+containing "not reproduced" reads "Open: not reproduced" (69cc33c); the lede counts the rows with an Open cell:
+tell the dashboard session when a row's Open cell is reworded. -->
 ## By software (2026-11-28: 28 failed points in 24 runs, of 1099 points)
 
 | Software | Failed runs | Fixed | Open |
