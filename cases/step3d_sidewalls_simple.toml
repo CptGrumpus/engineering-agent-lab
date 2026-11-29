@@ -70,6 +70,17 @@
 # never did, and gives the same recovery; the pressure residual still stalls, at about 3e-5. The verdicts stay
 # unverified. To be rerun overnight with the machine free (the user's plan); if p stays at its floor to the cap, the
 # floor belongs to the mesh in the stagnant corner behind the step face, not to the coupling (P2's other branch).
+#
+# The rerun (the same case, from scratch; written 21:56 on 2026-11-28, BEFORE it starts), knowing the stopped run's
+# first 5,586 / 3,610 iterations:
+#   R1 continuity stays under 1e-6 on both levels to the end (it was 8-9e-7 and falling): `continuity` PASSES.
+#   R2 the p residual stays at its floor, 2-4e-5 against the 1e-6 target, to the 20,000 cap on level 1 (it levelled
+#      from iteration 3,000); level 1.41 levels the same way: `converged` FAILS on both, so VERIFICATION FAIL, and the
+#      floor belongs to the mesh behind the step face (P2's other branch). About 3 to 1 for.
+#   R3 the recovery settles on SIMPLEC's within 3e-4 (0.1324 / 0.1320) and REQ-S3 passes on both sides (P3).
+#   R4 the probe under the lip keeps 5-8 x mid-span's range over the last 1,000 iterations (P4 fails).
+#   R5 beside one roller point (4 threads, below normal): 1.0-1.4 s per iteration on level 1 and 1.4-2.0 s on 1.41, so
+#      the cap at about 6-8 h and 8-11 h after the 2D stages (15-25 min); within the 14 h limit.
 
 [case]
 name = "step3d_sidewalls_simple"
