@@ -286,7 +286,11 @@ How I Work's "When the Software Broke" panel is read from the study session's `F
 `extras.failures_panel()`, which asserts the by-software heading and table shape; if the ledger's layout changes,
 the build stops, and the fix goes in the parser, not in copied numbers. The status chip comes from the Open
 cell's wording ("under test" → fix under test; "runs with ... fix" → fixed, reruns going; "not reproduced" →
-"Open: not reproduced", added 2026-11-28 for a one-off CalculiX crash; else plain "Open").
+"Open: not reproduced", added 2026-11-28 for a one-off CalculiX crash; else plain "Open"). Numbers parsed
+from the ledger are formatted in the parser (the heading lost its thousands comma on 2026-11-29 and the page
+printed "1125"); read the rendered lede after every ledger change.
+When the study session corrects a claim on its page (study 19: "every wall resolved" was never true of the step
+face), search the whole site page for the same claim in your own wording too, Part 2's spec list included.
 A run-level check that fails withholds every verdict in the run, a fail as much as a pass: the report marks both
 "(unverified)". Show a withheld fail as `failunverified` ("Not met; run not verified", counted as not met) and a
 withheld pass as `unverified`; read verification.json's run_checks yourself, since a handover table may say "passes"

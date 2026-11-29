@@ -118,5 +118,9 @@ A residual history can be charted from a run's `log.foamRun.every50` (OpenFOAM p
 first p solve's initial residual and the "sum local" continuity per `Time =` block, and assert the last value equals
 the run's `continuity` check value, so the parser is proven on the record. Read a "same floor" claim off both logs
 and every point before captioning it (study 19's SIMPLE rerun: 2.1-3.5e-5 against SIMPLEC's 1.6-2.0e-5).
+When a run is stopped early, chart the point where it ran furthest and where its stop rule was judged (study 19's
+step-face run: level 1, 3,495 iterations, against 2,072 on the finer mesh), and re-assert every earlier run's
+ranges on that point rather than carrying the old point's numbers over. A run with no point checks (stopped)
+still gets an assert that it is unverified, and the stop rule's reading asserted from its log.
 To look at a chart without adding preview code to its function, run it through a wrapper that saves a PNG as the
 function closes the figure (patch `figkit.plt.close`, then call `make_figures.ALL[name]()`).
