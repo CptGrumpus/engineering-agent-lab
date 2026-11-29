@@ -1905,6 +1905,89 @@ def bracket_bolted():
     fk.save(fig, "bracket_bolted")
 
 
+STEP_ALGOS = (("SIMPLEC", "20261127-223049_step3d_sidewalls"), ("SIMPLE", "20261128-221831_step3d_sidewalls_simple"))
+
+
+def _foam_history(log: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Iteration, the first p solve's initial residual and the 'sum local' continuity error per logged time step."""
+    it, p, c, t, seen_p = [], [], [], None, False
+    for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
+        if line.startswith("Time = "):
+            t, seen_p = float(line.split("=")[1].strip().rstrip("s")), False
+        elif "Solving for p," in line and t is not None and not seen_p:
+            p.append(float(line.split("Initial residual =")[1].split(",")[0]))
+            seen_p = True
+        elif line.startswith("time step continuity errors") and t is not None and len(c) < len(p):
+            c.append(float(line.split("sum local =")[1].split(",")[0]))
+            it.append(t)
+    return np.array(it), np.array(p[:len(c)]), np.array(c)
+
+
+def step_algorithms():
+    """Study 19 part 3: the 3D side-wall step on its finer spanwise mesh with Part 2's SIMPLE against the SIMPLEC it
+    ran with first, from both runs' every-50-iteration logs. Left: the p residual levels at the same floor either way
+    (target 1e-6). Right: the continuity error, which only SIMPLE takes under its 1e-6 limit. Asserts the last logged
+    continuity equals the run's check value, and the recovery the two answer with agrees to 2e-6."""
+    pt = "p01_spanwise_level-1.4142"
+    lim_c = 1e-6
+    fig, gs = fk.new(FULL, 4.0, 1, 2, top=0.95, wspace=0.28)
+    hist = {}
+    for name, run in STEP_ALGOS:
+        hist[name] = _foam_history(RUNS / run / "points" / pt / "solver" / "case3d" / "log.foamRun.every50")
+    v = {name: {c["id"]: c for p_ in json.loads((RUNS / run / "verification.json").read_text(encoding="utf-8"))["points"]
+                if p_["label"] == pt for c in p_["checks"]} for name, run in STEP_ALGOS}
+    for name, _ in STEP_ALGOS:
+        assert abs(hist[name][2][-1] / v[name]["continuity"]["value"] - 1) < 1e-9, name
+        assert v[name]["converged"]["status"] == "FAIL"
+    assert v["SIMPLE"]["continuity"]["status"] == "PASS" and v["SIMPLEC"]["continuity"]["status"] == "FAIL"
+    rec = {name: point(run, pt)["metrics"]["cp_recovery_30h"] for name, run in STEP_ALGOS}
+    assert abs(rec["SIMPLE"] - rec["SIMPLEC"]) < 2e-6
+    it_s, p_s, _ = hist["SIMPLE"]
+    it_c, p_c, c_c = hist["SIMPLEC"]
+    late_s, late_c = p_s[it_s >= 3000], p_c[it_c >= 2000]
+    assert 1.9e-5 < late_s.min() and late_s.max() < 3.5e-5, (late_s.min(), late_s.max())
+    assert 1.5e-5 < late_c.min() and late_c.max() < 2.1e-5, (late_c.min(), late_c.max())
+    assert c_c[it_c >= 2000].min() > 3.9e-6          # "never under about 4e-6": 3.99e-6 at its lowest
+    floor = f"{late_c.min() * 1e5:.1f}-{late_s.max() * 1e5:.1f}"
+    times = f"{late_c.min() / 1e-6:.0f} to {late_s.max() / 1e-6:.0f}"
+    cols = {"SIMPLEC": REF, "SIMPLE": MODEL}
+
+    ax = fig.add_subplot(gs[0, 0])
+    fk.style(ax)
+    for name, _ in STEP_ALGOS:
+        it, p, _c = hist[name]
+        ax.plot(it, p, color=cols[name], linewidth=1.6, zorder=3)
+    ax.set_yscale("log")
+    ax.set_xlim(0, 20500)
+    ax.set_ylim(5e-7, 5e-3)
+    fk.limit(ax, 1e-6, "target 1e-6", bad="above", axis="y", at=0.97)
+    fk.label(ax, 6000, late_c.min(), "SIMPLEC, to its 12,000 cap", dy=-7, ha="center", va="top", color=cols["SIMPLEC"], size=8.5)
+    fk.label(ax, it_s[-1], p_s[-1], "SIMPLE", dx=-2, dy=12, ha="right", color=cols["SIMPLE"], size=8.5)
+    fk.callout(ax, (14000, 2.6e-5), (0, 46), f"both level off at {floor} × 10⁻⁵,\n{times} times the target", ha="center", va="bottom")
+    ax.set_xlabel("iteration")
+    ax.set_ylabel("pressure residual")
+    fk.panel(ax, "Pressure: stuck on a floor either way")
+
+    ax = fig.add_subplot(gs[0, 1])
+    fk.style(ax)
+    for name, _ in STEP_ALGOS:
+        it, _p, c = hist[name]
+        ax.plot(it, c, color=cols[name], linewidth=1.6, zorder=3)
+    ax.set_yscale("log")
+    ax.set_xlim(0, 20500)
+    ax.set_ylim(2e-7, 2e-4)
+    fk.limit(ax, lim_c, "limit 1e-6", bad="above", axis="y", at=0.97)
+    fk.label(ax, it_c[-1], c_c[-1], "SIMPLEC", dx=0, dy=10, ha="center", color=cols["SIMPLEC"], size=8.5)
+    fk.label(ax, 15000, hist["SIMPLE"][2][it_s >= 3000].min(), "SIMPLE", dy=-6, ha="center", va="top", color=cols["SIMPLE"], size=8.5)
+    ax.set_xlabel("iteration")
+    ax.set_ylabel("continuity error")
+    fk.panel(ax, "Continuity: only SIMPLE gets under its limit")
+    fk.heading(fig, "A second algorithm clears the continuity check, not the pressure floor",
+               f"3D step with the tunnel's side walls, finer spanwise mesh, OpenFOAM. Both give the same pressure "
+               f"recovery, {rec['SIMPLE']:.4f}, to within 1 × 10⁻⁶")
+    fk.save(fig, "step_algorithms")
+
+
 STALL_RUN, STALL_PT = "20261128-112429_step3d_stall_locate", "p00_baseline"
 
 
@@ -3147,7 +3230,7 @@ ALL = {f.__name__: f for f in (cfd_tolerance, cfd_duct, cfd_response, cfd_field,
                                strut_sweep, strut_response, proof_response, joint_response, contact_response, fea_response, strap_response,
                                fatigue_sn, fin_response, fin_h_sweep, qc_bump_sweep, cad_sweep, heat_response,
                                qc_liftoff, qc_iso, coldplate_response, pipe_friction, motor_comparison,
-                               motor_rotor, pv_nozzle, step_comparison, step_sidewalls, step_stall, bracket_bolted, random_vibration, bracket_uncertainty,
+                               motor_rotor, pv_nozzle, step_comparison, step_sidewalls, step_stall, step_algorithms, bracket_bolted, random_vibration, bracket_uncertainty,
                                fan_rotor, fan_rotor_campbell, crack_growth, motor_efficiency, motor_airgap, oring_seal, shaft_fillet,
                                enclosure_revb, enclosure_field, steel_frame, flag_fsi, crack_surface, keyed_shaft, steel_knee, rotor_solid, strap_3d, nozzle_limit, nozzle_yield, oring_cover, duct_section, roller_halfspace, roller_fe)}
 # not on the site (the earlier model's thermal result): motor_thermal

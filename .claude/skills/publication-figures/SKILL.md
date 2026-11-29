@@ -114,5 +114,9 @@ When the effect is a few per cent of the value (a joint taking 5 % off a frequen
 starts near the data, never bars: a bar's length must start at zero. Put a group title on the tick-label column
 (`transform=ax.get_yaxis_transform()`, x < 0) with a surface-coloured bbox, so it doesn't cross a limit line
 (study 4 part 2's fig_bracket_bolted).
+A residual history can be charted from a run's `log.foamRun.every50` (OpenFOAM prints every 50th step): parse the
+first p solve's initial residual and the "sum local" continuity per `Time =` block, and assert the last value equals
+the run's `continuity` check value, so the parser is proven on the record. Read a "same floor" claim off both logs
+and every point before captioning it (study 19's SIMPLE rerun: 2.1-3.5e-5 against SIMPLEC's 1.6-2.0e-5).
 To look at a chart without adding preview code to its function, run it through a wrapper that saves a PNG as the
 function closes the figure (patch `figkit.plt.close`, then call `make_figures.ALL[name]()`).
