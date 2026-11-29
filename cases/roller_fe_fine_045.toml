@@ -62,8 +62,13 @@
 #      38 min (predicted 14-20 h beside the step runs), ended 13:34 (predicted 12:00-18:00).
 # What it shows: refining the contact mesh and the end layers together, as page 10 proposed, makes mid-length
 # reproducible (to roller_fe_mesh's values) and halves the contact-integral error, but does not make the FE's end
-# readable: the last two loaded layers zigzag at every mesh. Inside them every profile peaks at mid-length (or the
-# next layer, 0.53 mm away, within 0.4 %), as the half-space model does. The FE cross-check stays as page 10 states it: mid-length 634.5-647.1 MPa, under 650
+# readable: the last two loaded layers zigzag at all three. Inside them every profile peaks at mid-length (or the
+# next layer, 0.53 mm away, within 0.4 %), as the half-space model does.
+# Note (14:00, after the dashboard session's review of page 10): not every finely drawn end zigzags. On roller_fe_end's
+# 0.1 and 0.025 mm end layers (0.08 mm contact elements, layers growing 1.2 times, not 1.4; two load steps) the profile
+# falls smoothly to the edge (0.025 mm, step 1: 0.78, 0.78, 0.67, 0.67 x mid-length, then 0.07); its 0.05 mm one
+# zigzags (0.80, 0.73, 0.80, 0.67 at step 1; 1.06 at step 2). So the zigzag belongs to these three meshes and some
+# others; what decides it is not established. The FE cross-check stays as page 10 states it: mid-length 634.5-647.1 MPa, under 650
 # by 0.4-2.4 %, unverified.
 
 [case]

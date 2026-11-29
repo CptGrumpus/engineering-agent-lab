@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Answer** | Yes. Peak contact pressure 609 MPa against a 650 MPa limit, and maximum shear below the surface 184 MPa against 200 MPa. **Part 2, with the roller's ends:** a straight roller fails. Square ends, or a 1 mm edge break, load the ends at 2,700-3,000 MPa and more, against 650. **With a logarithmic crown it passes at 617 MPa** on the half-space model (A = 1.8 µm, crown drop 3.7 µm at 1 mm from the end). The 3D FE model also puts the peak at mid-length, at 635-647 MPa over nine meshes: under the limit by only 0.4-2.4 %, and unverified (it can't read the very end of the contact). The crown works from about 3 to 7 µm of drop, so it needs a grinding tolerance of about ±2 µm. |
+| **Answer** | Yes. Peak contact pressure 609 MPa against a 650 MPa limit, and maximum shear below the surface 184 MPa against 200 MPa. **Part 2, with the roller's ends:** a straight roller fails. Square ends, or a 1 mm edge break, load the ends at 2,700-3,000 MPa and more, against 650. **With a logarithmic crown it passes at 617 MPa** on the half-space model (A = 1.8 µm, crown drop 3.7 µm at 1 mm from the end). The 3D FE model also puts the peak at mid-length, at 635-647 MPa over nine meshes: under the limit by only 0.4-2.4 %, and unverified. The crown works from about 3 to 7 µm of drop, so it needs a grinding tolerance of about ±2 µm. |
 | **Discipline** | Structures and vibration |
 | **Tools** | Gmsh 4.15, CalculiX 2.22 (surface-to-surface contact) |
 | **Methods** | Nonlinear contact FEA (penalty, frictionless), plane strain, displacement control, Hertz line contact as the exact reference, mesh refinement; part 2: 3D contact along the roller by half-space influence coefficients (Boussinesq, Love), checked against Hertz line and elliptical contact, with crowning profiles; a 3D CalculiX contact model of the crowned roller as a cross-check |
@@ -81,7 +81,7 @@ long roller.
   length.
 - **Why not the 3D finite-element model?** It is built (study 10's section extruded along the roller, the profile as a
   micron drop), but one solve takes about an hour; the half-space method is the standard tool for roller profiles and
-  solves a design in seconds. The FE model was run as a cross-check, on seven meshes in all (below).
+  solves a design in seconds. The FE model was run as a cross-check, on ten meshes in all (below).
 
 ### How I know it's right
 
@@ -158,8 +158,8 @@ crown it, about 3.7 µm at 1 mm from the end. To test the FE's thin margin, the 
 and the end layers together (below).
 
 **The contact mesh and the end layers refined together.** Three contact meshes, each with the end drawn finely
-(layers from 0.025 mm at the end) and solved at three load steps, with the predictions committed first (cases
-`roller_fe_fine` and `roller_fe_fine_045`):
+(layers from 0.025 mm at the end, growing 1.4 times per layer; the 0.025 mm row above grew them 1.2 times) and solved
+at three load steps, with the predictions committed first (cases `roller_fe_fine` and `roller_fe_fine_045`):
 
 | Contact elements | Mid-length | Higher of the last two loaded layers, against mid-length, at three load steps | Contact pressures' sum against the load |
 |---|---|---|---|
@@ -182,8 +182,10 @@ and the end layers together (below).
   unverified. Mid-length reads 640.5.
 
 So the FE cross-check stands as stated above. Its peak is at mid-length on every mesh (634.5-647.1 MPa), under the
-limit by 0.4-2.4 %, and unverified. Its last loaded layers at the end can't be read with this contact model at these
-meshes. The design number stays the half-space's 617 MPa.
+limit by 0.4-2.4 %, and unverified. On these three meshes its last loaded layers at the end can't be read. On two
+earlier ones (end layers of 0.1 and 0.025 mm growing 1.2 times per layer, two load steps each) the profile falls
+smoothly to the contact's edge, with no peak there; what decides it is not established. The design number stays the
+half-space's 617 MPa.
 
 ### What the checks caught
 
@@ -220,9 +222,9 @@ synthetic.
 
 - Both bodies are half-spaces: the roller's end face and the plate's edges are left out. That overstates a sharp end's
   peak somewhat, but the failing profiles fail by 3 to 4 times, and the crowned design's peak is at mid-length.
-- The 3D FE cross-check is unverified. Its nodal contact pressures add up to 6-11 % more than the load. With the end
-  drawn finely, its last two loaded layers at the end of the contact zigzag at every mesh, so the FE can't read the
-  very end. Its mid-length margin (0.4-2.4 %) is thinner than that uncertainty.
+- The 3D FE cross-check is unverified. Its nodal contact pressures add up to 6-11 % more than the load. On the three
+  meshes refined at the end, its last two loaded layers zigzag, so there it can't read the very end of the contact.
+  Its mid-length margin (0.4-2.4 %) is thinner than that uncertainty.
 - No misalignment. A tilted roller loads one end; a crown's tolerance to tilt is a separate check.
 - Contact pressure only; the subsurface shear (part 1's second requirement) is not computed along the roller.
 - The roller's length (30 mm) and the crown are a design input, marked synthetic.

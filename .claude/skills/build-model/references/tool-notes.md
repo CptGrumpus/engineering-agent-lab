@@ -369,7 +369,9 @@ Traps found while building the studies in this repo, by tool.
   the load between the steps bracketing the target) passed on the finest mesh only because the high layer happened to
   be the same at all three steps (roller_fe_fine_045, 2026-11-29). Agreement between steps is necessary, not
   sufficient. Before calling an end settled, print the profile's last loaded layers against their inner neighbours: a
-  real edge peak rises over several layers, a zigzag alternates.
+  real edge peak rises over several layers, a zigzag alternates. Not every fine end zigzags: roller_fe_end's 0.1 and
+  0.025 mm end layers (growing 1.2 per layer) fell smoothly to the edge, its 0.05 mm one zigzagged; what decides it
+  is not established, so state the scope of the meshes that show it.
 - One contact solve can stall on a particular mesh: the 0.7 mm joint hit a 4 h timeout while
   0.5 mm took 22 min. Swap the level (0.75 mm) rather than raise the timeout.
 - **Modes of a preloaded bolted joint (study 4 part 2, 2026-11-28; `models/fea/bracket_bolted.py`).** What worked,
