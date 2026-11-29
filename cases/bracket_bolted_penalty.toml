@@ -48,6 +48,43 @@
 #   P6 About 1.5-2 h: the two mesh_scale 2 points run from the start (1.5-2 h each at below normal, the roller's
 #      last point beside them), the third worker takes the eight others (20-30 min at 1.41, 4-10 min at 1). 3 cores
 #      of 24 at below-normal priority, about 2-4 GB of memory each at mesh_scale 2.
+#
+# Results (run 20261128-195726_bracket_bolted_penalty, 19:57-21:48 at below-normal priority beside one roller point): 9
+# of 10 points completed, VERIFICATION FAIL on one run-level check: the stock bar's slip frequency across the three
+# fixed-penalty meshes (below). The failed point, mm7x25_K7e5_s1, crashed in its stick solve with the same access
+# violation as bracket_bolted's p03 (ucrtbase.dll, the same fault offset 0xd3e3; FAILURES.md). Its stick deck rerun
+# alone at 21:54 finished: 249.63 Hz. Every per-point check passes at the nine completed points.
+#   P1 PASS, exactly: mm7x25_K1.4e6_s1 equals bracket_bolted's p00 and in516x78_K1.4e6_s1 equals its p03 (that point's
+#      solver files and the slip retry) to 0.0 in every frequency: 261.890 / 252.967 / 250.222 / 248.813 Hz and
+#      296.434 / 284.992 / 281.502 / 280.056 Hz. The solver is deterministic on a deck; both crashes were one-offs.
+#   P2 FAIL on the size, right in direction: the interface matters at 0.13-0.24 %, about half the predicted size. At
+#      mesh_scale 1, K x 2 / x 0.5 against K: 7 x 25 mm stick +0.40 Hz (250.62) / -0.59 Hz (249.63, the scratch retry),
+#      slip +0.56 Hz (249.37) / not run; stock stick +0.38 (281.88) / -0.68 (280.83), slip +0.54 (280.60) / -0.38
+#      (279.68). Ideal and bonded unchanged (no contact). The basis read bracket_bolted's s1-to-s2 change as the bonded
+#      change plus a doubled penalty; with the penalty fixed, the contact frequencies change much less with the mesh
+#      than the bonded one (stick s1 to s2: 7 x 25 mm -0.44 against bonded -0.83 Hz; stock -0.10 against -1.03), so the
+#      basis gave the penalty too much of the change.
+#   P3 PASS for stick and bonded, FAIL for the stock bar's slip. Fixed penalty, s1 / s1.41 / s2: 7 x 25 mm bonded
+#      252.97 / 252.43 / 252.14 (monotone, GCI 0.17 %, extrapolated 251.79), stick 250.22 / 249.61 / 249.78
+#      (oscillatory, 0.15 %), slip 248.81 / 247.95 / 248.27 (oscillatory, 0.22 %); stock bonded 284.99 / 284.35 /
+#      283.97 (monotone, 0.27 %, extrapolated 283.36), stick 281.50 / 281.35 / 281.40 (oscillatory, 0.03 %), slip
+#      280.06 / 279.87 / 280.31 (R = -2.35: "divergent, oscillating", no estimate). So the stock bar's rising stick in
+#      bracket_bolted (281.50 / 281.59 / 281.82) was the penalty following the mesh: held fixed, stick converges to
+#      0.03 %. Its slip is the other branch: it scatters 0.44 Hz (0.16 %) across the meshes without converging, as the
+#      set of points left sliding after the preload changes with the mesh. Stated as a spread, not a GCI. At s2: 7 x 25
+#      mm stick 249.78 and slip 248.27 Hz (predicted 249.0-249.8 and 247.3-248.4); stock 281.40 and 280.31 (predicted
+#      280.0-280.9 and 279.0-280.0: above, as P2's smaller penalty effect implies).
+#   P4 PASS. preload 0.14-0.28 %; spring_beam bonded 0.055-0.059 %, stick 0.50-0.80 %; reciprocity_stick 0.33-0.73 %;
+#      no_slip_in_stick 0.22-1.0 %; every contact point closed (at most 1e-5 of them open).
+#   P5 PASS. REQ-F1: 7 x 25 mm fails at every point, 2K included (slip 249.37 Hz); the stock bar passes at every
+#      point, 279.68-280.60 Hz (11.9-12.2 %). REQ-M1 passes (206.1 / 207.7 g).
+#   P6 PASS: 1 h 51 min. mesh_scale 2: 1 h 43 min (stock) and 1 h 51 min (7 x 25 mm); 1.41: 21-25 min; 1: 4-6 min.
+# What it shows: over both runs, every mesh and a 4 x range of interface stiffness, part 1's 7 x 25 mm section's slip
+# frequency lies at 247.9-249.4 Hz and its stick frequency at 249.6-250.6: it fails REQ-F1 on the lower bound and at
+# best meets it by 0.25 % (bonded, extrapolated: 251.8 Hz, 0.7 %); at AISC's E (x 0.9757) every value fails. The stock
+# 5/16 x 7/8 in bar's slip lies at 279.7-280.9 Hz: 11.9 % margin at worst, 9.1 % at AISC's E. The interface
+# stiffness is a modelling choice; its effect (0.13-0.24 % per factor 2) and the slip's mesh scatter (0.16-0.35 %) are
+# both small against the stock bar's margin and both larger than the 7 x 25 mm section's.
 
 [case]
 name = "bracket_bolted_penalty"

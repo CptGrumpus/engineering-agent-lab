@@ -1,0 +1,917 @@
+{
+  "run_id": "20261128-195726_bracket_bolted_penalty",
+  "verified_utc": "2026-11-29T02:48:38+00:00",
+  "tolerances": {
+    "plate_effect_rel": 0.009,
+    "ideal_beam_rel_tol": 0.006,
+    "preload_rel_tol": 0.05,
+    "spring_beam_rel_tol": 0.01,
+    "reciprocity_tol": 0.05,
+    "stick_slip_share_max": 0.02,
+    "open_share_max": 0.05,
+    "mesh_noise_rel": 0.0001,
+    "gci_max": 0.01
+  },
+  "points": [
+    {
+      "label": "p00_mm7x25_K1.4e6_s2",
+      "status": "PASS",
+      "checks": [
+        {
+          "id": "ideal_against_beam",
+          "description": "|3D ideal clamp / Timoshenko clamped - 1 - plate effect| (part 1: the 3D clamped arm 0.9 % stiffer than the beam)",
+          "kind": "numerical",
+          "value": 0.0005693014370128282,
+          "tolerance": 0.006,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "order",
+          "description": "ideal >= bonded >= stick >= slip first frequency (0 = yes)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.0,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "preload",
+          "description": "|clamp force per bolt / target - 1|, stick and slip solves",
+          "kind": "numerical",
+          "value": 0.0022839132768008863,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_stick",
+          "description": "|3D drop from the ideal clamp (stick / ideal) / beam drop on the root's 2 x 2 flexibility (the stick joint's tip flexibility less the ideal clamp's, at the clamp line) - 1|",
+          "kind": "numerical",
+          "value": 0.005415882398903893,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_bonded",
+          "description": "the same for the bonded joint",
+          "kind": "numerical",
+          "value": 0.0005734609331022877,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_ideal",
+          "description": "|C_w,M / C_theta,F - 1| of the ideal clamp's tip flexibility (Maxwell, exact for the linear model: checks the tip measurement)",
+          "kind": "numerical",
+          "value": 1.6566397142980804e-09,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_stick",
+          "description": "the same for the stick joint (a symmetric tangent gives 0; the slip tangent is unsymmetric, its value is reported)",
+          "kind": "numerical",
+          "value": 0.004481443456855305,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "no_slip_in_stick",
+          "description": "share of the closed contact points at the friction limit in the stick solve",
+          "kind": "validity",
+          "value": 0.002224649915582481,
+          "tolerance": 0.02,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "contact_closed",
+          "description": "share of the contact points open at the end of the preload (slip solve)",
+          "kind": "validity",
+          "value": 9.86650617151863e-06,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "label": "p01_in516x78_K1.4e6_s2",
+      "status": "PASS",
+      "checks": [
+        {
+          "id": "ideal_against_beam",
+          "description": "|3D ideal clamp / Timoshenko clamped - 1 - plate effect| (part 1: the 3D clamped arm 0.9 % stiffer than the beam)",
+          "kind": "numerical",
+          "value": 0.001831874945984793,
+          "tolerance": 0.006,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "order",
+          "description": "ideal >= bonded >= stick >= slip first frequency (0 = yes)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.0,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "preload",
+          "description": "|clamp force per bolt / target - 1|, stick and slip solves",
+          "kind": "numerical",
+          "value": 0.0022448469176283847,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_stick",
+          "description": "|3D drop from the ideal clamp (stick / ideal) / beam drop on the root's 2 x 2 flexibility (the stick joint's tip flexibility less the ideal clamp's, at the clamp line) - 1|",
+          "kind": "numerical",
+          "value": 0.004998870865623561,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_bonded",
+          "description": "the same for the bonded joint",
+          "kind": "numerical",
+          "value": 0.0005528517671781197,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_ideal",
+          "description": "|C_w,M / C_theta,F - 1| of the ideal clamp's tip flexibility (Maxwell, exact for the linear model: checks the tip measurement)",
+          "kind": "numerical",
+          "value": 8.401819018288847e-09,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_stick",
+          "description": "the same for the stick joint (a symmetric tangent gives 0; the slip tangent is unsymmetric, its value is reported)",
+          "kind": "numerical",
+          "value": 0.0042385386872026976,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "no_slip_in_stick",
+          "description": "share of the closed contact points at the friction limit in the stick solve",
+          "kind": "validity",
+          "value": 0.002470312906301465,
+          "tolerance": 0.02,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "contact_closed",
+          "description": "share of the contact points open at the end of the preload (slip solve)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "label": "p02_mm7x25_K1.4e6_s1.41",
+      "status": "PASS",
+      "checks": [
+        {
+          "id": "ideal_against_beam",
+          "description": "|3D ideal clamp / Timoshenko clamped - 1 - plate effect| (part 1: the 3D clamped arm 0.9 % stiffer than the beam)",
+          "kind": "numerical",
+          "value": 0.0002733419500097114,
+          "tolerance": 0.006,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "order",
+          "description": "ideal >= bonded >= stick >= slip first frequency (0 = yes)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.0,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "preload",
+          "description": "|clamp force per bolt / target - 1|, stick and slip solves",
+          "kind": "numerical",
+          "value": 0.002186169061197063,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_stick",
+          "description": "|3D drop from the ideal clamp (stick / ideal) / beam drop on the root's 2 x 2 flexibility (the stick joint's tip flexibility less the ideal clamp's, at the clamp line) - 1|",
+          "kind": "numerical",
+          "value": 0.006970151631373933,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_bonded",
+          "description": "the same for the bonded joint",
+          "kind": "numerical",
+          "value": 0.0005797153989605119,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_ideal",
+          "description": "|C_w,M / C_theta,F - 1| of the ideal clamp's tip flexibility (Maxwell, exact for the linear model: checks the tip measurement)",
+          "kind": "numerical",
+          "value": 8.442612209336176e-08,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_stick",
+          "description": "the same for the stick joint (a symmetric tangent gives 0; the slip tangent is unsymmetric, its value is reported)",
+          "kind": "numerical",
+          "value": 0.004956527538706013,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "no_slip_in_stick",
+          "description": "share of the closed contact points at the friction limit in the stick solve",
+          "kind": "validity",
+          "value": 0.004589607947947579,
+          "tolerance": 0.02,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "contact_closed",
+          "description": "share of the contact points open at the end of the preload (slip solve)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "label": "p03_in516x78_K1.4e6_s1.41",
+      "status": "PASS",
+      "checks": [
+        {
+          "id": "ideal_against_beam",
+          "description": "|3D ideal clamp / Timoshenko clamped - 1 - plate effect| (part 1: the 3D clamped arm 0.9 % stiffer than the beam)",
+          "kind": "numerical",
+          "value": 0.0015442230805256998,
+          "tolerance": 0.006,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "order",
+          "description": "ideal >= bonded >= stick >= slip first frequency (0 = yes)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.0,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "preload",
+          "description": "|clamp force per bolt / target - 1|, stick and slip solves",
+          "kind": "numerical",
+          "value": 0.0020479389893366395,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_stick",
+          "description": "|3D drop from the ideal clamp (stick / ideal) / beam drop on the root's 2 x 2 flexibility (the stick joint's tip flexibility less the ideal clamp's, at the clamp line) - 1|",
+          "kind": "numerical",
+          "value": 0.006128563350702443,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_bonded",
+          "description": "the same for the bonded joint",
+          "kind": "numerical",
+          "value": 0.0005600713193499862,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_ideal",
+          "description": "|C_w,M / C_theta,F - 1| of the ideal clamp's tip flexibility (Maxwell, exact for the linear model: checks the tip measurement)",
+          "kind": "numerical",
+          "value": 2.1568981045660962e-08,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_stick",
+          "description": "the same for the stick joint (a symmetric tangent gives 0; the slip tangent is unsymmetric, its value is reported)",
+          "kind": "numerical",
+          "value": 0.005348166987063863,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "no_slip_in_stick",
+          "description": "share of the closed contact points at the friction limit in the stick solve",
+          "kind": "validity",
+          "value": 0.005896458194111403,
+          "tolerance": 0.02,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "contact_closed",
+          "description": "share of the contact points open at the end of the preload (slip solve)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "label": "p04_mm7x25_K1.4e6_s1",
+      "status": "PASS",
+      "checks": [
+        {
+          "id": "ideal_against_beam",
+          "description": "|3D ideal clamp / Timoshenko clamped - 1 - plate effect| (part 1: the 3D clamped arm 0.9 % stiffer than the beam)",
+          "kind": "numerical",
+          "value": 0.00023109941520827772,
+          "tolerance": 0.006,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "order",
+          "description": "ideal >= bonded >= stick >= slip first frequency (0 = yes)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.0,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "preload",
+          "description": "|clamp force per bolt / target - 1|, stick and slip solves",
+          "kind": "numerical",
+          "value": 0.002135980362533152,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_stick",
+          "description": "|3D drop from the ideal clamp (stick / ideal) / beam drop on the root's 2 x 2 flexibility (the stick joint's tip flexibility less the ideal clamp's, at the clamp line) - 1|",
+          "kind": "numerical",
+          "value": 0.006330277895177927,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_bonded",
+          "description": "the same for the bonded joint",
+          "kind": "numerical",
+          "value": 0.0005860531439776384,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_ideal",
+          "description": "|C_w,M / C_theta,F - 1| of the ideal clamp's tip flexibility (Maxwell, exact for the linear model: checks the tip measurement)",
+          "kind": "numerical",
+          "value": 4.2741087336040096e-09,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_stick",
+          "description": "the same for the stick joint (a symmetric tangent gives 0; the slip tangent is unsymmetric, its value is reported)",
+          "kind": "numerical",
+          "value": 0.004896809225375831,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "no_slip_in_stick",
+          "description": "share of the closed contact points at the friction limit in the stick solve",
+          "kind": "validity",
+          "value": 0.002728400165357586,
+          "tolerance": 0.02,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "contact_closed",
+          "description": "share of the contact points open at the end of the preload (slip solve)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "label": "p05_in516x78_K1.4e6_s1",
+      "status": "PASS",
+      "checks": [
+        {
+          "id": "ideal_against_beam",
+          "description": "|3D ideal clamp / Timoshenko clamped - 1 - plate effect| (part 1: the 3D clamped arm 0.9 % stiffer than the beam)",
+          "kind": "numerical",
+          "value": 0.0010821440200542345,
+          "tolerance": 0.006,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "order",
+          "description": "ideal >= bonded >= stick >= slip first frequency (0 = yes)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.0,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "preload",
+          "description": "|clamp force per bolt / target - 1|, stick and slip solves",
+          "kind": "numerical",
+          "value": 0.002014293582073945,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_stick",
+          "description": "|3D drop from the ideal clamp (stick / ideal) / beam drop on the root's 2 x 2 flexibility (the stick joint's tip flexibility less the ideal clamp's, at the clamp line) - 1|",
+          "kind": "numerical",
+          "value": 0.007309560827077122,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_bonded",
+          "description": "the same for the bonded joint",
+          "kind": "numerical",
+          "value": 0.0005684629315004797,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_ideal",
+          "description": "|C_w,M / C_theta,F - 1| of the ideal clamp's tip flexibility (Maxwell, exact for the linear model: checks the tip measurement)",
+          "kind": "numerical",
+          "value": 2.4331550552147974e-08,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_stick",
+          "description": "the same for the stick joint (a symmetric tangent gives 0; the slip tangent is unsymmetric, its value is reported)",
+          "kind": "numerical",
+          "value": 0.005633063619030376,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "no_slip_in_stick",
+          "description": "share of the closed contact points at the friction limit in the stick solve",
+          "kind": "validity",
+          "value": 0.004984507611477839,
+          "tolerance": 0.02,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "contact_closed",
+          "description": "share of the contact points open at the end of the preload (slip solve)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "label": "p06_mm7x25_K7e5_s1",
+      "status": "NOT_RUN",
+      "reason": "simulation status 'failed'",
+      "checks": []
+    },
+    {
+      "label": "p07_mm7x25_K2.8e6_s1",
+      "status": "PASS",
+      "checks": [
+        {
+          "id": "ideal_against_beam",
+          "description": "|3D ideal clamp / Timoshenko clamped - 1 - plate effect| (part 1: the 3D clamped arm 0.9 % stiffer than the beam)",
+          "kind": "numerical",
+          "value": 0.00023109941520827772,
+          "tolerance": 0.006,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "order",
+          "description": "ideal >= bonded >= stick >= slip first frequency (0 = yes)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.0,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "preload",
+          "description": "|clamp force per bolt / target - 1|, stick and slip solves",
+          "kind": "numerical",
+          "value": 0.0028391436408115034,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_stick",
+          "description": "|3D drop from the ideal clamp (stick / ideal) / beam drop on the root's 2 x 2 flexibility (the stick joint's tip flexibility less the ideal clamp's, at the clamp line) - 1|",
+          "kind": "numerical",
+          "value": 0.006748318899422512,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_bonded",
+          "description": "the same for the bonded joint",
+          "kind": "numerical",
+          "value": 0.0005860531439776384,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_ideal",
+          "description": "|C_w,M / C_theta,F - 1| of the ideal clamp's tip flexibility (Maxwell, exact for the linear model: checks the tip measurement)",
+          "kind": "numerical",
+          "value": 4.2741087336040096e-09,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_stick",
+          "description": "the same for the stick joint (a symmetric tangent gives 0; the slip tangent is unsymmetric, its value is reported)",
+          "kind": "numerical",
+          "value": 0.0050611483048802475,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "no_slip_in_stick",
+          "description": "share of the closed contact points at the friction limit in the stick solve",
+          "kind": "validity",
+          "value": 0.005875687245561758,
+          "tolerance": 0.02,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "contact_closed",
+          "description": "share of the contact points open at the end of the preload (slip solve)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "label": "p08_in516x78_K7e5_s1",
+      "status": "PASS",
+      "checks": [
+        {
+          "id": "ideal_against_beam",
+          "description": "|3D ideal clamp / Timoshenko clamped - 1 - plate effect| (part 1: the 3D clamped arm 0.9 % stiffer than the beam)",
+          "kind": "numerical",
+          "value": 0.0010821440200542345,
+          "tolerance": 0.006,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "order",
+          "description": "ideal >= bonded >= stick >= slip first frequency (0 = yes)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.0,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "preload",
+          "description": "|clamp force per bolt / target - 1|, stick and slip solves",
+          "kind": "numerical",
+          "value": 0.001429607640185293,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_stick",
+          "description": "|3D drop from the ideal clamp (stick / ideal) / beam drop on the root's 2 x 2 flexibility (the stick joint's tip flexibility less the ideal clamp's, at the clamp line) - 1|",
+          "kind": "numerical",
+          "value": 0.006693722232792854,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_bonded",
+          "description": "the same for the bonded joint",
+          "kind": "numerical",
+          "value": 0.0005684629315004797,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_ideal",
+          "description": "|C_w,M / C_theta,F - 1| of the ideal clamp's tip flexibility (Maxwell, exact for the linear model: checks the tip measurement)",
+          "kind": "numerical",
+          "value": 2.4331550552147974e-08,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_stick",
+          "description": "the same for the stick joint (a symmetric tangent gives 0; the slip tangent is unsymmetric, its value is reported)",
+          "kind": "numerical",
+          "value": 0.0033082386042566636,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "no_slip_in_stick",
+          "description": "share of the closed contact points at the friction limit in the stick solve",
+          "kind": "validity",
+          "value": 0.006282100258924402,
+          "tolerance": 0.02,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "contact_closed",
+          "description": "share of the contact points open at the end of the preload (slip solve)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "label": "p09_in516x78_K2.8e6_s1",
+      "status": "PASS",
+      "checks": [
+        {
+          "id": "ideal_against_beam",
+          "description": "|3D ideal clamp / Timoshenko clamped - 1 - plate effect| (part 1: the 3D clamped arm 0.9 % stiffer than the beam)",
+          "kind": "numerical",
+          "value": 0.0010821440200542345,
+          "tolerance": 0.006,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "order",
+          "description": "ideal >= bonded >= stick >= slip first frequency (0 = yes)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.0,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "preload",
+          "description": "|clamp force per bolt / target - 1|, stick and slip solves",
+          "kind": "numerical",
+          "value": 0.00277195152179055,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_stick",
+          "description": "|3D drop from the ideal clamp (stick / ideal) / beam drop on the root's 2 x 2 flexibility (the stick joint's tip flexibility less the ideal clamp's, at the clamp line) - 1|",
+          "kind": "numerical",
+          "value": 0.008006584750600565,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_bonded",
+          "description": "the same for the bonded joint",
+          "kind": "numerical",
+          "value": 0.0005684629315004797,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_ideal",
+          "description": "|C_w,M / C_theta,F - 1| of the ideal clamp's tip flexibility (Maxwell, exact for the linear model: checks the tip measurement)",
+          "kind": "numerical",
+          "value": 2.4331550552147974e-08,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_stick",
+          "description": "the same for the stick joint (a symmetric tangent gives 0; the slip tangent is unsymmetric, its value is reported)",
+          "kind": "numerical",
+          "value": 0.0073269297745983675,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "no_slip_in_stick",
+          "description": "share of the closed contact points at the friction limit in the stick solve",
+          "kind": "validity",
+          "value": 0.009954576205663477,
+          "tolerance": 0.02,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "contact_closed",
+          "description": "share of the contact points open at the end of the preload (slip solve)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        }
+      ]
+    }
+  ],
+  "run_checks": [
+    {
+      "id": "discretization_t7_w25_mu0.2_K1.4e+06_first_frequency_Hz",
+      "description": "relative discretization uncertainty of first_frequency_Hz (t7_w25_mu0.2_K1.4e+06), oscillatory (R = -0.372): 1.25 x half-range of the 3 finest solutions",
+      "kind": "numerical",
+      "value": 0.002167730753692602,
+      "tolerance": 0.01,
+      "comparison": "<=",
+      "status": "PASS",
+      "metric": "first_frequency_Hz"
+    },
+    {
+      "id": "discretization_t7_w25_mu0.2_K1.4e+06_first_frequency_stick_Hz",
+      "description": "relative discretization uncertainty of first_frequency_stick_Hz (t7_w25_mu0.2_K1.4e+06), oscillatory (R = -0.280): 1.25 x half-range of the 3 finest solutions",
+      "kind": "numerical",
+      "value": 0.0015213131975521372,
+      "tolerance": 0.01,
+      "comparison": "<=",
+      "status": "PASS",
+      "metric": "first_frequency_stick_Hz"
+    },
+    {
+      "id": "discretization_t7_w25_mu0.2_K1.4e+06_first_frequency_bonded_Hz",
+      "description": "relative discretization uncertainty of first_frequency_bonded_Hz (t7_w25_mu0.2_K1.4e+06), monotone (R = 0.543): GCI_fine, observed order 1.76, extrapolated 251.788",
+      "kind": "numerical",
+      "value": 0.001721620738123245,
+      "tolerance": 0.01,
+      "comparison": "<=",
+      "status": "PASS",
+      "metric": "first_frequency_bonded_Hz"
+    },
+    {
+      "id": "discretization_t7.9375_w22.225_mu0.2_K1.4e+06_first_frequency_Hz",
+      "description": "relative discretization uncertainty of first_frequency_Hz (t7.9375_w22.225_mu0.2_K1.4e+06), divergent (oscillating, growing) (R = -2.348): no estimate",
+      "kind": "numerical",
+      "value": Infinity,
+      "tolerance": 0.01,
+      "comparison": "<=",
+      "status": "FAIL",
+      "metric": "first_frequency_Hz"
+    },
+    {
+      "id": "discretization_t7.9375_w22.225_mu0.2_K1.4e+06_first_frequency_stick_Hz",
+      "description": "relative discretization uncertainty of first_frequency_stick_Hz (t7.9375_w22.225_mu0.2_K1.4e+06), oscillatory (R = -0.322): 1.25 x half-range of the 3 finest solutions",
+      "kind": "numerical",
+      "value": 0.00034470908862821453,
+      "tolerance": 0.01,
+      "comparison": "<=",
+      "status": "PASS",
+      "metric": "first_frequency_stick_Hz"
+    },
+    {
+      "id": "discretization_t7.9375_w22.225_mu0.2_K1.4e+06_first_frequency_bonded_Hz",
+      "description": "relative discretization uncertainty of first_frequency_bonded_Hz (t7.9375_w22.225_mu0.2_K1.4e+06), monotone (R = 0.609): GCI_fine, observed order 1.43, extrapolated 283.358",
+      "kind": "numerical",
+      "value": 0.0026703635914537126,
+      "tolerance": 0.01,
+      "comparison": "<=",
+      "status": "PASS",
+      "metric": "first_frequency_bonded_Hz"
+    }
+  ],
+  "run_check_detail": {
+    "t7_w25_mu0.2_K1.4e+06_first_frequency_Hz": {
+      "regime": "oscillatory",
+      "convergence_ratio": -0.37173382882359657,
+      "uncertainty": 0.002167730753692602
+    },
+    "t7_w25_mu0.2_K1.4e+06_first_frequency_stick_Hz": {
+      "regime": "oscillatory",
+      "convergence_ratio": -0.28042763157895223,
+      "uncertainty": 0.0015213131975521372
+    },
+    "t7_w25_mu0.2_K1.4e+06_first_frequency_bonded_Hz": {
+      "regime": "monotone",
+      "uncertainty": 0.001721620738123245,
+      "converged_exactly": false,
+      "order": 1.7634109039309267,
+      "extrapolated": 251.78823463550637,
+      "rel_error_fine": 0.0011604871190292246,
+      "rel_error_extrapolated": 0.001379196152657194,
+      "gci_fine": 0.001721620738123245,
+      "convergence_ratio": 0.5427564459283959,
+      "r21": 1.4142271248762552,
+      "r32": 1.4142
+    },
+    "t7.9375_w22.225_mu0.2_K1.4e+06_first_frequency_Hz": {
+      "regime": "divergent (oscillating, growing)",
+      "uncertainty": Infinity,
+      "convergence_ratio": -2.3477344573229746
+    },
+    "t7.9375_w22.225_mu0.2_K1.4e+06_first_frequency_stick_Hz": {
+      "regime": "oscillatory",
+      "convergence_ratio": -0.32216494845372434,
+      "uncertainty": 0.00034470908862821453
+    },
+    "t7.9375_w22.225_mu0.2_K1.4e+06_first_frequency_bonded_Hz": {
+      "regime": "monotone",
+      "uncertainty": 0.0026703635914537126,
+      "converged_exactly": false,
+      "order": 1.4295439299504984,
+      "extrapolated": 283.35806880308957,
+      "rel_error_fine": 0.0013698885812215744,
+      "rel_error_extrapolated": 0.0021408643822032336,
+      "gci_fine": 0.0026703635914537126,
+      "convergence_ratio": 0.6093358395990226,
+      "r21": 1.4142271248762552,
+      "r32": 1.4142
+    }
+  },
+  "status": "FAIL"
+}

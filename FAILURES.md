@@ -11,13 +11,13 @@ of P points)' and the columns Software | Failed runs | Fixed | Open, or tell the
 row's status chip keys on its Open cell ("under test"; "runs with" and "fix"; empty = Fixed), and any Open cell
 containing "not reproduced" reads "Open: not reproduced" (69cc33c); the lede counts the rows with an Open cell:
 tell the dashboard session when a row's Open cell is reworded. -->
-## By software (2026-11-28: 28 failed points in 24 runs, of 1099 points)
+## By software (2026-11-28: 30 failed points in 26 runs, of 1112 points)
 
 | Software | Failed runs | Fixed | Open |
 |---|---|---|---|
 | CalculiX 2.20 through the preCICE adapter (`ccx_preCICE` 2.20.2, preCICE 3.4.1, Open MPI 4.1.2), the FSI solid | 9 | yes: the hang (Open MPI's crash handler, 57d5d01); the creep (HHT alpha -0.05); the zero-length last step (whole-window end). Confirmed by the full-length reruns with both fixes: FSI2 levels a / b / c to 15 s, FSI3 dt_b / dt_c to 8 s, both participants ending normally, 2 Newton iterations in every solid attempt | |
 | OpenFOAM v2512 `pimpleFoam` (FSI fluid) | 3 | yes (frozen mesh-motion diffusivity) | |
-| CalculiX 2.22 (FreeCAD 1.1 build), standalone | 8 | yes (each below) | one access violation, not reproduced (2026-11-28) |
+| CalculiX 2.22 (FreeCAD 1.1 build), standalone | 10 | yes (each below); one run stopped on purpose | two access violations at the same address, not reproduced (2026-11-28) |
 | OpenFOAM 14 (`foamRun`) | 2 | yes (timeout); one run stopped on purpose (the machine was needed) | |
 | Pyleecan / FEMM 4.2 | 1 | yes (our setup) | |
 | Our own Python (post-processing) | 1 | yes (our bug) | |
@@ -71,6 +71,8 @@ The one that keeps crashing is the FSI solid, `ccx_preCICE`. Its chain, as estab
 | 2026-11-26 | 20261125-220709_turek_hron_fsi3_dt_a_alpha | `ccx_preCICE` | The damping test (alpha -0.05): no creep, 7,999 of 8,000 windows, then SIGABRT on the last one; exited in seconds (no hang) | A 1e-12 s sub-step at the end: CalculiX took dt = 0 (chain item 6) | Fixed (whole-window end, solid step past the end); scored to 7.999 s: every evaluable check and requirement passes |
 | 2026-11-28 | 20261128-141346_step3d_sidewalls_simple (both points) | OpenFOAM 14 (`foamRun`, 6 MPI ranks per point) | Stopped at iterations 5,586 and 3,610 of 20,000 (3D stage exit 22) | Stopped on purpose at 17:32: the user needed the machine (kill -TERM on mpirun); the harness kept the logs and probes | Partial result scored in the case header (`scripts/step3d_simple_partial.py`); to be rerun with the machine free |
 | 2026-11-28 | 20261128-172356_bracket_bolted (in516x78_s1) | CalculiX 2.22 (FreeCAD 1.1 build) | Access violation (exit 0xC0000005; Windows' error report puts it in ucrtbase.dll) in the slip solve's release step, Newton iteration 4, residuals falling as on the other points; no message from CalculiX | Not diagnosed: not reproducible. The same deck rerun alone (19:44) passed that iteration with identical residuals and finished (slip 280.06 Hz); 26.8 GB of memory free | The point is repeated by `bracket_bolted_penalty` (in516x78_K1.4e6_s1 writes the same deck) |
+| 2026-11-28 | 20261128-141345_roller_fe_fine (0.045 mm) | CalculiX 2.22 (FreeCAD 1.1 build) | Stopped at 17:28 after 10 Newton iterations in 3 h 14 min | Stopped on purpose, the user's go-ahead to free the CPU: about 18 min per iteration under the shared load and about 105 needed, so past its 22 h limit | Rerun alone as `roller_fe_fine_045` (running since 21:56, 36 h limit) |
+| 2026-11-28 | 20261128-195726_bracket_bolted_penalty (mm7x25_K7e5_s1) | CalculiX 2.22 (FreeCAD 1.1 build) | Access violation in the stick solve (ucrtbase.dll, the same fault offset 0xd3e3 as bracket_bolted's p03), no message from CalculiX | Not diagnosed: not reproduced. The deck rerun alone (21:54) finished (249.63 Hz), and this run's two repeats match bracket_bolted to 0.0, so the solver is deterministic on a deck and the crash depends on something outside it (both crashes came with three ccx beside other jobs) | Not rerun as evidence: the stock bar's K/2 point and both 2K points give the interface's effect |
 
 ## Local-only runs (not committed; listed by `scripts/list_failures.py --all`)
 

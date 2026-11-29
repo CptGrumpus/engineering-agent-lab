@@ -1,0 +1,87 @@
+{
+  "label": "p08_in516x78_K7e5_s1",
+  "status": "PASS",
+  "checks": [
+    {
+      "id": "ideal_against_beam",
+      "description": "|3D ideal clamp / Timoshenko clamped - 1 - plate effect| (part 1: the 3D clamped arm 0.9 % stiffer than the beam)",
+      "kind": "numerical",
+      "value": 0.0010821440200542345,
+      "tolerance": 0.006,
+      "comparison": "<=",
+      "status": "PASS"
+    },
+    {
+      "id": "order",
+      "description": "ideal >= bonded >= stick >= slip first frequency (0 = yes)",
+      "kind": "validity",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "comparison": "<=",
+      "status": "PASS"
+    },
+    {
+      "id": "preload",
+      "description": "|clamp force per bolt / target - 1|, stick and slip solves",
+      "kind": "numerical",
+      "value": 0.001429607640185293,
+      "tolerance": 0.05,
+      "comparison": "<=",
+      "status": "PASS"
+    },
+    {
+      "id": "spring_beam_stick",
+      "description": "|3D drop from the ideal clamp (stick / ideal) / beam drop on the root's 2 x 2 flexibility (the stick joint's tip flexibility less the ideal clamp's, at the clamp line) - 1|",
+      "kind": "numerical",
+      "value": 0.006693722232792854,
+      "tolerance": 0.01,
+      "comparison": "<=",
+      "status": "PASS"
+    },
+    {
+      "id": "spring_beam_bonded",
+      "description": "the same for the bonded joint",
+      "kind": "numerical",
+      "value": 0.0005684629315004797,
+      "tolerance": 0.01,
+      "comparison": "<=",
+      "status": "PASS"
+    },
+    {
+      "id": "reciprocity_ideal",
+      "description": "|C_w,M / C_theta,F - 1| of the ideal clamp's tip flexibility (Maxwell, exact for the linear model: checks the tip measurement)",
+      "kind": "numerical",
+      "value": 2.4331550552147974e-08,
+      "tolerance": 0.05,
+      "comparison": "<=",
+      "status": "PASS"
+    },
+    {
+      "id": "reciprocity_stick",
+      "description": "the same for the stick joint (a symmetric tangent gives 0; the slip tangent is unsymmetric, its value is reported)",
+      "kind": "numerical",
+      "value": 0.0033082386042566636,
+      "tolerance": 0.05,
+      "comparison": "<=",
+      "status": "PASS"
+    },
+    {
+      "id": "no_slip_in_stick",
+      "description": "share of the closed contact points at the friction limit in the stick solve",
+      "kind": "validity",
+      "value": 0.006282100258924402,
+      "tolerance": 0.02,
+      "comparison": "<=",
+      "status": "PASS"
+    },
+    {
+      "id": "contact_closed",
+      "description": "share of the contact points open at the end of the preload (slip solve)",
+      "kind": "validity",
+      "value": 0.0,
+      "tolerance": 0.05,
+      "comparison": "<=",
+      "status": "PASS"
+    }
+  ]
+}

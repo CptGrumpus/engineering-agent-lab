@@ -48,6 +48,33 @@
 #      half-range about 1.2 %) and passes its 3 % limit, because the end no longer sets the peak.
 #   P5 Node counts about 69 k / 93 k / 130 k (roller_fe_mesh's scaled by the layer count, 40 / 31). Wall time 3-5 h /
 #      5-8 h / 11-16 h; the run ends with the 0.045 mm point, about 11-16 h after its start.
+#
+# Results (run 20261128-141345_roller_fe_fine, 14:13-21:57, sharing the machine with the step and bracket runs; from
+# 17:32 at below-normal priority): 2 of 3 points completed, VERIFICATION FAIL (contact_integral at both points, as
+# predicted; end_consistency at both; hertz_mid_pressure at 0.08 mm; the run-level mesh check needs three meshes).
+# The 0.045 mm point was stopped at 17:28 with the user's go-ahead ("let's stop the roller study as you recommend"):
+# 10 Newton iterations in 3 h 14 min, about 18 min each under that load, about 105 needed, so it would have hit its
+# 22 h limit (FAILURES.md). It is rerun alone as roller_fe_fine_045 (started 21:56, 36 h limit).
+#   P1 PART. Equilibrium, the load bracket and the elastic check pass at both points; contact_integral fails, 10.5 % and
+#      10.6 % (predicted 10-11 and 10-12). hertz_mid_pressure: 3.7 % at 0.08 mm (predicted within 3.5 %; its check's
+#      tolerance is 3 %, so FAIL; roller_fe_mesh had 3.2 % there), 0.15 % at 0.06 mm.
+#   P2 PASS. Mid-length pressure at the target load 647.07 and 634.50 MPa (predicted 647 and 634.5 +- 3).
+#   P3 FAIL: the end is not settled at either in-plane mesh, with the end drawn finely. The test of the case gives its
+#      other branch. At both meshes the middle step (1.00 of the approach) alone peaks near the end, while the steps
+#      either side peak at mid-length:
+#        0.08 mm  step 1 (0.98) 639.6 at mid-length; step 2 (1.00) 737.6 at 0.41 mm from the end (1.14 x its mid-length
+#                 646.4); step 3 (1.02) 653.2 at mid-length; end_consistency 0.20
+#        0.06 mm  629.2 at mid-length; 655.0 at 0.27 mm from the end (1.03 x 633.9); 643.2 at mid-length; 0.050
+#      A pressure that rises with the load cannot spike at the middle load and fall back at the next: the spike is
+#      the penalty contact at the end, not the crown's drawing (the same drawing, finer than roller_fe_end's). It
+#      shrinks with the in-plane mesh (14 % to 3 %); roller_fe_fine_045 shows whether it goes at 0.045 mm. The FE end
+#      readings at these meshes are not usable.
+#   P4 FAIL. REQ-C1-3D, interpolated at the target load (approach 1.002 x) between steps 2 and 3: 716.2 MPa at 0.08 mm
+#      and 652.4 MPa at 0.06 mm, both on the step-2 spike near the end (unverified: contact_integral). The run-level mesh check could
+#      not be made (two meshes). The half-space model's verified 617 MPa stays the design number; at mid-length the
+#      FE values (647.1, 634.5) stay within 650 as before.
+#   P5 PASS. Nodes 71,513 / 95,655 / 132,871 (predicted about 69 k / 93 k / 130 k). Wall time 4 h 3 min (0.08 mm) and
+#      7 h 44 min (0.06 mm), within 3-5 h and 5-8 h despite the shared machine.
 
 [case]
 name = "roller_fe_fine"
