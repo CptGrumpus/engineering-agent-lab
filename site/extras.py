@@ -145,6 +145,8 @@ def failures_panel() -> str:
                 status = "Open: cause found, fix under test"
             elif "runs with" in opn and "fix" in opn:
                 status = "Open: fixed, full-length reruns going"
+            elif "not reproduced" in opn:
+                status = "Open: not reproduced"
             else:
                 status = "Open"
             cls = "warn"
