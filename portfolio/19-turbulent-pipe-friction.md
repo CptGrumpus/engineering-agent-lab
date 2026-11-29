@@ -8,7 +8,8 @@
 > fails by 0.0027 against a 0.02 limit. [Part 3](#part-3-the-step-in-3d-with-the-tunnels-side-walls): the step in 3D
 > with the tunnel's side walls: the recovery comes to 0.132 against 0.131 measured, and all three limits pass on the
 > numbers, unverified (the pressure residual stalled short of its target, in a few cells just behind the step face:
-> located; neither a second solver algorithm nor a finer mesh on the step face cleared it).
+> located; neither a second solver algorithm, nor a finer mesh on the step face, nor a tighter pressure solve cleared
+> it).
 
 | | |
 |---|---|
@@ -214,12 +215,29 @@ predictions and a stop rule committed first. I'd called it a coin flip.
   under SIMPLEC's at the same iteration, and the continuity error fell by a third, still 4 times its 10⁻⁶ limit. At
   iteration 3,000 it had stopped falling, so the stop rule ended the run there rather than spend 9,000 more
   iterations reaching the cap.
-- **The answer moves 0.0005.** The recovery runs 0.0005 below the original run's at the same iteration, steady from
-  iteration 1,000, so it would settle near 0.1316, against a margin of 0.019.
+- **The answer barely moves.** Read from final fields on this mesh (the next test's), the recovery is about 0.0002
+  below the original run's, 0.1320 against 0.1321, against a margin of 0.019. I first read 0.0005 from the probes;
+  the next test showed why that was wrong.
 
-So the step face's coarse cells explain part of the floor, not all of it. Two algorithms and the step-face mesh
-have each moved it by less than a factor of 2. Two candidates are untried: the corner where three walls meet (floor,
-step face and side wall) and the pressure solver's tolerance. The verdicts stay unverified.
+So the step face's coarse cells explain part of the floor, not all of it.
+
+**A tighter pressure solve: not the solver's tolerance.** Each iteration solves the pressure equation only to 1 % of
+its starting error. The next test solved it to 0.1 %, the one change on the resolved step-face mesh, run to
+iteration 3,000 on one spanwise mesh, with its predictions committed first.
+- **The floor stays, to 0.4 %.** The pressure residual reached 1.08 × 10⁻⁵ at iteration 3,000, the same as with the
+  looser solve, and levelled the same way; the spanwise velocity's residual matched to four digits. Each solve took
+  about three times the work to get there.
+- **Continuity passes.** The continuity error, what each solve leaves unbalanced, fell almost ninefold to 4.5 × 10⁻⁷, under
+  its 10⁻⁶ limit.
+- **The answers don't move.** The recovery matches the looser solve's to 10⁻⁵ at the same iteration; reattachment
+  is 6.40 step heights and the skin friction within 0.04 % of the original run's.
+- **A reading I corrected.** The recovery probes return the cell that contains each station, not the station. The
+  step-face layer had moved the cells, so the 0.0005 shift I'd read from the probes was mostly the probe changing
+  cells. From the final fields, interpolated to the station, the shift is 0.0001-0.0002.
+
+So the floor isn't the coupling, the step face's mesh or the pressure solver's tolerance: each moved it by less than
+a factor of 2, or not at all. One candidate is untried: the corner where three walls meet (floor, step face and side
+wall). The verdicts stay unverified.
 
 I had predicted the stall would sit at the side wall, where the spanwise velocity is largest. It sat where the
 simpler limit case had already flagged a problem, and I've recorded that as a lesson.
@@ -233,7 +251,7 @@ simpler limit case had already flagged a problem, and I've recorded that as a le
 - **Inflow matched again:** the side walls' boundary layers speed up the core, so the 3D inlet velocity was lowered
   to keep the stated speed at 4 step heights upstream (within 0.2 %; momentum thickness within 2.7 %).
 - **Every wall resolved but one:** first cells under y+ 1 on every wall, the side wall included, except the step's
-  vertical face (y+ up to 10; resolving it moved the recovery by 0.0005, above).
+  vertical face (y+ up to 10; resolving it moved the recovery by about 0.0002, above).
 - **Spanwise mesh refinement** (32 to 45 cells): recovery 0.0004, reattachment 0.06 %. One x-y mesh, coarser than
   part 2's (17,700 cells per plane): its 2D solution differs from part 2's finest by 0.0019 in recovery and 0.2 % in
   reattachment.
@@ -250,8 +268,8 @@ passes (failed: the stall); thinner side-wall layers give 60-85 % of the drop (8
 - One turbulence model (k-omega SST as implemented in openfoam.org v14).
 - Part 2: 2D, so no tunnel side walls (the pressure-recovery miss); one geometry and Reynolds number.
 - Part 3: verdicts unverified (the pressure residual stalled; located in the first cells behind the step face, a
-  non-oscillating noise floor that a second algorithm left in place and a resolved step face lowered by 40 % without
-  clearing); one x-y mesh and two
+  non-oscillating noise floor that a second algorithm left in place, a resolved step face lowered by 40 % without
+  clearing, and a tighter pressure solve left unchanged); one x-y mesh and two
   spanwise meshes; the
   side walls' inflow bracketed on the thin side only; a linear eddy-viscosity model, so no secondary flow in the
   corners.
@@ -281,7 +299,9 @@ passes (failed: the stall); thinner side-wall layers give 60-85 % of the drop (8
   20,000 iterations; numbers from `scripts/step3d_simple_partial.py`; an earlier start was stopped to free the
   machine, [kept](../runs/20261128-141346_step3d_sidewalls_simple/report.md)),
   [the step face resolved](../runs/20261129-101658_step3d_face_layer/report.md) (stopped at iteration 3,495 by its
-  stop rule; numbers from its logs and `scripts/step3d_simple_partial.py`); comparisons
+  stop rule; numbers from its logs and `scripts/step3d_simple_partial.py`),
+  [a tighter pressure solve](../runs/20261129-155921_step3d_p_tol/report.md) (one spanwise mesh to iteration 3,000;
+  the same script); comparisons
   `validation/step_driver_seegmiller/part3/RESULTS.md` and `part3_thin/RESULTS.md`; case files `cases/step3d_*.toml`
   (predictions before each run, results scored after); code `models/cfd/step3d_openfoam.py`,
   `studies/step_flow_3d.py`, `tests/test_step_flow_3d.py`; figure `scripts/make_step3d_figure.py`

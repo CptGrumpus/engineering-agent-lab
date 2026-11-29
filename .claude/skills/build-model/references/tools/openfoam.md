@@ -58,6 +58,19 @@ Part of build-model's tool notes (openfoam.org v14 in WSL: meshing, solvers, RAN
   targets with sum local 1.84e-6 (part 2's SIMPLE runs: 2.6e-8) and failed the 1e-6 check; p relTol 0.01
   instead of 0.05 cut it 5.4x at once for 24 % more time per iteration (study 19 part 3). Set relTol with the
   solver, not the check.
+- **A tighter pressure solve lowers the continuity error, not a residual floor.** The 3D step with side walls
+  levelled its outer p residual at about 1.1e-5 whatever the coupling; p relTol 0.001 instead of 0.01
+  (step3d_p_tol, 2026-11-29) gave the same p and Uz residuals to 0.4 % at every iteration and cut only the
+  continuity error, 8.7x (3.9e-6 to 4.5e-7). GAMG (Gauss-Seidel) takes the first two decades fast and the third
+  slowly: 17-19 cycles per solve at the floor against 6, 59-69 early against 25-28, so price a tighter relTol at
+  about 3x the cycles, not 1.5x (predicted 9-12, missed).
+- **`probes` read the cell that contains the point, not the point.** The 3D step's recovery probes at x = -4 H and
+  30 H returned whole cells 0.2-0.3 H from the stations, while the study's field reading interpolates the wall cells
+  to the station. Resolving the step face (a wall layer at x = 0 that shortened the segments) moved the 30 H probe
+  from the cell at 29.71 H (Cp 0.13230) to the one at 30.21 H (0.13183): a "recovery shift" of -0.0005 read from the
+  probes was mostly the probe changing cells; on the interpolated field it was -0.0001 to -0.0002 (step3d_p_tol,
+  2026-11-29, correcting step3d_face_layer). Compare probe histories only between runs on one mesh; across meshes,
+  compare values interpolated to the station.
 - In the 3D step with both z planes symmetry planes, a spurious Uz of 1.3e-3 U_ref appeared only in the first
   cell column behind the step face, inside the nearly stagnant corner eddy (local Ux about 0.1 m/s); every
   output matched the 2D model to 1e-4. To locate such things: `foamPostProcess -func writeCellVolumes` and

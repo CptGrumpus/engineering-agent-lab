@@ -12,7 +12,7 @@ Planned studies, not started. Each one follows the usual loop (frame requirement
 | 6 | Fluid-structure interaction: flexible flap in a channel | Coupled multiphysics | A published benchmark | OpenFOAM · CalculiX · preCICE | High (a weekend or more) | **Done** 2026-11-26 (study 6), with stated limits: CSM1-3, CFD1-2 verified; FSI1 verified in part (drag, lift; tip within 1 %); FSI3 mesh study (frequency and drag mean verified, uy amplitude extrapolates to 0.02 %) and time-step study (every quantity converges, under 0.75 % except drag amplitude 1.39 %); FSI2 every requirement on three meshes, amplitudes not mesh-converged; the solid crashes fixed (HHT alpha -0.05, whole-window end); [portfolio/17](portfolio/17-fsi-flag-turek-hron.md) |
 | 7 | Electric motor, an open-source Motor-CAD alternative: the Toyota Prius IPM motor (2004, ORNL) | Three physics on one machine. Electromagnetics: torque, back-EMF, flux-linkage and efficiency maps. Thermal: a lumped network from the geometry. Mechanical: rotor stress at overspeed | The published Prius data (Oak Ridge National Laboratory); an analytic air-gap field; the thermal network against CalculiX heat transfer on a stator section; power balance at every map point | Pyleecan + FEMM (pyFEMM), Python or OpenModelica, CalculiX. Options considered 2026-11-20: SyR-e (needs MATLAB), SWAT-EM (windings), Elmer and GetDP (3D) | High | **Done, closed with open items** (2026-11-24, user's decision): client-data model (revision 5), uncalibrated: flux 18 % high in back-EMF and torque alike; ORNL's measured air-gap field is the model's scaled uniformly by 1.148, so the magnetisation level is the explanation (14.8 % + end effects); REQ-M2, M5 pass, TH1 pass nominal, M1 and M4 fail; efficiency 4.4 points high (motor-only losses); final report `validation/motor_ornl/FINAL_REPORT.md`, client questions `CLIENT_QUESTIONS.md`; [portfolio/20](portfolio/20-prius-traction-motor.md) |
 | 8 | Pressure vessel with a nozzle, ASME VIII-2 Part 5 elastic stress analysis (study 18) | Design-code verdict from linearised stresses on classification lines; rule vs analysis | Lame cylinder, exact pressure resultants, simplified pressure-area rule | CadQuery · Gmsh · CalculiX | Medium | **Done**: [portfolio/18](portfolio/18-pressure-vessel-nozzle.md). Placement decides: toe lines PL 205.1 against 207 (about 11.7 mm), crotch line 256.7 (about 20 mm), rule 16 mm; hemispherical head about 6.5 mm (axisymmetric model, checked against shell theory) |
-| 9 | Turbulent CFD: pipe friction, then the backward-facing step against measurements (study 19) | Turbulence modelling; validation against measured data | Prandtl's smooth-pipe law; Driver & Seegmiller's step data | OpenFOAM | Medium | **Done**: part 1 (pipe friction) verified, +2.4 % on Prandtl (GCI 0.48 %); part 2 (step) scored once against Driver & Seegmiller 2026-11-23: REQ-S1 PASS (+2.3 %), REQ-S2 PASS (7.0 % rms), REQ-S3 FAIL (recovery +0.0227, limit 0.02; 2D, no side walls); finest step mesh unconverged at its cap (verification FAIL, reported); [portfolio/19](portfolio/19-turbulent-pipe-friction.md) |
+| 9 | Turbulent CFD: pipe friction, then the backward-facing step against measurements (study 19) | Turbulence modelling; validation against measured data | Prandtl's smooth-pipe law; Driver & Seegmiller's step data | OpenFOAM | Medium | **Done**: part 1 (pipe friction) verified, +2.4 % on Prandtl (GCI 0.48 %); part 2 (step) scored once against Driver & Seegmiller 2026-11-23: REQ-S1 PASS (+2.3 %), REQ-S2 PASS (7.0 % rms), REQ-S3 FAIL (recovery +0.0227, limit 0.02; 2D, no side walls); finest step mesh unconverged at its cap (verification FAIL, reported); part 3 (3D with the tunnel's side walls, 2026-11-27 to 29): recovery 0.132 against 0.1307 measured, all three limits pass on the numbers, unverified (a p residual floor behind the step face that two couplings, a resolved step face and a 10 x tighter pressure solve did not clear; untried: the three-wall corner); [portfolio/19](portfolio/19-turbulent-pipe-friction.md) |
 | 10 | Random vibration of the study-4 bracket (C) | Forced response to a PSD; 3-sigma stress; vibration fatigue | Miles' equation; effective mass | CalculiX · Python | Medium | **Verified** (run 20261123-100907_bracket_random_mesh, 3.1 / 1.95 / 1.22 mm): PASS on all three: 3-sigma root stress 38.6 MPa (limit 236.7, GCI 1.3 %), damage 2.4e-3 (limit 0.5), tip 0.345 mm (limit 1.0, GCI 0.1 %); harmonic check 1e-6 after finding CalculiX's absolute-damping base motion; a 16.5 GB .frd from carried-over output requests, fixed; [portfolio/21](portfolio/21-bracket-random-vibration.md) |
 | 11 | Natural convection and radiation (D) | Buoyant flow; view-factor radiation | de Vahl Davis cavity benchmark; two-surface exchange | OpenFOAM · CalculiX | Medium | **Done (page 27)**: stages 1-2 PASS; corners all FAIL (component 94-163 C, air 67-84 C); 1 mm mesh check +0.05 K; redesign (shell + bridge to the lid): REQ-D1 passes at both emissivities from 5 W/mK, REQ-D2 fails with every bridge. Revision B (the client's per-part list, 2026-11-25; 14 settled 9,000 s runs, all within 0.02 K of their extrapolations): as drawn fails (C1 89-91 C painted, everything bare); no bridge fixes C1 (best 76.9 C); passes with paint + a 125 C capacitor + a bridge of at least 2 W/mK (page 27 rewritten 2026-11-25) |
 | 12 | O-ring compression (E) | Hyperelastic large strain with self-contact | Published force-squeeze correlation; J about 1 | CalculiX | High | **Done** (2026-11-24): every requirement passes at the three tolerance corners (loosest peak 1.50 MPa, tightest 5.94 N/mm, fill 80.4 %); Hertz 1.6 %, Lindley within 10.6 %, inside Parker's band; mesh GCI 1.1 % or less; [portfolio/25](portfolio/25-oring-face-seal.md) |
@@ -27,37 +27,31 @@ plans) is in [history/backlog-to-2026-11-29.md](history/backlog-to-2026-11-29.md
 whole. Git has every earlier version. Each session keeps one `## Session handoff: <workstream>` block here and
 replaces it (CLAUDE.md, "Write handoff notes often"); the dashboard session keeps its own in DASHBOARD.md.
 
-## Session handoff: studies (2026-11-29, 16:17)
+## Session handoff: studies (2026-11-29, 17:45)
 
-**Running**
+**Running:** nothing.
 
-| Case | Run folder | State | Expected end | Alive? | Rerun |
-|---|---|---|---|---|---|
-| `cases/step3d_p_tol.toml` (study 19 part 3, 550abdd) | `runs/20261129-155921_step3d_p_tol` | started 15:59; spanwise level 1 only, 3D stage capped at iteration 3,000; 6 MPI ranks, harness at below-normal priority (WMI) | 17:20-17:50 | `tasklist //FI "PID eq 70468"` (the cmd.exe running it); log `p_tol.log` in the study session's scratchpad | `.venv/Scripts/python.exe -m harness pipeline cases/step3d_p_tol.toml` |
+**Just finished:** `cases/step3d_p_tol.toml` (study 19 part 3), run 20261129-155921, 15:59-17:34, scored: the floor
+is not the pressure solver's tolerance (p 1.080e-5 against step3d_face_layer's 1.084e-5 at iteration 3,000;
+continuity 4.5e-7, passes); the recovery identical to 1e-5. Found while scoring: the recovery probes read the cell
+containing each station, so step3d_face_layer's -0.0005 was mostly the probe changing cells; on the field reading
+about -0.0002 (dated note in that case; lesson in build-model `tools/openfoam.md`). Page 19 updated (this session);
+the dashboard session has the numbers for its site page.
 
-**When it finishes:** score P1-P5 in the case header. Residuals, continuity, the probe recovery and the lip jitter
-come from `scripts/step3d_simple_partial.py runs/20261129-155921_step3d_p_tol`; compare at iteration 3,000 with
-step3d_face_layer (p 1.084e-5, continuity 3.93e-6, probe recovery 0.13178; run 20261129-101658). Evidence:
-`scripts/scrub_paths.py`, `git add -f` without `*.inp`, `*.dat`, `__pycache__`; the full pytest suite gates the
-commit. Then the simple-first table's study 19 row and the study table's row 9; send page 19's numbers and the
-commit hashes to the dashboard session (it holds page 19 for them); ask the user to push.
-
-**Decisions the user made (2026-11-29):** 13:00, the face-layer stop rule (applied 12:55). 15:45, "If it's just a 1-2
-hour test let's run it" (the pressure solver's tolerance chosen over the three-wall corner: one setting, no new
-code) and "push everything and coordinate updates with the dashboard chat" (pushed 0b79561..a6383eb at 15:51; CI and
-Pages green; the dashboard session checked the live pages). 16:10, this BACKLOG trim and slimming the study
-session's skills (run-case, verify-against-reference, build-model's tool notes): show the user the new layout before
-changing the skills.
+**Decisions the user made (2026-11-29):** 13:00, the face-layer stop rule. 15:45, the pressure-tolerance test and
+"push everything and coordinate updates with the dashboard chat" (pushed 0b79561..a6383eb at 15:51). 16:10, this
+BACKLOG trim and the skill slimming (done: 556b253, 98bc1be). 17:00, the repo audit's phase 0 (done: a59850e;
+status at the top of REPO_AUDIT.md).
 
 **Open for the user**
-- Study 19 after step3d_p_tol: if the floor stays (predicted, 3 to 1), stop and record the verdicts as unverified
-  with the effect bounded (recommended), or try the three-wall corner (new mesh code and a run, about 4-6 h).
-- Study 10: what makes the last loaded layers zigzag on some meshes (layer growth 1.4 against 1.2 is the likely
-  difference); one CalculiX run of several hours; no verdict changes. Offered 16:10, not chosen.
-- Local data: 11 untracked run folders (scratch probes and attempts the cases mark "not kept", about 107 MB) and
-  5 solver temp folders in `%TEMP%` from 11-21 to 11-27 (`of_*`, `ccx_*`, about 370 MB). Delete only on the user's
-  OK. Offered 16:10, not chosen.
-- Push: 550abdd, 188442e, this trim and the step3d_p_tol scoring.
+- Study 19: stop here and record the verdicts as unverified with the effect bounded (recommended), or try the
+  three-wall corner (new mesh code and a run, about 4-6 h).
+- Push: every commit since a6383eb (both sessions).
+- Study 10: what makes the last loaded layers zigzag on some meshes (layer growth 1.4 against 1.2 likely); one
+  CalculiX run of several hours; no verdict changes. Offered 16:10, not chosen.
+- Local data: 11 untracked run folders (about 107 MB) and 5 solver temp folders in `%TEMP%` (about 370 MB). Delete only
+  on the user's OK. Offered, not chosen.
+- The repo audit's six questions (REPO_AUDIT.md, "Questions for the user"); offered 17:00, not chosen.
 
 **Blocked on the user**
 - Study 28 part 3: AISC 358 into `references/aisc/a358/` (still empty).
@@ -72,8 +66,7 @@ verdicts unverified on the residual floor.
 
 **Uncommitted files:** none of this session's.
 
-**Next, in order:** 1. score step3d_p_tol; 2. page 19 through the dashboard session; 3. the skill layout to the user,
-then the slimming; 4. ask to push.
+**Next, in order:** 1. the user's call on study 19 and the push; 2. anything from "Open for the user".
 
 **Rules for this clone, beyond CLAUDE.md**
 - The dashboard session owns `site/`, `docs/`, `DASHBOARD.md`; in `scripts/`: `figkit.py`, `make_figures.py`,
@@ -103,7 +96,7 @@ stands (build-model skill, "Choosing checks" item 5). Finished studies to revisi
 | 15, 21, 22, 13 | various | wide | none needed: say so on the page with the estimate | **Done** (2026-11-27: 15's side walls +0.19 K against 4.0 K, from study 11 part 2; 13's beam at slenderness 127, the end fixity named; 2026-11-29, 0b79561: 21 and 22 re-estimated by hand on study 4's stock bar with the bolted root, tip 0.31 mm, stress 39.6 MPa, damage about 0.003: every verdict stands) |
 | 16, 20 | axisymmetric bolt, 2D motor | - | 16: shown it cannot change the verdict; 20: closed | none |
 | 18, 23, 24, 26, 28 | - | - | already checked with a fuller model | done |
-| 19 step flow (part 2) | 2D, no tunnel side walls (the page's explanation of the 0.022 pressure-recovery miss) | fails by 0.0027 over its 0.02 limit | **Hand estimate done (2026-11-27):** side-wall blockage lowers the recovery by 0.028-0.052, at least the miss. **3D RANS with the side walls (part 3, done 2026-11-28):** symmetry limit reproduces the 2D model to 2e-5; side walls: recovery 0.1317 against the measured 0.1307 (2D 0.1553 same mesh), 0.1349 with thinner side-wall layers; REQ-S1/S2/S3 pass on the numbers at both ends of the bracket, unverified: every 3D run FAILED `converged` and `continuity` (p residual stalled at 17-21x its target; outputs settled to 1e-6). **Stall located (run 20261128-112429, e2d0c25):** a non-oscillating noise floor in the first two cell columns behind the step face (half the continuity error in 2,842 cells), the symmetry case's uz_zero cells | done, unverified; **step3d_sidewalls_simple:** part 2's SIMPLE; the first run was stopped at 17:32 for the user (continuity under 1e-6 on both levels, the p residual levelled at about 3e-5; f62c652); **rerun done (run 20261128-221831, d683f4e):** continuity under 1e-6 on both levels (first 3D side-wall pass), the p residual at a 2-4e-5 floor from 3,000 to the 20,000 cap (SIMPLEC's 1.6-2.0e-5: the same order), so the floor is not the coupling's; answers match SIMPLEC's to 1e-6; verdicts unverified on `converged` alone; **step3d_face_layer (run 20261129-101658, 162b9eb):** the step face resolved like the other walls (its y+ was up to 10); stopped at 12:56 by its stop rule: the floor dropped about 40 % (p 1.07e-5 against 1.82e-5) and continuity a third, not cleared; recovery 0.0005 lower; untried: the three-wall corner and the p solver's tolerance; page 19 updated |
+| 19 step flow (part 2) | 2D, no tunnel side walls (the page's explanation of the 0.022 pressure-recovery miss) | fails by 0.0027 over its 0.02 limit | **Hand estimate done (2026-11-27):** side-wall blockage lowers the recovery by 0.028-0.052, at least the miss. **3D RANS with the side walls (part 3, done 2026-11-28):** symmetry limit reproduces the 2D model to 2e-5; side walls: recovery 0.1317 against the measured 0.1307 (2D 0.1553 same mesh), 0.1349 with thinner side-wall layers; REQ-S1/S2/S3 pass on the numbers at both ends of the bracket, unverified: every 3D run FAILED `converged` and `continuity` (p residual stalled at 17-21x its target; outputs settled to 1e-6). **Stall located (run 20261128-112429, e2d0c25):** a non-oscillating noise floor in the first two cell columns behind the step face (half the continuity error in 2,842 cells), the symmetry case's uz_zero cells | done, unverified; **step3d_sidewalls_simple:** part 2's SIMPLE; the first run was stopped at 17:32 for the user (continuity under 1e-6 on both levels, the p residual levelled at about 3e-5; f62c652); **rerun done (run 20261128-221831, d683f4e):** continuity under 1e-6 on both levels (first 3D side-wall pass), the p residual at a 2-4e-5 floor from 3,000 to the 20,000 cap (SIMPLEC's 1.6-2.0e-5: the same order), so the floor is not the coupling's; answers match SIMPLEC's to 1e-6; verdicts unverified on `converged` alone; **step3d_face_layer (run 20261129-101658, 162b9eb):** the step face resolved like the other walls (its y+ was up to 10); stopped at 12:56 by its stop rule: the floor dropped about 40 % (p 1.07e-5 against 1.82e-5) and continuity a third, not cleared; recovery 0.0005 lower on the probes (corrected 2026-11-29: about 0.0002 on the field reading; the probes read the cell containing each station and the layer moved the cells); **step3d_p_tol (run 20261129-155921):** p relTol 0.001 instead of 0.01, level 1 to iteration 3,000: the floor stayed to 0.4 % (1.080e-5 against 1.084e-5), continuity fell 8.7 x and passes, the recovery identical to 1e-5; untried: the three-wall corner; page 19 updated |
 
 ## Detailed CAD for every study (user's direction, 2026-11-26 evening)
 
