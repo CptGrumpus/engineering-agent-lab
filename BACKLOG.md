@@ -323,6 +323,14 @@ Done today, each with predictions committed first, runs scored, page section, fi
   item, the answer box (nine meshes), Limits and Evidence. The dashboard session holds page 10 for this. Nothing is
   running. Open for the user: study 19 (three-wall corner or p-solver tolerance, or stop), and a push (both
   sessions' commits since 0b79561).
+- **Update (16:00, 2026-11-29; from date):** the user: "If it's just a 1-2 hour test let's run it / And yes push
+  everything and coordinate updates with the dashboard chat". **Pushed** 0b79561..a6383eb at 15:51 (both sessions'
+  12 commits; the dashboard agreed; suite 593 passed; CI and Pages green). **step3d_p_tol running since 15:59**
+  (550abdd, not pushed; run 20261129-155921; run log scratchpad `p_tol.log`, cmd PID 70468; 6 MPI ranks, about half
+  the machine, below-normal priority; ends 17:20-17:50): the pressure solver's tolerance, one change from
+  step3d_face_layer (p relTol 0.001, not 0.01), level 1 only, capped at 3,000 iterations (where step3d_face_layer's
+  floor was judged: p 1.084e-5). When it lands: score it, page 19, the dashboard session (it holds page 19 for this).
+  The three-wall corner then stays the one untried candidate.
 - Pushes: the dashboard session pushes with the user's approval; check `git log origin/main..HEAD` before any push of
   your own (memory shared-git-index).
 
