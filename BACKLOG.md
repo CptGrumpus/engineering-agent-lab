@@ -76,9 +76,11 @@ verdicts unverified on the residual floor.
 then the slimming; 4. ask to push.
 
 **Rules for this clone, beyond CLAUDE.md**
-- The dashboard session owns `site/`, `docs/`, `DASHBOARD.md`, `scripts/make_study_renders.py`,
-  `scripts/make_figures.py`, `scripts/make_drawings.py`, `scripts/figkit.py`, `.claude/skills/publication-figures/`
-  and `.claude/skills/portfolio-site/`. Both sessions commit in this clone: add and commit only your own paths in one
+- The dashboard session owns `site/`, `docs/`, `DASHBOARD.md`; in `scripts/`: `figkit.py`, `make_figures.py`,
+  `make_drawings.py`, `make_study_renders.py`, `make_renders.py`, `make_field_map.py`, `blender/render_scene.py` and
+  `export_*.py` (fan_modes, femm_field, motor_eff_points, motor_elmer, motor_geometry); and the
+  `publication-figures` and `portfolio-site` skills (its list, 2026-11-29 16:30). The other `scripts/make_*_figure.py`
+  files are the study session's. Both sessions commit in this clone: add and commit only your own paths in one
   command, check `git status` after, never leave files staged (memory `shared-git-index`).
 - Detached runs: a `.cmd` started through WMI, below-normal priority (run-case skill); note the PID and log here. Say
   the CPU share and the end time when launching; the share is the user's call, case by case.
