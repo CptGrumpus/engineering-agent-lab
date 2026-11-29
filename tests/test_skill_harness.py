@@ -18,18 +18,18 @@ def _first_column(table_text: str) -> list[str]:
 
 
 def test_every_registered_model_is_in_the_run_case_table():
-    text = (SKILLS / "run-case" / "SKILL.md").read_text(encoding="utf-8")
+    text = (SKILLS / "run-case" / "references" / "models.md").read_text(encoding="utf-8")
     listed = set(re.findall(r"^\| `([^`]+)` \|", text, flags=re.M))
     registered = {m for s in _studies() for m in s.models}
-    assert not registered - listed, f"add rows to run-case/SKILL.md for {sorted(registered - listed)}"
-    assert not listed - registered, f"run-case/SKILL.md lists unregistered models {sorted(listed - registered)}"
+    assert not registered - listed, f"add rows to run-case/references/models.md for {sorted(registered - listed)}"
+    assert not listed - registered, f"run-case/references/models.md lists unregistered models {sorted(listed - registered)}"
 
 
 def test_every_study_is_in_the_verification_table():
-    text = (SKILLS / "verify-against-reference" / "SKILL.md").read_text(encoding="utf-8")
+    text = (SKILLS / "verify-against-reference" / "references" / "checks-by-study.md").read_text(encoding="utf-8")
     named = {n for cell in _first_column(text) for n in re.findall(r"`([a-z0-9_]+)`", cell)}
     studies = {s.name for s in _studies()}
-    assert not studies - named, f"add rows to verify-against-reference/SKILL.md for {sorted(studies - named)}"
+    assert not studies - named, f"add rows to verify-against-reference/references/checks-by-study.md for {sorted(studies - named)}"
 
 
 @pytest.mark.parametrize("skill", SKILL_FILES, ids=lambda p: p.parent.name)
