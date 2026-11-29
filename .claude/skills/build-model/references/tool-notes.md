@@ -402,6 +402,18 @@ Traps found while building the studies in this repo, by tool.
     made the root look 27 x softer in deflection than the modes see it. A perturbation static step prints the
     increment, not the total. Give the couple step the tip force explicitly as zero instead of `*CLOAD, OP=NEW`
     (OP=NEW would also drop the preload pair), so either reading of a perturbation load gives the pure couple.
+  - **A penalty set as factor x E / h is part of the mesh.** bracket_bolted's 10 E / h doubled from mesh_scale 1 to
+    2, so its mesh study changed the discretisation and the interface stiffness at once. The bar converges from
+    above (ideal and bonded frequencies fall with refinement), and a stiffer interface raises the contact
+    frequencies. The stock bar's stick and slip then rose with the mesh while bonded fell (GCI: divergent, R 2.6 and
+    3.8), and the 7 x 25 mm section's came out "oscillatory", which passed but meant nothing. For a mesh study of a
+    contact result, hold the penalty in N/mm^3 (`penalty_N_per_mm3`, models/fea/bracket_bolted.py) and vary it
+    alone at one mesh (x 0.5, x 2) to state its effect (bracket_bolted_penalty, 2026-11-28).
+- **CalculiX can crash once and not again.** bracket_bolted's stock-bar s1 point died with an access violation
+  in ucrtbase.dll in the slip release step, residuals falling normally, with 27 GB of memory free. The same deck
+  rerun alone passed that iteration with identical residuals and finished. Before diagnosing a crash, rerun its
+  deck alone (in the scratchpad, below normal priority) to see whether it repeats; record it in FAILURES.md either
+  way.
 - **Git Bash `timeout` does not stop a Windows grandchild**: `timeout 900 python script.py` killed nothing when
   the script's ccx.exe ran on; scratch solves kept running for an hour beside the evidence runs. Stop scratch runs
   by process tree (PowerShell `Get-CimInstance Win32_Process`, by parent id), never by image name: the evidence
