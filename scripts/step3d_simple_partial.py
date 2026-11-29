@@ -12,7 +12,8 @@ probe 18 mm from the side wall, against mid-span's).
 
 With a run dir (the overnight rerun, run 20261128-221831, finished), the same tables for that run; a finished run
 keeps the thinned log (log.foamRun.every50: every 50th iteration and the last ones), which this reads when the full
-log is not there.
+log is not there. Also used on step3d_face_layer (run 20261129-101658, stopped by its stop rule): the same inflow and
+probe positions, so the same comparison against SIMPLEC holds.
 """
 
 from __future__ import annotations
@@ -90,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
         ref_it, ref_rec = np.array(h["iteration"]), np.array(h["recovery"])
         it, rec = probe_recovery(case, u_ref)
         print(f"== {label}: last iteration {last} (stage 2); SIMPLEC's final recovery {so['cp_recovery_30h']:.5f}")
-        print("   iter      p0         Uz0        continuity   recovery(SIMPLE)  recovery(SIMPLEC)")
+        print("   iter      p0         Uz0        continuity   recovery(this run)  recovery(SIMPLEC)")
         for k in sorted(t for t in r if t % 1000 == 0) + [last]:
             j = int(np.argmin(np.abs(it - k)))
             jr = int(np.argmin(np.abs(ref_it - k)))

@@ -48,6 +48,42 @@
 #   SIMPLEC's 1.7e-5 floor) and has not fallen over iterations 2,500-3,000, the floor has not cleared: stop both points
 #   and score the partial result from the kept logs and probes. If p is under 5e-6, or still falling by at least a
 #   decade per 1,000 iterations, let it run to its targets.
+#
+# Results (run 20261129-101658_step3d_face_layer, 10:16-12:56): STOPPED by the stop rule. At iteration 3,000 on level
+# 1 the p residual was 1.084e-5, above 5e-6, and 1.100e-5 at 2,500: down 1.4 % in 500 iterations, not a decade per
+# 1,000. The watcher meant to wake at 3,000 waited for "Time = 3000" and the log prints "Time = 3000s", so the rule was
+# applied at 12:55 at iteration 3,466 (the extra iterations only confirm it: 1.074e-5 at 3,495). Both MPI jobs were
+# stopped at 12:56 (kill -TERM on mpirun), so both points failed (3D stage exit 22) and no final fields exist. The
+# harness kept each point's logs and probes; the residuals below come from the 3D logs, the recovery and the lip
+# jitter from scripts/step3d_simple_partial.py on this run, SIMPLEC's from run 20261127-223049 at the same iteration.
+# Level 1 reached iteration 3,495 of stage 2, level 1.41 2,072.
+#   P1 Not evaluable as checks (no final fields; the harness ran none). The 2D stages converged (22,743 iterations,
+#      16 min). The layer does what it was built to do: at the 3D stage's one y+ output (iteration 300) the step face
+#      has y+ at most 0.22, mean 0.057, on both levels, where step3d_sidewalls had at most 9.8, mean 3.7 (9.7 and 3.9
+#      at its end). The step face had been outside the model's "every wall resolved (y+ under 1)".
+#   P2 FAILED: the floor stays, lower. Level 1's p residual levelled from about iteration 2,000: 1.14e-5 at 2,000,
+#      1.10e-5 at 2,500, 1.08e-5 at 3,000, 1.07e-5 at 3,450 (target 1e-6); SIMPLEC at the same iterations 1.96, 1.86,
+#      1.82 and 1.82e-5. The floor is about 40 % lower and of the same order. Continuity 3.7-4.9e-6 from 2,000
+#      (SIMPLEC 5.5-6.0e-6), about a third lower and still 4 x its 1e-6 limit. Level 1.41 the same at 2,000 (p 1.18e-5
+#      against 1.89e-5, continuity 4.7e-6 against 5.7e-6). Uy and Uz follow SIMPLEC's path within 25 % (at 3,450: Uy
+#      8.8e-7 against 1.14e-6, Uz 1.9e-5 against 2.2e-5, still falling as SIMPLEC's did until it levelled at 2.4e-6
+#      near 6,000). So the step face's resolution accounts for part of the floor, not for the floor. By P2's other
+#      branch, what is left is the three-wall corner (floor, step face, side wall) and the pressure solver's tolerance.
+#   P3 Partial, holding on the recovery. The probe recovery runs 0.00052-0.00056 below SIMPLEC's at the same iteration
+#      on both levels, steady from iteration 1,000 (level 1: 0.13214 against 0.13267 at 1,000, 0.13179 at 3,450
+#      against 0.13235 at 3,500; level 1.41: 0.13139 against 0.13194 at 2,050). SIMPLEC's then settled to 0.13212 and 0.13174; with the
+#      same offset this run would end near 0.1316 and 0.1312, within P3's 0.001, and REQ-S3's band (0.1107-0.1507)
+#      is 0.02 away. Xr/H, Cf(20 H) and the 2D stage's answers: not evaluable (no final fields).
+#   P4 Not applicable (P2 failed). For the record: over level 1's last 1,000 iterations (2,495-3,495) the probe 18 mm
+#      from the side wall moved 1.4e-4 U_ref (SIMPLEC over its last 1,000: 2.9e-4), 8.0 x mid-span's range (SIMPLEC at
+#      3,000: 10.8 x). Level 1.41's last 1,000 (1,072-2,072) were still in the transient (22 x).
+#   P5 FAILED, slower: 2.4 s per iteration on level 1 and 4.0 s on 1.41 (2.1 and 3.6 over the last 500), against
+#      1.0-1.5 predicted and SIMPLEC's 0.88 and 1.09 alone: two 6-rank jobs and a roller point shared the machine.
+#      The 2D stage took 16 min (predicted 15-40).
+# What it shows: resolving the step face (its y+ from up to 10 to under 0.22) lowers the residual floor by about 40 %
+# in p and a third in continuity, and moves the recovery by -0.00055 (0.4 %), but does not clear the floor. Two
+# couplings and the step face's resolution have each moved the floor by under a factor of 2; none cleared it. The
+# verdicts stay unverified; the candidates not yet tried are the three-wall corner and the pressure solver's tolerance.
 
 [case]
 name = "step3d_face_layer"
