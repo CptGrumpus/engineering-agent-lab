@@ -41,6 +41,13 @@
 #      2D stage 15-40 min. If the floor clears, the targets come at 2,000-6,000 iterations (SIMPLEC fell a decade per
 #      500-600 iterations before the floor), 1-3 h; if not, the cap at about 3.5-5.5 h. Started about 10:30: done
 #      between 12:00 and 16:30.
+#   Running slower than P5 (11:16: 2.9 s per iteration on level 1, 4.2 s on 1.41: two 6-rank jobs and a roller point on
+#   12 cores), so the cap would take until about 20:00 (level 1) and past midnight (1.41), and level 1.41 would hit the
+#   10 h limit at about 20:35. Stop rule, agreed with the user at 11:20 and written at 11:29, before the decisive
+#   iterations: at iteration 3,000 on level 1 (about 13:00), if its p residual is still above 5e-6 (within about 3 x of
+#   SIMPLEC's 1.7e-5 floor) and has not fallen over iterations 2,500-3,000, the floor has not cleared: stop both points
+#   and score the partial result from the kept logs and probes. If p is under 5e-6, or still falling by at least a
+#   decade per 1,000 iterations, let it run to its targets.
 
 [case]
 name = "step3d_face_layer"
