@@ -297,7 +297,7 @@ Done today, each with predictions committed first, runs scored, page section, fi
   behind the step face. Overnight also: page 4 part 2 corrected after the dashboard session's review (040b353:
   verdicts unverified, the reciprocity attribution, the preload arithmetic). **Still running:** roller_fe_fine_045
   (since 21:56; ends about 12:00-18:00).
-- **Update (10:20, 2026-11-29; from date):** the user approved a push (done: 1bc022f..0b79561, CI and Pages green
+- **Update (10:18, 2026-11-29; from date):** the user approved a push (done: 1bc022f..0b79561, CI and Pages green
   at 10:10; the dashboard session's live check passed) and the pages 21/22 hand estimate (0b79561), then: "any other
   study updates we can complete in maybe 8 hours? im not against using more resources i will be away from my
   computer for the next 8 hours". **step3d_face_layer running since 10:16** (1019159; run log scratchpad
