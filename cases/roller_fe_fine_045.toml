@@ -1,0 +1,97 @@
+# Study 10 part 2: roller_fe_fine's finest point (0.045 mm contact elements) on its own (user, 2026-11-28 ~21:55: "lets get
+# both ready to go and start 1 of the 2 for now"; written 21:58).
+#
+# Why: roller_fe_fine (run 20261128-141345) ran its three in-plane meshes at once beside the step and bracket runs. Its
+# 0.045 mm point was stopped at 17:28 with the user's go-ahead: about 18 min per Newton iteration under that load, 10
+# iterations in 3 h 14 min, about 105 needed, so it would have hit its 22 h limit (FAILURES.md row to come with that
+# run). This case runs that point alone, identical in every parameter (the case body is roller_fe_fine's with the sweep
+# cut to 0.045 mm), with a 36 h limit. Its 0.08 and 0.06 mm results stay in roller_fe_fine.
+# Known beforehand: 132,871 nodes (the stopped point's ccx.log). roller_fe_fine's 0.08 mm point (finished 18:16) with
+# the same end drawing: mid-length 647.1 MPa at the target load, but its end jumps from step to step: step 1 (0.98 of
+# the approach) peaks at mid-length 639.6, step 2 (1.00) at 0.41 mm from the end 737.6, step 3 (1.02) at mid-length
+# 653.2. So with the end drawn finely the 0.08 mm end is still unsettled: P3's other branch of roller_fe_fine (the
+# jumps belong to the penalty contact at the end at that in-plane mesh, not to the drawing). This point tests whether
+# a finer in-plane mesh settles it.
+#
+# Predictions, written BEFORE the run:
+#   P1 Equilibrium, the load bracket and the elastic check pass. contact_integral FAILS (5-7 %: the in-plane mesh sets
+#      it; roller_fe_mesh at 0.045 mm: 5.9 %). hertz_mid_pressure within 3.5 % (roller_fe_mesh: 2.0 %). One mesh, so the
+#      run-level mesh check cannot be made: VERIFICATION FAIL.
+#   P2 Mid-length pressure 640.5 +- 3 MPa at the target load (roller_fe_mesh at 0.045 mm: 640.5; the end layers do not
+#      reach mid-length).
+#   P3 The end stays unsettled, as at 0.08 mm: at least one of the three steps peaks near the end above 1.05 x its
+#      mid-length pressure while another peaks at mid-length, and end_consistency fails. About 2 to 1 for: the 0.08 mm
+#      point has the same end drawing and the same penalty (50 E / h), and the 0.045 mm in-plane mesh resolves the
+#      contact width better but not the end's three-dimensional edge. If it settles (end/mid within 0.03 over all three
+#      steps, 0.92-0.96), the jumps are an in-plane resolution effect and the 0.045 mm end reading stands.
+#   P4 REQ-C1-3D: if P3 holds, the interpolated peak can land on an end spike (0.08 mm: 716.2 MPa), a FAIL that says
+#      the FE end is unreliable, not that the roller fails; the half-space model's verified 617 MPa stays the design
+#      number either way. If the end settles, the peak is at mid-length, 637-644 MPa, a PASS (unverified on
+#      contact_integral).
+#   P5 About 105 Newton iterations (step 1 about 85-90, then about 4 per increment). Alone about 9-12 h; beside the step
+#      rerun's 12 MPI ranks 14-20 h (its four threads then share cores with the ranks). Started 22:00 at below-normal
+#      priority, four threads: it ends about 12:00-18:00 on 2026-11-29.
+
+[case]
+name = "roller_fe_fine_045"
+model = "ccx_roller_3d"
+description = "Study 10's track roller (100 mm diameter, 30 mm long [synthetic], 500 N/mm) with the chosen logarithmic crown (A = 1.793 um, z_m 30 um) on a 60 mm plate, 3D CalculiX penalty contact; contact elements 0.045 mm (roller_fe_fine's finest point, stopped there), with the crown drawn finely at the end (0.025 mm end layer, growth 1.4); three approach steps bracketing the load."
+assumptions = [
+  "Linear elastic steel (E 210 GPa, nu 0.3), frictionless penalty contact as study 10 (50 E / h).",
+  "Quarter model: symmetric about the plane through the roller's axis and about its mid-length; the plate 60 mm wide, 50 mm deep, 120 mm long (study 10's section).",
+  "The crown applied as a micron drop of the roller's nodes (each slice shifted), capped at 60 um; between layer planes the surface is straight (8-node bricks); end layer 0.025 mm growing 1.4 x per layer to 1.0 mm (the drawn crown within 0.1 % of the exact at mid-length and 0.8 % at the end on the half-space model).",
+  "The results interpolated linearly in load between the two steps that bracket 500 N/mm.",
+]
+limitations = [
+  "contact_integral fails at these in-plane meshes (edge smearing, about h / b): the run locates the peak, it does not verify its value.",
+  "No misalignment; contact pressure and the shear below it only.",
+]
+
+[parameters]
+roller_radius_mm = 50.0
+roller_length_mm = 30.0
+plate_width_mm = 60.0
+block_half_width_mm = 60.0
+block_depth_mm = 50.0
+youngs_modulus_MPa = 210000.0
+poisson_ratio = 0.3
+yield_strength_MPa = 1200.0
+contact_element_size_mm = 0.08
+far_element_size_mm = 4.0
+refined_zone_mm = 1.6
+end_layer_mm = 0.025
+layer_growth = 1.4
+max_layer_mm = 1.0
+penalty_stiffness_factor = 50.0
+line_load_N_per_mm = 500.0
+profile = "log"
+crown_A_um = 1.793145692168688       # 1.3 x Lundberg's 1.379 um (roller_hs_mesh)
+crown_zm_um = 30.0
+cap_um = 60.0
+approach_mm = 0.0155
+approach_factors = [0.98, 1.0, 1.02]
+
+[sweep]
+parameter = "contact_element_size_mm"
+values = [0.045]
+
+[numerics]
+solver_timeout_s = 129600        # 36 h: it shares the night with the step rerun's 12 MPI ranks
+threads = 4
+parallel_points = 1
+
+[verification]
+equilibrium_rel_tol = 1e-5
+hertz_rel_tol = 0.03
+integral_rel_tol = 0.03
+mesh_noise_rel = 1e-3
+gci_max = 0.03
+end_consistency_tol = 0.03
+
+[[requirements]]
+id = "REQ-C1-3D"
+text = "The peak contact pressure anywhere along the crowned roller shall not exceed 650 MPa (study 10's REQ on the peak pressure), on the 3D finite-element model."
+metric = "peak_contact_pressure_MPa"
+operator = "<="
+limit = 650.0
+units = "MPa"
