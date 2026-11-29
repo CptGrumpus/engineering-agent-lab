@@ -393,8 +393,9 @@ Traps found while building the studies in this repo, by tool.
   - **But know which linearisation the modes use.** With mu 0.2, 84 % of the closed points sat at the friction limit
     after the preload (the stick slope K / 10 allows only nanometres of elastic slip, and clamping's Poisson strains
     exceed that). CalculiX linearises those points with its slip tangent: unsymmetric (the modal step factors with
-    the unsymmetric solver), a joint that keeps sliding. The root's compliance from a tip force and a tip couple
-    broke Maxwell reciprocity by 99 %. A vibrating joint reverses and sticks, so that frequency is a lower bound.
+    the unsymmetric solver), a joint that keeps sliding: its tip flexibility breaks Maxwell reciprocity by 1-3 %
+    (sticking: 0.3-0.7 %). (The 95-99 % once seen came from reading the root section's own displacements, below,
+    not from the slip tangent.) A vibrating joint reverses and sticks, so that frequency is a lower bound.
     Bracket it: the same preloaded contact with mu high enough that nothing slips (stick, symmetric: reciprocity
     holds) and with the real mu (slip). Judge a requirement on the lower bound unless the joint's behaviour is known.
   - Measure a root's compliance for a beam check with perturbation steps (`*STEP, PERTURBATION` + `*STATIC`), not an

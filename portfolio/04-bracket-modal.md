@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Answer** | 7 mm thick with an ideal clamp: the first mode is 261.7 Hz against a 250 Hz minimum, at 206 g against a 220 g budget. **Part 2, with the root bolted as it would be built:** 7 mm no longer passes. The bolted joint takes 4.5-5.5 % off the first mode, which lands at 248-249 Hz while the joint slips and about 250 Hz while it sticks. **The stock 5/16 x 7/8 in flat bar passes at 280 Hz, a 12 % margin, at 208 g**, and needs no machining. It is delivered as a detailed CadQuery part with STEP files. |
+| **Answer** | 7 mm thick with an ideal clamp: the first mode is 261.7 Hz against a 250 Hz minimum, at 206 g against a 220 g budget. **Part 2, with the root bolted as it would be built:** 7 mm no longer passes. The bolted joint takes 4.5-5.5 % off the first mode, which lands at 248-249 Hz while the joint slips and about 250 Hz while it sticks. **The stock 5/16 x 7/8 in flat bar passes at 280 Hz, a 12 % margin, at 208 g**, and needs no machining. Both verdicts are formally unverified: one mesh check fails on a 0.16 % scatter. It is delivered as a detailed CadQuery part with STEP files. |
 | **Discipline** | Structures and vibration |
 | **Tools** | CadQuery 2.8, Gmsh 4.15, CalculiX 2.22 |
 | **Methods** | 3D modal analysis (quadratic tetrahedra), a 1D Timoshenko beam model as an independent reference, effective modal mass, mode-shape correlation (MAC), mesh refinement; part 2: a bolted joint in preloaded frictional contact, modes about the preloaded state, the root's stiffness read from tip loads and checked with a beam on root springs |
@@ -63,11 +63,16 @@ bolted bracket. Does 7 mm still pass with a real root, and if not, what section 
 
 | Section | Ideal clamp (part 1) | Bolted, bonded | Bolted, sticks | Bolted, slips | REQ-F1, at least 250 Hz |
 |---|---|---|---|---|---|
-| 7 x 25 mm (part 1's; machined from 5/16 in plate), 206 g | 261.7 Hz | 252.1 Hz | 249.8 Hz (249.6-250.6) | 248.3 Hz (248.0-249.4) | **fails** |
-| **5/16 x 7/8 in stock flat bar, 208 g** | 296.2 Hz | 284.0 Hz | 281.4 Hz (280.8-281.9) | **280.3 Hz (279.7-280.9)** | **passes, 12 % margin** |
+| 7 x 25 mm (part 1's; machined from 5/16 in plate), 206 g | 261.7 Hz | 252.1 Hz | 249.8 Hz (249.6-250.6) | 248.3 Hz (248.0-249.4) | **fails** (unverified) |
+| **5/16 x 7/8 in stock flat bar, 208 g** | 296.2 Hz | 284.0 Hz | 281.4 Hz (280.8-281.9) | **280.3 Hz (279.7-280.9)** | **passes, 12 % margin** (unverified) |
 
 Values at the finest mesh with the interface stiffness at its reference value; the brackets span every mesh and a
 four-fold range of interface stiffness. The requirement is judged on the slipping joint, the lower bound.
+
+Both verdicts are formally unverified, because each run fails one mesh check. In the second run it's the stock
+bar's slipping frequency, which scatters by 0.16 % between meshes instead of converging (the first run lost a mesh
+point to a solver crash). That scatter is about a seventieth of the stock bar's margin, so it can't change that
+verdict, and the 7 x 25 mm section fails on every mesh and every interface stiffness tried.
 
 The bolted joint takes 4.5 to 5.5 % off the first mode, about the whole of part 1's 4.7 % margin. Part 1's 7 mm arm
 lands at 248-249 Hz while the joint slips. Even if it sticks it only reaches 249.6-250.6 Hz, and a perfectly bonded
@@ -86,8 +91,8 @@ machined from 5/16 in plate.
   bolt holes (Category B, 16 ksi, in a pretensioned joint) sit inside the clamp, where the bending is lower.
 - **Two 1/4-20 UNC Grade 8 hex cap screws** in line, 1/2 in from the pad edge and from the bar's end, 3/4 in apart,
   with narrow plain washers, threaded into the pad (1.5-1.65 diameters of engagement). The preload is 75 % of the
-  proof load, Shigley's value for a reusable joint: 0.0318 in² x 120 ksi = 3,816 lbf, so 2,862 lbf (12.68 kN) per
-  screw.
+  proof load, Shigley's value for a reusable joint: 0.0318 in² x 120 ksi = 3,816 lbf, tabulated as 3,800 lbf, so
+  2,850 lbf (12.68 kN) per screw.
 - **Material stiffness.** E stays at part 1's 210 GPa, so the joint's effect is isolated. With every part steel and the
   contact stiffness proportional to E, every frequency scales exactly with √E, so AISC's value is a simple factor.
 
@@ -140,9 +145,10 @@ thread engagement, and the overhanging arm's mass against the analysis (206.1 an
 ### What the checks caught
 
 **Which linearisation the modes use.** At friction 0.2, 84 % of the interface sat at the friction limit after
-clamping, and CalculiX linearised it as a joint that keeps sliding. Its root broke Maxwell's reciprocity by 99 %. A
-vibrating joint reverses and sticks, so that frequency is only a lower bound. The fix was to bracket the answer
-between a sticking joint and the slipping one, and judge on the lower bound.
+clamping, and CalculiX linearised it as a joint that keeps sliding, with an unsymmetric stiffness: the tip's
+flexibility breaks Maxwell's reciprocity by 1-3 %, against 0.3-0.7 % for a sticking joint. A vibrating joint
+reverses and sticks, so that frequency is only a lower bound. The fix was to bracket the answer between a sticking
+joint and the slipping one, and judge on the lower bound.
 
 **A static load let the joint slide.** The first check loaded the tip with an ordinary static step. The points at the
 friction limit slid, so the root looked 27 times softer than the modes see it, and the beam check missed by 2.5 %. The

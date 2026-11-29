@@ -9,7 +9,9 @@
 # The root as built in the US (page 4 part 2's design, models/cad/bracket_arm.py; the reasons in its header): the bar
 # bolted flat on a machined mounting pad under a 1/4 in clamp plate, two 1/4-20 UNC Grade 8 hex cap screws in line
 # (1/2 in from the pad edge and the bar's end, 3/4 in apart), narrow plain washers, threaded into the pad (1.5-1.65 d
-# of engagement), preloaded to 75 % of the proof load: 0.0318 in^2 x 120 ksi = 3,816 lbf, so 2,862 lbf = 12.68 kN
+# of engagement), preloaded to 75 % of the proof load: 0.0318 in^2 x 120 ksi = 3,816 lbf, tabulated as 3,800 lbf, so
+# 2,850 lbf = 12.68 kN (corrected 2026-11-29: this line said 2,862 lbf, which is 75 % of 3,816 and 12.73 kN; the model
+# has always used 12,680 N)
 # (secondary sources for J429 and B1.1; Shigley's 0.75 F_p for a reusable joint). No weld at the root: AISC 360-22
 # Table A-3.1 puts plain rolled steel in Category A (24 ksi threshold), a pair of transverse fillet welds in C (10 ksi
 # at the toe). The pad stands for the customer's structure (3/4 in deep, fixed on its bottom face) [synthetic].
@@ -133,7 +135,7 @@ washer_od_mm = 12.7                 # narrow plain washer 0.281 / 0.500 in
 washer_thickness_mm = 1.6002        # 0.063 in
 thread_pitch_mm = 1.27              # 20 threads per inch
 screw_length_mm = 25.4              # 1 in
-preload_N = 12680.0                 # 0.75 x 3,816 lbf
+preload_N = 12680.0                 # 0.75 x 3,800 lbf (proof load as tabulated; 0.0318 in^2 x 120 ksi = 3,816)
 youngs_modulus_MPa = 210000.0
 poisson_ratio = 0.3
 density_t_per_mm3 = 7.85e-9
