@@ -194,9 +194,9 @@ under-relaxes the pressure (0.3 against SIMPLEC's 1.0), run to 20,000 iterations
 predictions committed first.
 - **Continuity passes.** The continuity error fell under 10⁻⁶ and stayed there (6.9 and 7.6 × 10⁻⁷ at the end), which
   SIMPLEC never managed. It's the first 3D side-wall run to pass that check.
-- **The pressure residual doesn't.** It sat at 2-3.4 × 10⁻⁵ from iteration 3,000 to the cap, the same floor as
-  SIMPLEC's. Two algorithms that couple pressure and velocity differently leave the same floor, so it belongs to the
-  mesh in the near-stagnant corner behind the step face, not to the solver. The next test, if it matters, is a local
+- **The pressure residual doesn't.** It sat at 2-4 × 10⁻⁵ from iteration 3,000 to the cap, the same order as
+  SIMPLEC's 1.6-2.0 × 10⁻⁵. Two algorithms that couple pressure and velocity differently leave a floor of the same
+  order, so it belongs to the mesh in the near-stagnant corner behind the step face, not to the solver. The next test, if it matters, is a local
   mesh change there.
 - **The answers don't move.** The recovery matches SIMPLEC's to 10⁻⁶ (0.1321 and 0.1317 on the two spanwise meshes),
   reattachment to 0.013 %, and the skin friction exactly.

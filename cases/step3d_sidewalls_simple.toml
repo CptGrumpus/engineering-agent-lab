@@ -90,10 +90,11 @@
 #      under 1e-6 at every thousandth iteration from 5,000 (level 1, 4.6-9.5e-7) and 3,000 (1.41). SIMPLEC never got
 #      under 4e-6. `continuity` PASSES on a 3D side-wall run for the first time.
 #   R2 PASS (the prediction; the check fails as predicted). The p residual sits at its floor from iteration 3,000 to
-#      the 20,000 cap on both levels: 2.4-3.4e-5 (level 1) and 2.1-2.9e-5 (1.41) against the 1e-6 target, with no trend.
+#      the 20,000 cap on both levels: 2.3-4.3e-5 (level 1) and 2.1-3.5e-5 (1.41), every 50th iteration, against the
+#      1e-6 target, with no trend (SIMPLEC's floor over the same iterations: 1.6-2.0e-5).
 #      Uz kept falling (6.8e-7 and 7.0e-7 at the cap, target 2e-7). `converged` FAILS on both, so P2's other branch:
-#      the floor does not belong to the pressure-velocity coupling (SIMPLE's 0.3 pressure relaxation leaves it where
-#      SIMPLEC had it), but to the mesh in the stagnant corner behind the step face. The next test there is a local
+#      the floor does not belong to the pressure-velocity coupling (SIMPLE's 0.3 pressure relaxation leaves it at the
+#      order SIMPLEC had), but to the mesh in the stagnant corner behind the step face. The next test there is a local
 #      mesh change, not the solver (open).
 #   R3 PASS, closer than predicted: the answer does not depend on the coupling. Recovery 0.132115 / 0.131744 against
 #      SIMPLEC's 0.132116 / 0.131744 (1e-6); Xr/H 6.4071 / 6.4035 against 6.4080 / 6.4043 (0.013 %); Cf(20 H) 0.001778
@@ -108,8 +109,8 @@
 #   P1 (now evaluable) PASS: mass balance, inflow theta and velocity, y+, mesh match, the 2D stage, recovery_settled and
 #      both refinement checks pass on both points.
 # What it shows: part 2's SIMPLE puts the 3D side-wall step under part 2's continuity limit, and the answers (recovery,
-# reattachment, skin friction) agree with SIMPLEC's to 1e-6 and better. The pressure residual's floor stays at about
-# 3e-5 with either coupling, so it is a property of the mesh behind the step face; the verdicts stay unverified on
+# reattachment, skin friction) agree with SIMPLEC's to 1e-6 and better. The pressure residual's floor stays at
+# 1.6-4.3e-5 with either coupling, so it is a property of the mesh behind the step face; the verdicts stay unverified on
 # `converged` alone.
 
 [case]
