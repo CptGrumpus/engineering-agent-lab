@@ -32,8 +32,9 @@ Why: titles in sentence case after the first word read as unfinished on a portfo
 
 ## Before publishing a study's status
 
-Read BACKLOG.md's newest handoff and `git log` first. The study session may be ahead of the repo or of an older
-handoff; the first motor page was written from a handoff an hour old and said a comparison hadn't run.
+Read BACKLOG.md's "Session handoff: studies" block and `git log` first; older handoffs are in
+history/backlog-to-2026-11-29.md (grep it, don't read it whole). The study session may be ahead of the repo or of
+its handoff; the first motor page was written from a handoff an hour old and said a comparison hadn't run.
 
 ## Numbers handed over by the study session
 
