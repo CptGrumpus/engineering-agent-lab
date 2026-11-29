@@ -8,7 +8,7 @@
 > fails by 0.0027 against a 0.02 limit. [Part 3](#part-3-the-step-in-3d-with-the-tunnels-side-walls): the step in 3D
 > with the tunnel's side walls: the recovery comes to 0.132 against 0.131 measured, and all three limits pass on the
 > numbers, unverified (the pressure residual stalled short of its target, in a few cells just behind the step face:
-> located, and a second solver algorithm didn't clear it, so it belongs to the mesh there).
+> located; neither a second solver algorithm nor a finer mesh on the step face cleared it).
 
 | | |
 |---|---|
@@ -149,7 +149,7 @@ because the 3D runs stopped short of their convergence criterion (below).
 ![The step in 3D: pressure recovery and skin friction at mid-span against the measurements, and the floor's skin friction across the span](img/step3d_sidewalls.png)
 
 The model covers half the tunnel's span (151 mm, 12 step heights), with a symmetry plane at mid-span, and every wall
-is resolved, side wall included. Behind reattachment the side walls' boundary layers thicken, squeeze the core flow
+but the step's vertical face is resolved, side wall included (that face was the last test, below). Behind reattachment the side walls' boundary layers thicken, squeeze the core flow
 and hold the pressure down. The 3D pressure curve (a, solid blue) follows the measurements from the peak to 35 step
 heights, where the 2D curve stays high. Reattachment hardly moves at mid-span (0.2 % from the 2D on the same mesh).
 The line where reattachment happens stays nearly straight across the span to within about 20 mm of the side wall
@@ -189,21 +189,37 @@ repeated the original run exactly, digit for digit, to iteration 3,000.
 So the stall is located and its effect is bounded. A failed residual check still means an unverified verdict here,
 so the verdicts stay unverified.
 
-**A second algorithm: the floor is the mesh's.** The last test was the same run with part 2's SIMPLE algorithm, which
+**A second algorithm: not the coupling.** The next test was the same run with part 2's SIMPLE algorithm, which
 under-relaxes the pressure (0.3 against SIMPLEC's 1.0), run to 20,000 iterations on both spanwise meshes, with its
 predictions committed first.
 - **Continuity passes.** The continuity error fell under 10⁻⁶ and stayed there (6.9 and 7.6 × 10⁻⁷ at the end), which
   SIMPLEC never managed. It's the first 3D side-wall run to pass that check.
 - **The pressure residual doesn't.** It sat at 2-4 × 10⁻⁵ from iteration 3,000 to the cap, the same order as
   SIMPLEC's 1.6-2.0 × 10⁻⁵. Two algorithms that couple pressure and velocity differently leave a floor of the same
-  order, so it belongs to the mesh in the near-stagnant corner behind the step face, not to the solver. The next test, if it matters, is a local
-  mesh change there.
+  order, so the coupling isn't the cause. That left the mesh in the near-stagnant corner behind the step face as
+  the suspect.
 - **The answers don't move.** The recovery matches SIMPLEC's to 10⁻⁶ (0.1321 and 0.1317 on the two spanwise meshes),
   reattachment to 0.013 %, and the skin friction exactly.
 - **The jitter shrank but stayed.** Under the lip it fell to a quarter of SIMPLEC's, but mid-span went quieter still,
   so it now stands about 20-26 times mid-span's.
 
 The verdicts stay unverified, on that one check alone.
+
+**The step face resolved: the floor drops, but stays.** One wall had never been resolved like the others: the step's
+vertical face. Its first cells were 0.64 mm wide against 6 µm on every other wall, so its y+ reached 10 where every
+other wall stays under 1. The last test gave it the same wall layer (26 cells growing from 6 µm), with its
+predictions and a stop rule committed first. I'd called it a coin flip.
+- **The layer works:** the step face's y+ is now 0.22 at most.
+- **The floor drops but stays.** The pressure residual levelled at 1.1 × 10⁻⁵ from iteration 2,000, about 40 %
+  under SIMPLEC's at the same iteration, and the continuity error fell by a third, still 4 times its 10⁻⁶ limit. At
+  iteration 3,000 it had stopped falling, so the stop rule ended the run there rather than spend 9,000 more
+  iterations reaching the cap.
+- **The answer moves 0.0005.** The recovery runs 0.0005 below the original run's at the same iteration, steady from
+  iteration 1,000, so it would settle near 0.1316, against a margin of 0.019.
+
+So the step face's coarse cells explain part of the floor, not all of it. Two algorithms and the step-face mesh
+have each moved it by less than a factor of 2. Two candidates are untried: the corner where three walls meet (floor,
+step face and side wall) and the pressure solver's tolerance. The verdicts stay unverified.
 
 I had predicted the stall would sit at the side wall, where the spanwise velocity is largest. It sat where the
 simpler limit case had already flagged a problem, and I've recorded that as a lesson.
@@ -216,7 +232,8 @@ simpler limit case had already flagged a problem, and I've recorded that as a le
   outputs is within the agreement above.
 - **Inflow matched again:** the side walls' boundary layers speed up the core, so the 3D inlet velocity was lowered
   to keep the stated speed at 4 step heights upstream (within 0.2 %; momentum thickness within 2.7 %).
-- **Every wall resolved:** first cells under y+ 1 on every wall, the side wall included.
+- **Every wall resolved but one:** first cells under y+ 1 on every wall, the side wall included, except the step's
+  vertical face (y+ up to 10; resolving it moved the recovery by 0.0005, above).
 - **Spanwise mesh refinement** (32 to 45 cells): recovery 0.0004, reattachment 0.06 %. One x-y mesh, coarser than
   part 2's (17,700 cells per plane): its 2D solution differs from part 2's finest by 0.0019 in recovery and 0.2 % in
   reattachment.
@@ -233,7 +250,8 @@ passes (failed: the stall); thinner side-wall layers give 60-85 % of the drop (8
 - One turbulence model (k-omega SST as implemented in openfoam.org v14).
 - Part 2: 2D, so no tunnel side walls (the pressure-recovery miss); one geometry and Reynolds number.
 - Part 3: verdicts unverified (the pressure residual stalled; located in the first cells behind the step face, a
-  non-oscillating noise floor that a second algorithm left in place: the mesh's, not cleared); one x-y mesh and two
+  non-oscillating noise floor that a second algorithm left in place and a resolved step face lowered by 40 % without
+  clearing); one x-y mesh and two
   spanwise meshes; the
   side walls' inflow bracketed on the thin side only; a linear eddy-viscosity model, so no secondary flow in the
   corners.
@@ -261,7 +279,9 @@ passes (failed: the stall); thinner side-wall layers give 60-85 % of the drop (8
   the cell-by-cell diagnostics, `stall_cells.csv`; the page's numbers from `scripts/step3d_stall_summary.py`),
   [part 2's SIMPLE algorithm](../runs/20261128-221831_step3d_sidewalls_simple/report.md) (both spanwise meshes to
   20,000 iterations; numbers from `scripts/step3d_simple_partial.py`; an earlier start was stopped to free the
-  machine, [kept](../runs/20261128-141346_step3d_sidewalls_simple/report.md)); comparisons
+  machine, [kept](../runs/20261128-141346_step3d_sidewalls_simple/report.md)),
+  [the step face resolved](../runs/20261129-101658_step3d_face_layer/report.md) (stopped at iteration 3,495 by its
+  stop rule; numbers from its logs and `scripts/step3d_simple_partial.py`); comparisons
   `validation/step_driver_seegmiller/part3/RESULTS.md` and `part3_thin/RESULTS.md`; case files `cases/step3d_*.toml`
   (predictions before each run, results scored after); code `models/cfd/step3d_openfoam.py`,
   `studies/step_flow_3d.py`, `tests/test_step_flow_3d.py`; figure `scripts/make_step3d_figure.py`

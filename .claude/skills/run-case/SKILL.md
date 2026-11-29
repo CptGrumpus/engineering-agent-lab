@@ -226,6 +226,13 @@ Run every command from the repository root.
   iteration on 6 ranks, but two 3-rank jobs side by side ran 2.2-2.5 s each (study 19 part 3, 2026-11-27): the
   ranks compete for memory bandwidth and cache, so concurrent MPI jobs lose throughput. Chain cases instead.
   Time a few hundred iterations on the real mesh first; early iterations are slower (more GAMG cycles).
+  This includes a case's own `numerics.parallel_points = 2`: step3d_face_layer (2026-11-29) ran its two 6-rank
+  points side by side, with a roller point beside them, at 2.4 and 4.0 s per iteration. Alone they would have taken
+  about 1.1 and 1.3 s (SIMPLEC's 0.88 and 1.09 plus 22 % more cells), so one after the other would have been faster.
+- **A watcher that waits for a log line: test its pattern on the live log first.** OpenFOAM 14 prints
+  `Time = 3000s` (with the s), so a wait on `^Time = 3000$` never matched, and the stop rule due at iteration 3,000
+  was applied at 3,466, only because the user asked for a status (step3d_face_layer, 2026-11-29). Match
+  `^Time = 3000s\?$`, and before relying on the watcher, grep the same pattern for an iteration already in the log.
 - One FEMM at a time; OpenFOAM under `nice -n 19`; several single-core jobs at once are fine on this machine, but
   watch memory more than CPU.
 
