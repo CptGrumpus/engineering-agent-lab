@@ -297,6 +297,15 @@ Done today, each with predictions committed first, runs scored, page section, fi
   behind the step face. Overnight also: page 4 part 2 corrected after the dashboard session's review (040b353:
   verdicts unverified, the reciprocity attribution, the preload arithmetic). **Still running:** roller_fe_fine_045
   (since 21:56; ends about 12:00-18:00).
+- **Update (10:20, 2026-11-29; from date):** the user approved a push (done: 1bc022f..0b79561, CI and Pages green
+  at 10:10; the dashboard session's live check passed) and the pages 21/22 hand estimate (0b79561), then: "any other
+  study updates we can complete in maybe 8 hours? im not against using more resources i will be away from my
+  computer for the next 8 hours". **step3d_face_layer running since 10:16** (1019159; run log scratchpad
+  `face_layer.log`, cmd PID 77128; 12 MPI ranks, both points at once; ends 12:00-16:30): study 19's last test, the step
+  face resolved like the other walls (it was the one wall not resolved in its normal direction: 0.635 mm against 6 um),
+  one change from step3d_sidewalls (SIMPLEC). roller_fe_fine_045 still running (about 11:00-13:00). When each lands:
+  score, pages 10 / 19, the dashboard session. Not pushed since 0b79561: the dashboard's 129b180 and this session's
+  commits from 1019159 on.
 - Pushes: the dashboard session pushes with the user's approval; check `git log origin/main..HEAD` before any push of
   your own (memory shared-git-index).
 

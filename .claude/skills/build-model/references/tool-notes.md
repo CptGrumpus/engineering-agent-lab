@@ -438,6 +438,14 @@ Traps found while building the studies in this repo, by tool.
   mirrors, which can time out. Download the `.deb` over HTTPS, check its SHA256
   against `apt-cache show`, then have the user `apt-get install` the local file
   (sudo needs the user's password).
+- Map paths with `harness.openfoam.to_wsl_path`, never `wsl wslpath` on a Windows path from Python: the backslashes
+  arrive eaten (`C:UsersmrstegoAppData...`), and a following `cd '<that>'` with an empty or bad path left the shell
+  in the repo root, where blockMesh / checkMesh wrote their logs (2026-11-29; removed, nothing else touched). Write
+  `cd '<dir>' || exit 9` so a bad path stops the script.
+- An optional mesh parameter (study 19's `step_face_layer`): dump every existing case's blockMeshDict (2D and 3D)
+  before and after the change and diff them (all 15 byte-identical there), and pass the option to every stage that
+  builds the mesh: the 3D backend's 2D stage filtered its parameters to the 2D writer's required PARAMS and would
+  have built the old x-y mesh under the new 3D one (`OPTIONAL_PARAMS`, tested).
 - Calling from Windows: `wsl -- bash <script> <case> <bashrc>` with paths mapped
   `C:\x` → `/mnt/c/x`. Use a script file rather than an inline `bash -c` from
   PowerShell, which expands `$` first. From Git Bash, call `wsl` through
