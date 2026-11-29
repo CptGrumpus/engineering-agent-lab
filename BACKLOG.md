@@ -290,7 +290,7 @@ Done today, each with predictions committed first, runs scored, page section, fi
   uncertainty) analyse part 1's 7 mm arm with an ideal clamp; with the recommended section now the stock bar and the
   joint softer, rerun them on the stock bar with the bolted root's springs, or add a note. Blocked as before: AISC 358
   (study 28 part 3), DNV-RP-C203 (study I). Nothing pushed: about 20 local commits from both sessions.
-- **Update (08:31, 2026-11-29; from date):** **the step rerun finished 08:09 and is scored (d683f4e; page 19).** Both
+- **Update (08:24, 2026-11-29; from date):** **the step rerun finished 08:09 and is scored (d683f4e; page 19).** Both
   levels to the 20,000 cap; `continuity` passes (6.9e-7 / 7.6e-7), `converged` fails (p residual at 2-3.4e-5 from
   3,000 on, the same floor as SIMPLEC's): the floor belongs to the mesh in the corner behind the step face. Recovery,
   Xr/H and Cf match SIMPLEC's to 1e-6 / 0.013 % / exactly. Open (not started; ask the user): a local mesh change
