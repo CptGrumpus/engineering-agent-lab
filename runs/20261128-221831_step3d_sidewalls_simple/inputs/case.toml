@@ -1,0 +1,173 @@
+# Study 19 part 3: does part 2's SIMPLE clear the 3D step's pressure-residual floor? (user, 2026-11-28 ~14:00: "let's
+# do all of the items above", which included this rerun; written 14:09.)
+#
+# Why: step3d_sidewalls (run 20261127-223049) and step3d_sidewall_start FAILED `converged` and `continuity` on every
+# point. The p residual stalled at 1.7-2.1e-5 (target 1e-6) from iteration 2,000 to the 12,000 cap, and continuity
+# sat at 4-8e-6 (limit 1e-6). Every output the verdicts use settled to 1e-6, but the verdicts are unverified.
+# step3d_stall_locate (run 20261128-112429) located the floor: half the continuity error is in 2,842 cells, most of
+# it in the first two cell columns behind the step face, floor to lip, across the span. Those are the cells where the
+# symmetry case failed its spanwise-velocity check. There U barely moves (median 4-7e-6 U_ref per 100 iterations)
+# and its change reverses in 56-57 % of them, as random jitter does. The probe under the lip jitters with no period
+# (lag-1 0.06-0.23). That is a noise floor, not a mode. Both outcomes pre-written there named the same next test:
+# the run with part 2's SIMPLE. It under-relaxes the pressure (0.3 against SIMPLEC's 1.0) and may damp the jitter.
+#
+# Exactly one change from step3d_sidewalls (one effect at a time): the 3D stage's pressure-velocity coupling and
+# relaxation, set to part 2's SIMPLE (consistent no; relaxation p 0.3, U 0.7, k / omega 0.5, the 2D model's defaults,
+# models/cfd/step_openfoam.py). Kept the same: geometry, both spanwise levels, the 2D stage (already part 2's SIMPLE),
+# p relTol 0.01 (from step3d_symmetry: relTol sets how much flux imbalance a pressure solve leaves), 6 ranks per
+# point, the residual targets and every check. Changed for SIMPLE's slower rate: the iteration cap is 20,000, not
+# 12,000. The scratch tests (2026-11-27, step3d_sidewalls' header) had SIMPLE's p and U residuals falling a decade
+# per 1,100-2,300 iterations, against SIMPLEC's 500-600. Added: the three stall probes every iteration (as
+# step3d_stall_locate; they do not change the solution) to see whether the jitter under the lip goes. No field
+# snapshots: they need the run to stop exactly at the cap, and this one should stop at its residual targets.
+# Both points run at once (numerics.parallel_points, harness/run.py), sharing the machine with roller_fe_fine.
+#
+# Predictions, written BEFORE the run:
+#   P1 Every check other than `converged` and `continuity` passes on both points, as in step3d_sidewalls (mass balance,
+#      inflow theta and velocity, y+, mesh match, the 2D stage, recovery_settled, refinement).
+#   P2 SIMPLE clears the floor: on both spanwise levels the 3D stage reaches every residual target before the cap,
+#      and continuity falls under 1e-6, so `converged` and `continuity` PASS (VERIFICATION PASS). Basis: the floor is
+#      jitter in a few hundred cells, with no memory from one iteration to the next. A pressure under-relaxation of
+#      0.3 scales each iteration's pressure correction, and so that jitter, down by about 3x. On the same x-y mesh
+#      the 2D stage (SIMPLE) converges, and the symmetry case (SIMPLEC, no side wall) reached its p target. A coin
+#      flip, leaning to clearing. If it does not clear, the floor is not the coupling's: it belongs to the mesh in the
+#      stagnant corner behind the step face (aspect ratio, the 0.32 mm first column), and the next test is a local
+#      mesh change there, not the solver.
+#   P3 The answer does not move (a steady solution does not depend on the relaxation): mid-span recovery within 3e-4
+#      of step3d_sidewalls' 0.1321 / 0.1317, Xr/H within 0.3 % of 6.408 / 6.404, Cf(20 H) within 1 %. REQ-S3 passes on
+#      both sides on both points.
+#   P4 If P2 holds, the jitter under the lip goes with it: over the last 1,000 iterations the probe 18 mm from the side
+#      wall moves at most a tenth of step3d_stall_locate's range (2.9e-4 U_ref), and its ratio to mid-span's range
+#      falls from 10.8 to under 3.
+#   P5 The p residual falls a decade per 1,100-2,300 iterations from about 5e-4 at the end of the 300 start-up
+#      iterations, and so reaches 1e-6 between iteration 3,000 and 7,000. Uz is the last to meet its target (2e-7), so
+#      the runs end at 6,000-12,000 iterations.
+#   P6 About 1.1-1.4 s per iteration at level 1 and 1.4-1.8 s at 1.41, slower than the 0.78-1.09 s of a free machine
+#      (24 threads busy with the roller run). The 2D stages take 15-25 min. At 6,000-12,000 iterations: 2-5 h at
+#      level 1 and 3-6 h at 1.41. If the floor stays, the cap: about 7 h and 9-10 h.
+#
+# Results (run 20261128-141346_step3d_sidewalls_simple, 14:13-17:32): STOPPED before either point finished. At 17:32
+# the user needed the machine ("can we free up half my cpu ... if we lose progress that's ok I'll run everything
+# tonight"); the two MPI jobs were stopped (kill -TERM on mpirun), so both points failed (3D stage exit 22) and no final
+# fields exist. The harness kept each point's solver logs and probe files; every number below comes from
+# scripts/step3d_simple_partial.py on them. Level 1 reached iteration 5,586 of stage 2, level 1.41 3,610.
+#   P1 Not evaluable (no final fields). The 2D stages converged as before.
+#   P2 Not settled, leaning to FAIL on `converged`, PASS on `continuity`. Continuity fell under its 1e-6 limit on both
+#      levels (level 1: 9.0e-7 at 5,000 and 5,586; level 1.41: 9.3e-7 at 3,000, 8.2e-7 at 3,610), where SIMPLEC sat
+#      at 4-7e-6 for 10,000 iterations: 5-7 x lower. But level 1's p residual levelled: 3.9e-5 at 3,000, 3.2e-5 at
+#      4,000, 3.4e-5 at 5,000, 2.9e-5 at 5,586 (target 1e-6), so SIMPLE does not clear the floor in p either; Uz still
+#      fell (4.7e-5, 2.6e-5, 1.7e-5, 1.5e-5; target 2e-7). Level 1.41's p was still falling (3.3e-5 at 3,000, 2.8e-5
+#      at 3,610).
+#   P3 Holding so far: the probe recovery converges on SIMPLEC's, 0.13241 against 0.13238 at the same iteration on
+#      level 1 (5,550-5,600), 0.13231 against 0.13198 on level 1.41 (3,600), approaching from above.
+#   P4 Part: the jitter under the lip shrank but did not go. Over the last 1,000 iterations the probe 18 mm from the
+#      side wall moves 6.7 x mid-span's range on level 1 (SIMPLEC at 3,000: 10.8 x), detrended std 7.8 x (10.4 x);
+#      range 2.2e-4 U_ref (SIMPLEC 2.9e-4). Level 1.41: 12.2 x and 8.0 x.
+#   P5 FAILED: the p residual fell a decade in about 1,000-1,500 iterations to 3,000, then levelled (above).
+#   P6 FAILED, slower: 2.0 s per iteration on level 1 and 3.0 s on 1.41 (predicted 1.1-1.4 and 1.4-1.8), sharing the
+#      machine with the roller run, the bracket study and scratch solves.
+# What it shows so far: part 2's SIMPLE brings the 3D side-wall step under part 2's continuity limit, which SIMPLEC
+# never did, and gives the same recovery; the pressure residual still stalls, at about 3e-5. The verdicts stay
+# unverified. To be rerun overnight with the machine free (the user's plan); if p stays at its floor to the cap, the
+# floor belongs to the mesh in the stagnant corner behind the step face, not to the coupling (P2's other branch).
+#
+# The rerun (the same case, from scratch; written 21:56 on 2026-11-28, BEFORE it starts), knowing the stopped run's
+# first 5,586 / 3,610 iterations:
+#   R1 continuity stays under 1e-6 on both levels to the end (it was 8-9e-7 and falling): `continuity` PASSES.
+#   R2 the p residual stays at its floor, 2-4e-5 against the 1e-6 target, to the 20,000 cap on level 1 (it levelled
+#      from iteration 3,000); level 1.41 levels the same way: `converged` FAILS on both, so VERIFICATION FAIL, and the
+#      floor belongs to the mesh behind the step face (P2's other branch). About 3 to 1 for.
+#   R3 the recovery settles on SIMPLEC's within 3e-4 (0.1324 / 0.1320) and REQ-S3 passes on both sides (P3).
+#   R4 the probe under the lip keeps 5-8 x mid-span's range over the last 1,000 iterations (P4 fails).
+#   R5 beside one roller point (4 threads, below normal): 1.0-1.4 s per iteration on level 1 and 1.4-2.0 s on 1.41, so
+#      the cap at about 6-8 h and 8-11 h after the 2D stages (15-25 min); within the 14 h limit.
+
+[case]
+name = "step3d_sidewalls_simple"
+model = "openfoam_step3d_rans"
+description = "Backward-facing step (Driver and Seegmiller, ERCOFTAC 030) in 3D over half the tunnel span with the side wall as a no-slip wall, spanwise levels 1 and 1.41 (x-y mesh level 0.5): step3d_sidewalls with the 3D stage run with part 2's SIMPLE (consistent no, relaxation p 0.3, U 0.7, k / omega 0.5) to test whether its pressure-residual floor clears."
+assumptions = [
+  "Steady, incompressible RANS, k-omega SST (openfoam.org v14), every wall resolved (y+ under 1), the side wall included.",
+  "Geometry from the case description: step H 12.7 mm, inlet duct 8 H, parallel top wall; half span 75.5 mm (span 151 mm), mid-span a symmetry plane; Re_H 37500.",
+  "The side walls' boundary layers start at the same uniform inlet as the floor's and the top wall's, 1.153 m upstream of the step (not in the case description: stated, bracketed by step3d_sidewall_start).",
+  "Inflow re-matched to the stated edge velocity at x = -4 H at mid-span (44.2 m/s); 2D stage at part 2's 41.95 m/s.",
+]
+limitations = [
+  "One x-y mesh level (0.5): its 2D values differ from part 2's finest by 0.0019 in recovery and 0.2 % in Xr/H (stated, from the 2D levels).",
+  "Two spanwise levels: a change, not a formal uncertainty.",
+  "Linear eddy-viscosity model: no secondary flow of the second kind in the corners.",
+]
+
+[parameters]
+step_height_m = 0.0127
+inlet_height_ratio = 8.0
+reynolds_number_h = 37500.0
+inlet_velocity_m_per_s = 40.91
+inlet_velocity_2d_m_per_s = 41.95
+reference_velocity_m_per_s = 44.2
+upstream_length_m = 1.153
+downstream_length_over_h = 50.0
+inlet_turbulence_intensity = 0.01
+inlet_viscosity_ratio = 10.0
+mesh_level = 0.5
+turbulence_model = "kOmegaSST"
+half_span_m = 0.0755
+side_wall = 1.0
+spanwise_level = 1.0
+side_wall_start_m = -1.153
+
+[sweep]
+parameter = "spanwise_level"
+values = [1.0, 1.4142]
+
+[numerics]
+residual_p = 1e-6
+residual_U = 2e-7
+residual_turb = 2e-6
+max_iterations = 20000           # stage 2 ends here at the latest (stage 1: 300 iterations); SIMPLE is slower
+stage1_iterations = 300
+max_iterations_2d = 80000
+stage1_iterations_2d = 500
+consistent = false               # part 2's SIMPLE (the one change from step3d_sidewalls)
+relax_p = 0.3
+relax_U = 0.7
+relax_turb = 0.5
+p_rel_tol = 0.01                 # 3D stage only, as step3d_sidewalls
+n_procs = 6
+probe_interval = 50
+solver_timeout_s = 50400
+parallel_points = 2              # both spanwise levels at once (harness/run.py)
+# probes every iteration at x 0.96 mm, y 12.29 mm (just behind the step lip), as step3d_stall_locate: the cell of
+# step3d_sidewalls p00's largest |Uz| (z 56.95 mm), the mid-span layer (z 8.55 mm) and 1.4 mm from the side wall
+stall_probes_m = [[0.000961606347063, 0.0122909748197, 0.0569548958099], [0.000961606347063, 0.0122909748197, 0.008545996323], [0.000961606347063, 0.0122909748197, 0.07409388898]]
+
+[verification]
+continuity_tol = 1e-6
+mass_balance_tol = 1e-6
+recovery_settled_tol = 2e-4
+mesh_match_tol_m = 1e-9
+inflow_theta_mm = 1.697          # Re_theta 5000 at U_ref 44.2 m/s, nu 1.497e-5
+inflow_u_ref_m_per_s = 44.2
+inflow_theta_rel_tol = 0.05
+inflow_u_rel_tol = 0.02
+yplus_max = 1.0
+limit_xr_rel_tol = 1e-3
+limit_cp_abs_tol = 5e-4
+limit_cf_rel_tol = 5e-3
+refinement_change_abs = { cp_recovery_30h = 0.002, xr_over_h = 0.03 }
+
+[[requirements]]
+id = "REQ-S3-HIGH"
+text = "Part 2's REQ-S3 (upper side): the recovery Cp(30 H) - Cp(-4 H) at mid-span at most the measured 0.1307 + 0.02."
+metric = "cp_recovery_30h"
+operator = "<="
+limit = 0.1507
+units = "-"
+
+[[requirements]]
+id = "REQ-S3-LOW"
+text = "Part 2's REQ-S3 (lower side): the recovery at mid-span at least the measured 0.1307 - 0.02."
+metric = "cp_recovery_30h"
+operator = ">="
+limit = 0.1107
+units = "-"

@@ -1,0 +1,274 @@
+{
+  "run_id": "20261128-221831_step3d_sidewalls_simple",
+  "verified_utc": "2026-11-29T13:08:44+00:00",
+  "tolerances": {
+    "continuity_tol": 1e-06,
+    "mass_balance_tol": 1e-06,
+    "recovery_settled_tol": 0.0002,
+    "mesh_match_tol_m": 1e-09,
+    "inflow_theta_mm": 1.697,
+    "inflow_u_ref_m_per_s": 44.2,
+    "inflow_theta_rel_tol": 0.05,
+    "inflow_u_rel_tol": 0.02,
+    "yplus_max": 1.0,
+    "limit_xr_rel_tol": 0.001,
+    "limit_cp_abs_tol": 0.0005,
+    "limit_cf_rel_tol": 0.005,
+    "refinement_change_abs": {
+      "cp_recovery_30h": 0.002,
+      "xr_over_h": 0.03
+    }
+  },
+  "points": [
+    {
+      "label": "p00_spanwise_level-1",
+      "status": "FAIL",
+      "checks": [
+        {
+          "id": "converged",
+          "description": "3D: SIMPLE residual control reached (0 = yes)",
+          "kind": "numerical",
+          "value": 1.0,
+          "tolerance": 0.0,
+          "comparison": "<=",
+          "status": "FAIL"
+        },
+        {
+          "id": "converged_2d",
+          "description": "2D solution (initial field and same-mesh comparison): residual control reached (0 = yes)",
+          "kind": "numerical",
+          "value": 0.0,
+          "tolerance": 0.0,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "continuity",
+          "description": "3D: time-step continuity error, sum local (last iteration)",
+          "kind": "numerical",
+          "value": 6.93657656553e-07,
+          "tolerance": 1e-06,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "mass_balance",
+          "description": "3D: |inlet + outlet volume flow| / inlet flow",
+          "kind": "numerical",
+          "value": 8.157746417285915e-11,
+          "tolerance": 1e-06,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "recovery_settled",
+          "description": "3D: range of the probe recovery Cp(30 H) - Cp(-4 H) at mid-span over the last 10 % of the iterations",
+          "kind": "numerical",
+          "value": 1.424621089901601e-06,
+          "tolerance": 0.0002,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "mesh_matches_2d",
+          "description": "max |x-y cell centre of the 3D mesh - its 2D cell's| (m): the 3D x-y plane is the 2D mesh, and the cell map is right",
+          "kind": "numerical",
+          "value": 1.0000333894311098e-13,
+          "tolerance": 1e-09,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "inflow_theta",
+          "description": "|momentum thickness at x = -4 H, mid-span - stated| / stated",
+          "kind": "validity",
+          "value": 0.02626579459879105,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "inflow_velocity",
+          "description": "|edge velocity at x = -4 H, mid-span - stated reference| / reference",
+          "kind": "validity",
+          "value": 0.0003879415067873079,
+          "tolerance": 0.02,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "yplus_walls",
+          "description": "max y+ on every wall but the step face, side wall included (viscous sublayer resolved)",
+          "kind": "validity",
+          "value": 0.4578487047191,
+          "tolerance": 1.0,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "mesh",
+          "description": "checkMesh failures other than the aspect-ratio test (0 = none)",
+          "kind": "numerical",
+          "value": 0.0,
+          "tolerance": 0.0,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reattachment_found",
+          "description": "reattachment point on the floor at mid-span missing (0 = found, 1 = none)",
+          "kind": "numerical",
+          "value": 0.0,
+          "tolerance": 0.0,
+          "comparison": "<=",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "label": "p01_spanwise_level-1.4142",
+      "status": "FAIL",
+      "checks": [
+        {
+          "id": "converged",
+          "description": "3D: SIMPLE residual control reached (0 = yes)",
+          "kind": "numerical",
+          "value": 1.0,
+          "tolerance": 0.0,
+          "comparison": "<=",
+          "status": "FAIL"
+        },
+        {
+          "id": "converged_2d",
+          "description": "2D solution (initial field and same-mesh comparison): residual control reached (0 = yes)",
+          "kind": "numerical",
+          "value": 0.0,
+          "tolerance": 0.0,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "continuity",
+          "description": "3D: time-step continuity error, sum local (last iteration)",
+          "kind": "numerical",
+          "value": 7.57049751314e-07,
+          "tolerance": 1e-06,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "mass_balance",
+          "description": "3D: |inlet + outlet volume flow| / inlet flow",
+          "kind": "numerical",
+          "value": 1.421230849644497e-10,
+          "tolerance": 1e-06,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "recovery_settled",
+          "description": "3D: range of the probe recovery Cp(30 H) - Cp(-4 H) at mid-span over the last 10 % of the iterations",
+          "kind": "numerical",
+          "value": 1.5586234824727097e-06,
+          "tolerance": 0.0002,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "mesh_matches_2d",
+          "description": "max |x-y cell centre of the 3D mesh - its 2D cell's| (m): the 3D x-y plane is the 2D mesh, and the cell map is right",
+          "kind": "numerical",
+          "value": 1.0000333894311098e-12,
+          "tolerance": 1e-09,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "inflow_theta",
+          "description": "|momentum thickness at x = -4 H, mid-span - stated| / stated",
+          "kind": "validity",
+          "value": 0.02673818834617215,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "inflow_velocity",
+          "description": "|edge velocity at x = -4 H, mid-span - stated reference| / reference",
+          "kind": "validity",
+          "value": 0.0008320081877827716,
+          "tolerance": 0.02,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "yplus_walls",
+          "description": "max y+ on every wall but the step face, side wall included (viscous sublayer resolved)",
+          "kind": "validity",
+          "value": 0.4577299286074,
+          "tolerance": 1.0,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "mesh",
+          "description": "checkMesh failures other than the aspect-ratio test (0 = none)",
+          "kind": "numerical",
+          "value": 0.0,
+          "tolerance": 0.0,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reattachment_found",
+          "description": "reattachment point on the floor at mid-span missing (0 = found, 1 = none)",
+          "kind": "numerical",
+          "value": 0.0,
+          "tolerance": 0.0,
+          "comparison": "<=",
+          "status": "PASS"
+        }
+      ]
+    }
+  ],
+  "run_checks": [
+    {
+      "id": "refinement_cp_recovery_30h",
+      "description": "|cp_recovery_30h finer - coarser| (spanwise_level, two levels: a change, not an uncertainty)",
+      "kind": "numerical",
+      "value": 0.00037104775504304133,
+      "tolerance": 0.002,
+      "comparison": "<=",
+      "status": "PASS",
+      "metric": "cp_recovery_30h"
+    },
+    {
+      "id": "refinement_xr_over_h",
+      "description": "|xr_over_h finer - coarser| (spanwise_level, two levels: a change, not an uncertainty)",
+      "kind": "numerical",
+      "value": 0.003655445261759205,
+      "tolerance": 0.03,
+      "comparison": "<=",
+      "status": "PASS",
+      "metric": "xr_over_h"
+    }
+  ],
+  "run_check_detail": {
+    "sweep": "spanwise_level",
+    "levels": [
+      "p01_spanwise_level-1.4142",
+      "p00_spanwise_level-1"
+    ],
+    "cp_recovery_30h": {
+      "fine": 0.1317435762128758,
+      "coarse": 0.13211462396791884,
+      "change": 0.00037104775504304133
+    },
+    "xr_over_h": {
+      "fine": 6.403488382626727,
+      "coarse": 6.407143827888486,
+      "change": 0.003655445261759205
+    }
+  },
+  "status": "FAIL"
+}

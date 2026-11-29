@@ -8,13 +8,18 @@ SIMPLEC run's at the same iteration; and the jitter under the step lip over the 
 probes, as scripts/step3d_stall_summary.py: range and linearly detrended standard deviation of Uz / U_ref at the
 probe 18 mm from the side wall, against mid-span's).
 
-    python scripts/step3d_simple_partial.py
+    python scripts/step3d_simple_partial.py [run dir]
+
+With a run dir (the overnight rerun, run 20261128-221831, finished), the same tables for that run; a finished run
+keeps the thinned log (log.foamRun.every50: every 50th iteration and the last ones), which this reads when the full
+log is not there.
 """
 
 from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -70,18 +75,21 @@ def lip_jitter(case: Path) -> tuple[float, float, float, float]:
     return stats[0][0], stats[0][1], stats[0][0] / stats[1][0], stats[0][1] / stats[1][1]
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    run = Path(argv[0]).resolve() if argv else SIMPLE
     ref = json.loads((SIMPLEC / "manifest.json").read_text(encoding="utf-8"))
     for i, label in enumerate(LABELS):
-        case = SIMPLE / "points" / label / "solver/case3d"
-        r = residuals(case / "log.foamRun")
+        case = run / "points" / label / "solver/case3d"
+        log = case / "log.foamRun"
+        r = residuals(log if log.exists() else case / "log.foamRun.every50")
         last = max(t for t in r if {"p", "Uz", "cont"} <= set(r[t]))     # the last complete iteration
         so = ref["points"][i]["solver_outputs"]
         u_ref = float(so["u_ref_m_per_s"])
         h = so["recovery_probe_history"]
         ref_it, ref_rec = np.array(h["iteration"]), np.array(h["recovery"])
         it, rec = probe_recovery(case, u_ref)
-        print(f"== {label}: stopped at iteration {last} (stage 2); SIMPLEC's final recovery {so['cp_recovery_30h']:.5f}")
+        print(f"== {label}: last iteration {last} (stage 2); SIMPLEC's final recovery {so['cp_recovery_30h']:.5f}")
         print("   iter      p0         Uz0        continuity   recovery(SIMPLE)  recovery(SIMPLEC)")
         for k in sorted(t for t in r if t % 1000 == 0) + [last]:
             j = int(np.argmin(np.abs(it - k)))
