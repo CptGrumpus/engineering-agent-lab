@@ -362,6 +362,14 @@ Traps found while building the studies in this repo, by tool.
   for the ratio shear / (mu p) and the shear direction, but integrating them for a force total
   was 9 % off (extrapolation at the contact edge). `*CONTACT PRINT` with `CF` stopped with "no
   existing contact pair defined" for this surface-to-surface pair.
+- **The last loaded layers at a contact's edge zigzag; don't read a peak there.** On the crowned 3D roller (study 10
+  part 2) the profile along the roller falls smoothly from mid-length to 0.83-0.90 of it at 0.6 mm from the end. Then
+  the last two loaded layers alternate, e.g. 516 then 635 MPa on layers 0.13 mm apart, and which one reads high changes
+  with the contact mesh (0.08 / 0.06 / 0.045 mm) and the load step. The study's step check (the end's peak must follow
+  the load between the steps bracketing the target) passed on the finest mesh only because the high layer happened to
+  be the same at all three steps (roller_fe_fine_045, 2026-11-29). Agreement between steps is necessary, not
+  sufficient. Before calling an end settled, print the profile's last loaded layers against their inner neighbours: a
+  real edge peak rises over several layers, a zigzag alternates.
 - One contact solve can stall on a particular mesh: the 0.7 mm joint hit a 4 h timeout while
   0.5 mm took 22 min. Swap the level (0.75 mm) rather than raise the timeout.
 - **Modes of a preloaded bolted joint (study 4 part 2, 2026-11-28; `models/fea/bracket_bolted.py`).** What worked,

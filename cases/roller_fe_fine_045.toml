@@ -31,6 +31,40 @@
 #   P5 About 105 Newton iterations (step 1 about 85-90, then about 4 per increment). Alone about 9-12 h; beside the step
 #      rerun's 12 MPI ranks 14-20 h (its four threads then share cores with the ranks). Started 21:56 at below-normal
 #      priority, four threads: it ends about 12:00-18:00 on 2026-11-29.
+#
+# Results (run 20261128-215602_roller_fe_fine_045, 21:56 to 13:34, beside the step rerun until 08:09 and
+# step3d_face_layer 10:16-12:56): completed, VERIFICATION FAIL (contact_integral, and the run-level mesh check, which
+# needs three meshes in one run), as predicted.
+#   P1 PASS. Equilibrium 0, the load bracketed, elastic 0.32; contact_integral FAILS at 5.7 % (predicted 5-7 %; 9-12 %
+#      at roller_fe_fine's two coarser meshes with the same end drawing); hertz_mid_pressure 1.7 % (within 3.5 %).
+#      end_consistency PASSES, 1.9 % against 3 %: not predicted (P3).
+#   P2 PASS. Mid-length pressure 640.48 MPa at the target load (predicted 640.5 +- 3). Over the three contact meshes
+#      with the end drawn finely: 647.07, 634.50, 640.48, as roller_fe_mesh at the same meshes (the oscillation is the
+#      in-plane mesh's; the end layers do not reach mid-length).
+#   P3 FAILED as written, and its other branch is not met either. No step peaks above 1.05 x mid-length and none at
+#      mid-length: all three peak at the same layer, 0.27 mm from the end (z 14.726 mm), end/mid 1.003, 1.011, 1.030
+#      (634.9, 646.9, 666.2 MPa), and end_consistency passes. But the settled branch named 0.92-0.96, and the profile
+#      shows why the check passed. At every mesh and step of roller_fe_fine and this run the smooth part of the profile
+#      falls from mid-length to 0.83-0.90 x mid-length at z 14.404 (0.6 mm from the end); then the last two loaded
+#      layers before the contact's edge zigzag, and the next one carries 22-338 MPa. This run, step 1: 547, 516, 635,
+#      then 22 MPa at z 14.404, 14.592, 14.726, 14.822; step 3: 581, 555, 666, 86. The high layer of the two changes
+#      with the mesh and the step (0.08 mm: z 14.592, 14.592, 14.726, reaching 1.14 x at step 2; 0.06 mm: 14.726,
+#      14.726, 14.592). At 0.045 mm it happens to be the same layer at all three steps, so the step check passes, but
+#      the zigzag is the one the coarser meshes show. A smooth crown and a smooth elastic solution give no zigzag
+#      between layers 0.13 mm apart (step 1: 516 then 635, +23 %); it is the penalty contact at the patch's edge (as
+#      roller_fe_fine concluded), not settled by the finer mesh. The FE
+#      end reading is not usable at any of the three meshes; the step check is necessary, not sufficient.
+#   P4 PASS on the verdict, not in detail. REQ-C1-3D, interpolated at the target load between steps 2 and 3: 648.5 MPa
+#      at 0.27 mm from the end, under 650 by 1.5 MPa (unverified: contact_integral, one mesh). It sits on the zigzag
+#      layer (predicted, if the end settled: at mid-length, 637-644). Mid-length's 640.5 is within that range. The
+#      half-space model's verified 617 MPa stays the design number.
+#   P5 PASS. 103 Newton iterations (step 1: 87, then 4 per increment over four increments; predicted about 105), 15 h
+#      38 min (predicted 14-20 h beside the step runs), ended 13:34 (predicted 12:00-18:00).
+# What it shows: refining the contact mesh and the end layers together, as page 10 proposed, makes mid-length
+# reproducible (to roller_fe_mesh's values) and halves the contact-integral error, but does not make the FE's end
+# readable: the last two loaded layers zigzag at every mesh. Inside them every profile peaks at mid-length (or the
+# next layer, 0.53 mm away, within 0.4 %), as the half-space model does. The FE cross-check stays as page 10 states it: mid-length 634.5-647.1 MPa, under 650
+# by 0.4-2.4 %, unverified.
 
 [case]
 name = "roller_fe_fine_045"
