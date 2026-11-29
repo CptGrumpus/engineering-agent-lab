@@ -1907,6 +1907,7 @@ def bracket_bolted():
 
 STEP_ALGOS = (("SIMPLEC", "20261127-223049_step3d_sidewalls"), ("SIMPLE", "20261128-221831_step3d_sidewalls_simple"))
 STEP_FACE = "20261129-101658_step3d_face_layer"            # SIMPLEC with the step face resolved, stopped by its stop rule
+STEP_PTOL = "20261129-155921_step3d_p_tol"                 # the same with p relTol 0.001 for 0.01, to the 3,000 cap
 
 
 def _foam_history(log: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -1925,57 +1926,75 @@ def _foam_history(log: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 
 
 def step_algorithms():
-    """Study 19 part 3: three tries at the 3D side-wall step's residual floor, on the coarser spanwise mesh (level 1):
-    SIMPLEC as first run, Part 2's SIMPLE, and SIMPLEC with the step's vertical face resolved (step3d_face_layer,
-    stopped at iteration 3,495 by a stop rule written before the run). Left: the p residual levels off every time,
-    far above its 1e-6 target. Right: the continuity error, which only SIMPLE takes under its 1e-6 limit. Asserts
-    each finished run's last logged continuity equals its check value, the stop rule's reading (p at iteration 3,000
-    above 5e-6 and not falling), the 40 % drop against SIMPLEC at the same iteration, and the recoveries."""
+    """Study 19 part 3: four tries at the 3D side-wall step's residual floor, on the coarser spanwise mesh (level 1):
+    SIMPLEC as first run, Part 2's SIMPLE, SIMPLEC with the step's vertical face resolved (step3d_face_layer,
+    stopped at iteration 3,495 by a stop rule written before the run), and that again with the pressure solved ten
+    times tighter each iteration (step3d_p_tol, dashed: same mesh, one setting). Left: the p residual levels off
+    every time, far above its 1e-6 target. Right: the continuity error, which SIMPLE and the tighter pressure solve
+    take under its 1e-6 limit. Asserts each finished run's last logged continuity equals its check value, the stop
+    rule's reading (p at iteration 3,000 above 5e-6 and not falling), the 40 % drop against SIMPLEC at the same
+    iteration, the tighter solve's p within 1 % of the face-layer run's, and the recoveries. The recoveries quoted
+    are the final fields' (point.json), interpolated to the stations: the probes read the cell containing each
+    station, which moved with the step-face mesh, so probe histories from different meshes aren't compared."""
     pt = "p00_spanwise_level-1"
     lim_c = 1e-6
     fig, gs = fk.new(FULL, 4.0, 1, 2, top=0.95, wspace=0.28)
     case = lambda run: RUNS / run / "points" / pt / "solver" / "case3d"          # noqa: E731
     hist = {name: _foam_history(case(run) / "log.foamRun.every50") for name, run in STEP_ALGOS}
     hist["face"] = _foam_history(case(STEP_FACE) / "log.foamRun")
+    hist["ptol"] = _foam_history(case(STEP_PTOL) / "log.foamRun")
+    runs = dict(STEP_ALGOS, ptol=STEP_PTOL)
     v = {name: {c["id"]: c for p_ in json.loads((RUNS / run / "verification.json").read_text(encoding="utf-8"))["points"]
-                if p_["label"] == pt for c in p_["checks"]} for name, run in STEP_ALGOS}
-    for name, _ in STEP_ALGOS:
+                if p_["label"] == pt for c in p_["checks"]} for name, run in runs.items()}
+    for name in runs:
         assert abs(hist[name][2][-1] / v[name]["continuity"]["value"] - 1) < 1e-9, name
         assert v[name]["converged"]["status"] == "FAIL"
     assert v["SIMPLE"]["continuity"]["status"] == "PASS" and v["SIMPLEC"]["continuity"]["status"] == "FAIL"
-    assert not verified(STEP_FACE)[pt]                                           # stopped: no verdict
-    rec = {name: point(run, pt)["metrics"]["cp_recovery_30h"] for name, run in STEP_ALGOS}
+    assert v["ptol"]["continuity"]["status"] == "PASS"
+    assert not verified(STEP_FACE)[pt] and not verified(STEP_PTOL)[pt]          # stopped; failed at its cap
+    rec = {name: point(run, pt)["metrics"]["cp_recovery_30h"] for name, run in runs.items()}
     assert abs(rec["SIMPLE"] - rec["SIMPLEC"]) < 2e-6
+    assert round(rec["SIMPLEC"], 4) == 0.1321 and round(rec["ptol"], 4) == 0.1320   # final fields, at the stations
     it_s, p_s, c_s = hist["SIMPLE"]
     it_c, p_c, c_c = hist["SIMPLEC"]
     it_f, p_f, c_f = hist["face"]
+    it_t, p_t, c_t = hist["ptol"]
     at = lambda it, y, i: y[it == i][0]                                          # noqa: E731
     assert it_f[-1] == 3495 and round(at(it_f, p_f, 3000), 8) == 1.084e-5 and at(it_f, p_f, 3000) < at(it_f, p_f, 2500)
     drop = 1 - at(it_f, p_f, 3000) / at(it_c, p_c, 3000)
     assert 0.38 < drop < 0.42, drop                                              # "about 40 %"
+    assert it_t[-1] == 3000 and round(at(it_t, p_t, 3000), 8) == 1.080e-5
+    for i in (2000, 2500, 3000):                                                 # "the same floor, 0.4 % lower"
+        assert 0.99 < at(it_t, p_t, i) / at(it_f, p_f, i) < 1.0, i
+    ratio_c = at(it_f, c_f, 3000) / c_t[-1]
+    assert 8.5 < ratio_c < 8.8, ratio_c                                          # "almost ninefold lower"
     late_s, late_c, late_f = p_s[it_s >= 3000], p_c[it_c >= 2000], p_f[it_f >= 2000]
+    late_t = p_t[it_t >= 2000]
     assert 1.05e-5 < late_f.min() and late_f.max() < 1.15e-5, (late_f.min(), late_f.max())
+    assert 1.05e-5 < late_t.min() and late_t.max() < 1.15e-5, (late_t.min(), late_t.max())
     assert 1.5e-5 < late_c.min() and late_c.max() < 2.1e-5, (late_c.min(), late_c.max())
     assert 2e-5 < late_s.min() and late_s.max() < 4.4e-5, (late_s.min(), late_s.max())
     assert c_c[it_c >= 2000].min() > 3.9e-6 and c_f[it_f >= 2000].min() > 3e-6  # neither under the limit
-    times = f"{late_f.min() / 1e-6:.0f} to {late_s.max() / 1e-6:.0f}"
-    cols = {"SIMPLEC": REF, "SIMPLE": MODEL, "face": THIRD}
-    order = ("SIMPLEC", "SIMPLE", "face")
+    assert c_t[it_t >= 2000].max() < lim_c
+    times = f"{min(late_f.min(), late_t.min()) / 1e-6:.0f} to {late_s.max() / 1e-6:.0f}"
+    cols = {"SIMPLEC": REF, "SIMPLE": MODEL, "face": THIRD, "ptol": THIRD}
+    dash = {"ptol": (0, (4, 2.5))}
+    order = ("SIMPLEC", "SIMPLE", "face", "ptol")
 
     ax = fig.add_subplot(gs[0, 0])
     fk.style(ax)
     for name in order:
         it, p, _c = hist[name]
-        ax.plot(it, p, color=cols[name], linewidth=1.6, zorder=3)
+        ax.plot(it, p, color=cols[name], linewidth=1.6, zorder=3, linestyle=dash.get(name, "-"))
     ax.set_yscale("log")
     ax.set_xlim(0, 20500)
     ax.set_ylim(5e-7, 5e-3)
     fk.limit(ax, 1e-6, "target 1e-6", bad="above", axis="y", at=0.97)
     fk.label(ax, it_c[-1], p_c[-1], "SIMPLEC, at its cap", dx=5, dy=0, ha="left", va="center", color=cols["SIMPLEC"], size=8.5)
     fk.label(ax, it_s[-1], p_s[-1], "SIMPLE", dx=-2, dy=12, ha="right", color=cols["SIMPLE"], size=8.5)
-    fk.label(ax, it_f[-1], p_f[-1], "step face resolved,\nstopped by its rule", dx=6, dy=-4, ha="left", va="top",
-             color=cols["face"], size=8.5)
-    fk.callout(ax, (15000, 3e-5), (0, 40), f"all three level off,\n{times} times the target", ha="center", va="bottom")
+    fk.label(ax, it_f[-1], p_f[-1], "step face resolved,\nstopped by its rule; dashed\nunder it: pressure solved\n"
+             "10 × tighter, same floor", dx=6, dy=-4, ha="left", va="top", color=cols["face"], size=8.5)
+    fk.callout(ax, (15000, 3e-5), (0, 40), f"all four level off,\n{times} times the target", ha="center", va="bottom")
     ax.set_xlabel("iteration")
     ax.set_ylabel("pressure residual")
     fk.panel(ax, "Pressure: a floor every time")
@@ -1984,20 +2003,22 @@ def step_algorithms():
     fk.style(ax)
     for name in order:
         it, _p, c = hist[name]
-        ax.plot(it, c, color=cols[name], linewidth=1.6, zorder=3)
+        ax.plot(it, c, color=cols[name], linewidth=1.6, zorder=3, linestyle=dash.get(name, "-"))
     ax.set_yscale("log")
     ax.set_xlim(0, 20500)
     ax.set_ylim(2e-7, 2e-4)
     fk.limit(ax, lim_c, "limit 1e-6", bad="above", axis="y", at=0.97)
     fk.label(ax, it_c[-1], c_c[-1], "SIMPLEC", dx=0, dy=16, ha="center", color=cols["SIMPLEC"], size=8.5)
     fk.label(ax, 15000, c_s[it_s >= 3000].min(), "SIMPLE", dy=-6, ha="center", va="top", color=cols["SIMPLE"], size=8.5)
-    fk.label(ax, it_f[-1], c_f[-1], "step face resolved", dx=3, dy=-3, ha="left", va="top", color=cols["face"], size=8.5)
+    fk.callout(ax, (it_f[-1], c_f[-1]), (40, -20), "step face resolved", ha="left", va="top")
+    fk.label(ax, it_t[-1], c_t[-1], "pressure solved 10 × tighter", dx=6, dy=-4, ha="left", va="top",
+             color=cols["ptol"], size=8.5)
     ax.set_xlabel("iteration")
     ax.set_ylabel("continuity error")
-    fk.panel(ax, "Continuity: only SIMPLE gets under its limit")
-    fk.heading(fig, "Three tries at the residual floor: the step-face mesh lowers it about 40 %, nothing clears it",
-               f"3D step with side walls, coarser spanwise mesh, OpenFOAM. Recovery {rec['SIMPLE']:.4f} with either "
-               f"algorithm, 0.0005 lower with the face resolved")
+    fk.panel(ax, "Continuity: SIMPLE and the tighter solve pass")
+    fk.heading(fig, "Four tries at the residual floor: the step-face mesh lowers it about 40 %, nothing clears it",
+               f"3D step with side walls, coarser spanwise mesh, OpenFOAM. Recovery {rec['SIMPLEC']:.4f} with either "
+               f"algorithm, {rec['ptol']:.4f} on the step-face mesh")
     fk.save(fig, "step_algorithms")
 
 

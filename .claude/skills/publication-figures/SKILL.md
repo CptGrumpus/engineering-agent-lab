@@ -122,6 +122,10 @@ When a new result shows a figure's classification was a coincidence (study 10: a
 the high layer landed on one layer), drop the split rather than recolour it, and draw the evidence (the per-step
 profiles) beside the summary. Read the same profiles on the earlier meshes before scoping a caption's "every
 mesh": two of study 10's earlier meshes fall smoothly to the edge.
+Don't compare probe readings across meshes: an OpenFOAM probe returns the cell containing the point, so a mesh
+change moves the probe (study 19's 0.0005 recovery shift was mostly that). Quote the field value interpolated to
+the station (point.json's metric), and compare probe histories on one mesh only. A run that repeats another on
+the same mesh with one setting changed takes that run's colour, dashed, so the overlap reads as the finding.
 When a run is stopped early, chart the point where it ran furthest and where its stop rule was judged (study 19's
 step-face run: level 1, 3,495 iterations, against 2,072 on the finer mesh), and re-assert every earlier run's
 ranges on that point rather than carrying the old point's numbers over. A run with no point checks (stopped)

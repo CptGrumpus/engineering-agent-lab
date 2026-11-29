@@ -679,7 +679,7 @@ REQS = [
         ("Reattachment length against the measured 6.26 step heights", "within 10 %", "6.40 step heights, 2.3 % long", "met"),
         ("Skin friction on the floor, 10 to 30 step heights", "within 15 % rms", "7.0 % rms, low at every station", "met"),
         ("Pressure recovery to 30 step heights", "within 0.02", "0.153 against 0.131 measured: 0.023 high", "fail"),
-        ("Part 3, 3D with the tunnel's side walls: reattachment length", "within 10 %", "6.40 step heights, 2.3 % long; 2.8 % with thinner side-wall layers; the runs stop on a pressure-residual floor with either solver algorithm and with the step face resolved", "unsettled"),
+        ("Part 3, 3D with the tunnel's side walls: reattachment length", "within 10 %", "6.40 step heights, 2.3 % long; 2.8 % with thinner side-wall layers; the runs stop on a pressure-residual floor with either solver algorithm, with the step face resolved and with a tighter pressure solve", "unsettled"),
         ("Part 3: skin friction on the floor, 10 to 30 step heights", "within 15 % rms", "9.2 % rms; 8.8 % with thinner side-wall layers", "unsettled"),
         ("Part 3: pressure recovery to 30 step heights", "within 0.02", "0.132 against 0.131 measured: 0.001 high; 0.135 with thinner side-wall layers", "unsettled"),
         ("Design use: flow reattached before the heated surface at 8 step heights", "≤ 8 H", "6.40 H", "met")]),
