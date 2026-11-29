@@ -249,6 +249,24 @@ Done today, each with predictions committed first, runs scored, page section, fi
   below normal. **Tonight, when the user says the PC is free:** rerun the step case (scratchpad `overnight.cmd`,
   12 ranks, about 8-10 h). The roller's 0.045 mm point waits for a day the machine is otherwise free (about 12 h
   alone); the 0.08 and 0.06 mm points and the bracket run continue at low priority.
+  The user, after that: CPU use is decided case by case, not a standing cap (memory cpu-headroom, ee23dd0): state
+  the share and the end time when launching.
+- **Update (19:59, 2026-11-28; from date):** **bracket_bolted scored (2de4630).** 6 of 7 points; VERIFICATION FAIL
+  only on the stock bar's mesh check, because its s1 point crashed in CalculiX (access violation in ucrtbase.dll, not
+  reproduced: the same deck rerun alone finished; FAILURES.md). 7 x 25 mm at the finest mesh: ideal 261.7, bonded
+  252.1, stick 250.2, slip 248.7 Hz, so REQ-F1 fails by 0.5-0.7 % at mu 0.2 on every mesh and is met by under 0.1 % at
+  best; with AISC's E even bonded fails. Stock 5/16 x 7/8 in: slip 280.1-280.9 Hz, 12 % margin. **Found after the
+  run:** the penalty 10 E / h doubles from mesh 1 to 2, so the mesh study also stiffened the interface. The stock
+  bar's stick and slip rise with the mesh while bonded falls (GCI: divergent). **bracket_bolted_penalty running since
+  19:57** (9705c44; run 20261128-195726, WMI below normal, cmd PID 55548, log scratchpad `bracket_penalty.log`; 10
+  points, 3 at once, 3 cores of 24; predicted end 21:45-22:15): K fixed at 1.4e6 N/mm^3 on three meshes for both
+  sections, and K x 0.5 / x 2 at mesh 1; two points repeat p00 and the crashed p03. **roller_fe_fine's 0.08 mm point
+  finished (18:16):** peak 716.2 MPa at 0.41 mm from the end against 647.1 at mid-length, from step 2 alone (step 1
+  peaks at mid-length, 639.6; step 2 at the end, 737.6; step 3 at mid-length, 653.2): the end still jumps from step to
+  step with the end drawn finely, so P3's other branch (the jumps belong to the penalty contact at the end, not to the
+  drawing). Scored when the 0.06 mm point lands (overnight). **When the penalty run lands:** score it, write page 4
+  part 2 (the stock bar recommended), the PORTFOLIO row, message the dashboard session (chart, render and drawing of
+  `portfolio/cad/bracket_arm_in516x78.step`), and decide pages 21/22 (they use part 1's 7 mm section).
 - Pushes: the dashboard session pushes with the user's approval; check `git log origin/main..HEAD` before any push of
   your own (memory shared-git-index).
 
