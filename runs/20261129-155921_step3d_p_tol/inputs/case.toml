@@ -1,0 +1,132 @@
+# Study 19 part 3, the last candidate that needs no new mesh: the pressure solver's tolerance (user, 2026-11-29 15:45:
+# "If it's just a 1-2 hour test let's run it"; written 15:56).
+#
+# Why: three changes have each moved the 3D runs' residual floor by under a factor of 2: SIMPLEC (step3d_sidewalls),
+# SIMPLE (step3d_sidewalls_simple) and the step face resolved (step3d_face_layer, run 20261129-101658: p 1.084e-5 at
+# iteration 3,000 on level 1, against 1.82e-5 with SIMPLEC). Two candidates were left: the three-wall corner (floor,
+# step face, side wall) and the pressure solver's tolerance. This tests the second, which needs no new mesh. Each 3D
+# iteration solves the pressure equation to relTol 0.01 of its initial residual (GAMG, Gauss-Seidel smoother; at
+# iteration 3,000 in step3d_face_layer: 1.084e-5 to 8.86e-8 in 6 GAMG cycles). A partial inner solve can leave an error
+# the outer iterations do not remove, and with SIMPLEC and no pressure relaxation (relax_p 1) what is left goes straight
+# into the next iteration.
+#
+# Exactly one change from step3d_face_layer (the lowest floor, every wall resolved): p relTol 0.001 instead of 0.01 in
+# the 3D stage (numerics.p_rel_tol; the 2D stage keeps part 2's SIMPLE and its own settings, so it is step3d_face_layer's
+# 2D stage again). Also changed, not the solution: spanwise level 1 only (the question needs one point; the run-level
+# refinement checks then cannot be made, so VERIFICATION FAILS whatever happens); the iteration cap 3,000 instead of
+# 12,000 (the iteration at which step3d_face_layer's floor was judged, so both read at the same iteration, and this run
+# ends with fields written, so the harness runs every point check); one point alone (parallel_points 1, 6 ranks, about
+# half the 12 cores); the timeout 4 h. The stall probes as step3d_face_layer.
+#
+# Predictions, written BEFORE the run:
+#   P1 converged FAILS at the cap (p cannot reach 1e-6 by 3,000 even if the floor clears: SIMPLEC fell a decade per
+#      500-600 iterations from 5e-5 at 1,000) and the refinement checks cannot be made (one point): VERIFICATION FAIL.
+#      Every other point check passes: mass balance, inflow theta and velocity, y+ under 1 at every wall (the step face
+#      included), the mesh match, the 2D stage, recovery_settled (step3d_face_layer's probe recovery moved 1e-5 from
+#      2,000 to 3,000). continuity PASSES, under 1e-6: it is the flux imbalance left after the pressure solve, which
+#      scales with relTol (step3d_sidewalls' header: 0.05 to 0.01 cut it 5.4 x at once); 3.9e-6 at relTol 0.01 gives
+#      about 0.3-1.0e-6 here. 3 to 1 for. A pass here says the inner solve is tighter, not that the iterations converged.
+#   P2 The test. The floor is not the tolerance's: on level 1 the p residual at iteration 3,000 within 30 % of
+#      step3d_face_layer's 1.084e-5 (7.6e-6 to 1.4e-5) and levelled over 2,000-3,000 as there. About 3 to 1 for: each
+#      inner solve already takes the residual 120 x down, and the floor sits in the same cells whatever the coupling. If
+#      p at 3,000 is under 3.6e-6 (3 x lower) and still falling, the tolerance sets the floor, and a run to the targets
+#      on both spanwise levels follows (another case). In between: part of it. If P2 holds, the three-wall corner is the
+#      one candidate not tried, and the verdicts stay unverified.
+#   P3 The answers do not move: the mid-span recovery within 2e-4 of step3d_face_layer's probe recovery at iteration
+#      3,000 (0.13178), Xr/H within 1 % of step3d_sidewalls' level-1 6.408 and Cf(20 H) within 2 % of its 1.778e-3
+#      (step3d_face_layer has no final fields). REQ-S3 passes on the number (0.1107-0.1507), unverified.
+#   P4 If P2 holds, the lip jitter stays: over the last 1,000 iterations the stall probe 18 mm from the side wall moves
+#      within 2 x of step3d_face_layer's 1.4e-4 U_ref (its iterations 2,495-3,495).
+#   P5 9-12 GAMG cycles per pressure solve instead of 6; 1.2-1.6 s per iteration alone at 691,200 cells (SIMPLEC alone:
+#      0.88 s at 566,400; step3d_face_layer's 2.4 s shared the machine). The 2D stage about 16 min, the 3D stage's 3,000
+#      iterations 60-80 min. Started about 16:05: done 17:20-17:50.
+
+[case]
+name = "step3d_p_tol"
+model = "openfoam_step3d_rans"
+description = "Backward-facing step (Driver and Seegmiller, ERCOFTAC 030) in 3D over half the tunnel span with the side wall as a no-slip wall: step3d_face_layer (the step face resolved like the other walls) with the pressure equation solved ten times tighter each iteration (relTol 0.001), to test whether the residual floor is the pressure solver's; spanwise level 1 only (x-y mesh level 0.5), 3,000 iterations."
+assumptions = [
+  "Steady, incompressible RANS, k-omega SST (openfoam.org v14), every wall resolved (y+ under 1), the side wall included, the step face now resolved in x like the other walls.",
+  "Geometry from the case description: step H 12.7 mm, inlet duct 8 H, parallel top wall; half span 75.5 mm (span 151 mm), mid-span a symmetry plane; Re_H 37500.",
+  "The side walls' boundary layers start at the same uniform inlet as the floor's and the top wall's, 1.153 m upstream of the step (not in the case description: stated, bracketed by step3d_sidewall_start).",
+  "Inflow re-matched to the stated edge velocity at x = -4 H at mid-span (44.2 m/s); 2D stage at part 2's 41.95 m/s.",
+]
+limitations = [
+  "One x-y mesh level (0.5): its 2D values differ from part 2's finest by 0.0019 in recovery and 0.2 % in Xr/H (stated, from the 2D levels).",
+  "One spanwise level, and stopped at 3,000 iterations: a test of the residual floor, not a result for the verdicts.",
+  "Linear eddy-viscosity model: no secondary flow of the second kind in the corners.",
+]
+
+[parameters]
+step_height_m = 0.0127
+inlet_height_ratio = 8.0
+reynolds_number_h = 37500.0
+inlet_velocity_m_per_s = 40.91
+inlet_velocity_2d_m_per_s = 41.95
+reference_velocity_m_per_s = 44.2
+upstream_length_m = 1.153
+downstream_length_over_h = 50.0
+inlet_turbulence_intensity = 0.01
+inlet_viscosity_ratio = 10.0
+mesh_level = 0.5
+turbulence_model = "kOmegaSST"
+half_span_m = 0.0755
+side_wall = 1.0
+spanwise_level = 1.0
+side_wall_start_m = -1.153
+step_face_layer = 1.0             # as step3d_face_layer: a wall layer at the step face (models/cfd/step_openfoam.py)
+
+[sweep]
+parameter = "spanwise_level"
+values = [1.0]
+
+[numerics]
+residual_p = 1e-6
+residual_U = 2e-7
+residual_turb = 2e-6
+max_iterations = 3000            # step3d_face_layer's floor was judged here (stage 1: 300 iterations); not the solution
+stage1_iterations = 300
+max_iterations_2d = 80000
+stage1_iterations_2d = 500
+consistent = true
+relax_p = 1.0
+relax_U = 0.9
+relax_turb = 0.7
+p_rel_tol = 0.001                # the one change (step3d_face_layer: 0.01); 3D stage only
+n_procs = 6
+probe_interval = 50
+solver_timeout_s = 14400         # 4 h
+parallel_points = 1              # one point alone (6 ranks); not the solution
+# probes every iteration at x 0.96 mm, y 12.29 mm (just behind the step lip), as step3d_stall_locate (not the solution)
+stall_probes_m = [[0.000961606347063, 0.0122909748197, 0.0569548958099], [0.000961606347063, 0.0122909748197, 0.008545996323], [0.000961606347063, 0.0122909748197, 0.07409388898]]
+
+[verification]
+continuity_tol = 1e-6
+mass_balance_tol = 1e-6
+recovery_settled_tol = 2e-4
+mesh_match_tol_m = 1e-9
+inflow_theta_mm = 1.697          # Re_theta 5000 at U_ref 44.2 m/s, nu 1.497e-5
+inflow_u_ref_m_per_s = 44.2
+inflow_theta_rel_tol = 0.05
+inflow_u_rel_tol = 0.02
+yplus_max = 1.0
+limit_xr_rel_tol = 1e-3
+limit_cp_abs_tol = 5e-4
+limit_cf_rel_tol = 5e-3
+refinement_change_abs = { cp_recovery_30h = 0.002, xr_over_h = 0.03 }
+
+[[requirements]]
+id = "REQ-S3-HIGH"
+text = "Part 2's REQ-S3 (upper side): the recovery Cp(30 H) - Cp(-4 H) at mid-span at most the measured 0.1307 + 0.02."
+metric = "cp_recovery_30h"
+operator = "<="
+limit = 0.1507
+units = "-"
+
+[[requirements]]
+id = "REQ-S3-LOW"
+text = "Part 2's REQ-S3 (lower side): the recovery at mid-span at least the measured 0.1307 - 0.02."
+metric = "cp_recovery_30h"
+operator = ">="
+limit = 0.1107
+units = "-"

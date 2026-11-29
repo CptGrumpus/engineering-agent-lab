@@ -40,6 +40,44 @@
 #   P5 9-12 GAMG cycles per pressure solve instead of 6; 1.2-1.6 s per iteration alone at 691,200 cells (SIMPLEC alone:
 #      0.88 s at 566,400; step3d_face_layer's 2.4 s shared the machine). The 2D stage about 16 min, the 3D stage's 3,000
 #      iterations 60-80 min. Started about 16:05: done 17:20-17:50.
+#
+# Results (run 20261129-155921_step3d_p_tol, 15:59-17:34, completed; written 17:38): VERIFICATION FAIL on `converged`
+# (the 3,000 cap) and the run-level refinement check (one point), as predicted; every other check passes.
+#   P1 HELD. converged FAILS at the cap; refinement cannot be made. continuity PASSES at 4.53e-7 (predicted 0.3-1.0e-6;
+#      step3d_face_layer 3.93e-6 at the same iteration: 8.7 x lower, as relTol 10 x tighter predicts). Mass balance
+#      3.6e-9, inflow theta within 2.6 %, U_e within 0.03 %, y+ at most 0.46 on every wall (the step face included),
+#      the mesh match 1e-13 m, the 2D stage converged (22,743 iterations, the same as step3d_face_layer's),
+#      recovery_settled 7.2e-6.
+#   P2 HELD: the floor is not the pressure solver's tolerance. Level 1's p residual 1.132e-5 at 2,000 and 1.080e-5 at
+#      3,000, against step3d_face_layer's 1.136e-5 and 1.084e-5 (0.4 % lower), levelled the same way (down 4.6 % over
+#      the 1,000 iterations in both). Uz 2.841e-5 at 3,000 in both, to four digits; at 1,000, p 5.162e-5 against
+#      5.174e-5. Each pressure solve now went 1,000 x down instead of 100 x (17-19 GAMG cycles at the floor against 6,
+#      59-69 early on against 25-28), and the outer residual followed the same path. Only the flux imbalance left
+#      after each solve (continuity) moved.
+#   P3 HELD. The probe recovery at 3,000, 0.13178 (scripts/step3d_simple_partial.py, SIMPLEC's reference velocity, as
+#      for step3d_face_layer), is step3d_face_layer's 0.13178 to 1e-5. The harness's recovery from the final fields
+#      0.13196 is 1.8e-4 above the probe's on this mesh (the probes read the cell that contains each station, not the
+#      station: see the note below); Xr/H 6.399 against step3d_sidewalls' 6.408 (-0.14 %), Cf(20 H) 1.7773e-3 against
+#      1.7780e-3 (-0.04 %). REQ-S3 passes on the number on both sides (0.0187 and 0.0213 inside), unverified. The 2D
+#      stage on this x-y mesh: recovery 0.15522 and Xr/H 6.414 (the old mesh's 0.1553 and 6.418).
+#   P4 HELD. Over iterations 2,000-3,000 the stall probe 18 mm from the side wall moved 1.63e-4 U_ref (step3d_face_layer
+#      1.38e-4 over 2,495-3,495: 1.2 x), 9.4 x mid-span's range (8.0 x there).
+#   P5 PARTLY. 1.50 s per iteration over stage 2 (2.0 s at 500-1,000, 1.35 s at 1,000-3,000), 1.55 s over the 3D
+#      stage, within 1.2-1.6; the 2D stage 15 min; ended 17:34, within 17:20-17:50. MISSED on the GAMG cycles: 17-69
+#      per pressure solve against 9-12 (GAMG reaches the first two decades fast and the third slowly).
+# What it shows: a pressure equation solved ten times tighter each iteration leaves the floor where it was (to
+# 0.4 %), so neither the coupling (SIMPLEC, SIMPLE), nor the step face's resolution, nor the pressure solver's
+# tolerance sets it; the tighter solve only lowers the continuity error, under its limit. The one candidate not
+# tried is the three-wall corner (floor, step face, side wall). The verdicts stay unverified on `converged`; the
+# answers do not move (recovery identical to 1e-5 at the same iteration on the same mesh).
+# Correction found while scoring (17:35): the probe recovery is not a station value. The probes return the value of
+# the cell that contains x = -4 H and x = 30 H; the harness's field recovery interpolates the wall cells to the
+# station. On step3d_sidewalls' x mesh the 30 H probe sits in the cell centred at 29.71 H (Cp 0.13230), on the
+# step-face-layer mesh in the one at 30.21 H (Cp 0.13183): the layer shortened the segments and moved the cell
+# centres. So the -0.00052 to -0.00056 that step3d_face_layer's Results read from the probes is mostly the probe
+# changing cells. On the field reading the layer moves the recovery by about -0.0001 to -0.0002 (0.13196 here at
+# 3,000 against step3d_sidewalls' 0.13212 at 12,000; its probe rose 5e-5 between those iterations). Comparisons on
+# one x mesh (SIMPLE against SIMPLEC, the spanwise levels, the side-wall start) are unaffected.
 
 [case]
 name = "step3d_p_tol"

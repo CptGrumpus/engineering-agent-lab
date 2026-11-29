@@ -11,7 +11,7 @@ of P points)' and the columns Software | Failed runs | Fixed | Open, or tell the
 row's status chip keys on its Open cell ("under test"; "runs with" and "fix"; empty = Fixed), and any Open cell
 containing "not reproduced" reads "Open: not reproduced" (69cc33c); the lede counts the rows with an Open cell:
 tell the dashboard session when a row's Open cell is reworded. -->
-## By software (2026-11-29: 32 failed points in 27 runs, of 1126 points)
+## By software (2026-11-29: 32 failed points in 27 runs, of 1127 points)
 
 | Software | Failed runs | Fixed | Open |
 |---|---|---|---|

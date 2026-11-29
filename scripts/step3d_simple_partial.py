@@ -13,7 +13,8 @@ probe 18 mm from the side wall, against mid-span's).
 With a run dir (the overnight rerun, run 20261128-221831, finished), the same tables for that run; a finished run
 keeps the thinned log (log.foamRun.every50: every 50th iteration and the last ones), which this reads when the full
 log is not there. Also used on step3d_face_layer (run 20261129-101658, stopped by its stop rule): the same inflow and
-probe positions, so the same comparison against SIMPLEC holds.
+probe positions, so the same comparison against SIMPLEC holds. And on step3d_p_tol (run 20261129-155921, one
+level). The probes read the cell that contains each station: compare probe recoveries on one x mesh only.
 """
 
 from __future__ import annotations
@@ -82,6 +83,8 @@ def main(argv: list[str] | None = None) -> int:
     ref = json.loads((SIMPLEC / "manifest.json").read_text(encoding="utf-8"))
     for i, label in enumerate(LABELS):
         case = run / "points" / label / "solver/case3d"
+        if not case.exists():                  # a one-level run (step3d_p_tol)
+            continue
         log = case / "log.foamRun"
         r = residuals(log if log.exists() else case / "log.foamRun.every50")
         last = max(t for t in r if {"p", "Uz", "cont"} <= set(r[t]))     # the last complete iteration
@@ -90,9 +93,9 @@ def main(argv: list[str] | None = None) -> int:
         h = so["recovery_probe_history"]
         ref_it, ref_rec = np.array(h["iteration"]), np.array(h["recovery"])
         it, rec = probe_recovery(case, u_ref)
-        print(f"== {label}: last iteration {last} (stage 2); SIMPLEC's final recovery {so['cp_recovery_30h']:.5f}")
+        print(f"== {label}: last iteration {last} (stage 2); SIMPLEC's final recovery {so['cp_recovery_30h']:.5f} (fields; the columns below are probes)")
         print("   iter      p0         Uz0        continuity   recovery(this run)  recovery(SIMPLEC)")
-        for k in sorted(t for t in r if t % 1000 == 0) + [last]:
+        for k in sorted({t for t in r if t % 1000 == 0} | {last}):
             j = int(np.argmin(np.abs(it - k)))
             jr = int(np.argmin(np.abs(ref_it - k)))
             v = r[k]

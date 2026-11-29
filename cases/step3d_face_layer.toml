@@ -84,6 +84,13 @@
 # in p and a third in continuity, and moves the recovery by -0.00055 (0.4 %), but does not clear the floor. Two
 # couplings and the step face's resolution have each moved the floor by under a factor of 2; none cleared it. The
 # verdicts stay unverified; the candidates not yet tried are the three-wall corner and the pressure solver's tolerance.
+# Note (17:38, 2026-11-29, from step3d_p_tol, run 20261129-155921): P3's recovery offset is mostly the probe changing
+# cells, not the flow. The probes return the cell containing x = -4 H and 30 H; this mesh's layer moved the cell
+# centres, so the 30 H probe reads the cell at 30.21 H here (Cp 0.13183) and at 29.71 H on step3d_sidewalls' mesh
+# (Cp 0.13230). On the harness's field reading, interpolated to the station, step3d_p_tol (this mesh, 3,000
+# iterations) gives 0.13196 against step3d_sidewalls' 0.13212: the layer moves the recovery by about -0.0001 to
+# -0.0002, not -0.0005, and this run would have ended near 0.1320 on level 1, not 0.1316. step3d_p_tol also tried the
+# pressure solver's tolerance (relTol 0.001): the floor stayed to 0.4 %.
 
 [case]
 name = "step3d_face_layer"
