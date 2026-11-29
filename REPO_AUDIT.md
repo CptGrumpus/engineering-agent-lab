@@ -3,6 +3,21 @@
 Measured 2026-11-25, 22:19 EST, at commit `6201097` on `main`. Written as a handoff: an agent with this
 repository and no other context should be able to act on it.
 
+## Status (2026-11-29, 17:30)
+
+- **Phase 0 done**, except two items. The README table lists all 57 registered models (the five named below were
+  added since). New guard `tests/test_case_inputs.py`: every case file matches its latest committed run's saved
+  inputs (275 of 276 checked; it fails naming the setting and the run). `ruff` 0.17.6 in the `dev` extra and the lock
+  file, check only, with the core rules pinned (`E4`, `E7`, `E9`, `F` in `pyproject.toml`): 256 findings, 187 of them
+  style that engineering code uses on purpose (`I` for a second moment of area, `a = 1; b = 2`), 30 unused
+  variables (the five in study and validation code read: leftovers, none hides a check), no undefined names. Not yet
+  in CI and no fixes applied. Open: the pytest markers and `conftest.py`, and the stale skill-length range in
+  `CLAUDE.md` (needs the user's OK).
+- **Phase 4 partly done:** `BACKLOG.md` trimmed to the plan tables and one handoff per workstream (history in
+  `history/backlog-to-2026-11-29.md`); `tool-notes.md` split by tool into `references/tools/`; the run-case and
+  verify-against-reference tables moved to their skills' `references/` (the skill test follows them).
+- The six questions for the user are still open. Phases 1-3, 5 and 6 are not started.
+
 ## Summary
 
 The engineering method in this repo is sound and should not change: a small generic harness, case files with
