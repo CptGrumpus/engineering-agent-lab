@@ -8,7 +8,7 @@
 > fails by 0.0027 against a 0.02 limit. [Part 3](#part-3-the-step-in-3d-with-the-tunnels-side-walls): the step in 3D
 > with the tunnel's side walls: the recovery comes to 0.132 against 0.131 measured, and all three limits pass on the
 > numbers, unverified (the pressure residual stalled short of its target, in a few cells just behind the step face:
-> located, not cleared).
+> located, and a second solver algorithm didn't clear it, so it belongs to the mesh there).
 
 | | |
 |---|---|
@@ -187,8 +187,23 @@ repeated the original run exactly, digit for digit, to iteration 3,000.
   settled.
 
 So the stall is located and its effect is bounded. A failed residual check still means an unverified verdict here,
-so the verdicts stay unverified. The one test left, if it matters, is the same run with part 2's SIMPLE algorithm,
-which under-relaxes the pressure and may damp that jitter.
+so the verdicts stay unverified.
+
+**A second algorithm: the floor is the mesh's.** The last test was the same run with part 2's SIMPLE algorithm, which
+under-relaxes the pressure (0.3 against SIMPLEC's 1.0), run to 20,000 iterations on both spanwise meshes, with its
+predictions committed first.
+- **Continuity passes.** The continuity error fell under 10⁻⁶ and stayed there (6.9 and 7.6 × 10⁻⁷ at the end), which
+  SIMPLEC never managed. It's the first 3D side-wall run to pass that check.
+- **The pressure residual doesn't.** It sat at 2-3.4 × 10⁻⁵ from iteration 3,000 to the cap, the same floor as
+  SIMPLEC's. Two algorithms that couple pressure and velocity differently leave the same floor, so it belongs to the
+  mesh in the near-stagnant corner behind the step face, not to the solver. The next test, if it matters, is a local
+  mesh change there.
+- **The answers don't move.** The recovery matches SIMPLEC's to 10⁻⁶ (0.1321 and 0.1317 on the two spanwise meshes),
+  reattachment to 0.013 %, and the skin friction exactly.
+- **The jitter shrank but stayed.** Under the lip it fell to a quarter of SIMPLEC's, but mid-span went quieter still,
+  so it now stands about 20-26 times mid-span's.
+
+The verdicts stay unverified, on that one check alone.
 
 I had predicted the stall would sit at the side wall, where the spanwise velocity is largest. It sat where the
 simpler limit case had already flagged a problem, and I've recorded that as a lesson.
@@ -218,7 +233,8 @@ passes (failed: the stall); thinner side-wall layers give 60-85 % of the drop (8
 - One turbulence model (k-omega SST as implemented in openfoam.org v14).
 - Part 2: 2D, so no tunnel side walls (the pressure-recovery miss); one geometry and Reynolds number.
 - Part 3: verdicts unverified (the pressure residual stalled; located in the first cells behind the step face, a
-  non-oscillating noise floor, not cleared); one x-y mesh and two spanwise meshes; the
+  non-oscillating noise floor that a second algorithm left in place: the mesh's, not cleared); one x-y mesh and two
+  spanwise meshes; the
   side walls' inflow bracketed on the thin side only; a linear eddy-viscosity model, so no secondary flow in the
   corners.
 
@@ -242,7 +258,10 @@ passes (failed: the stall); thinner side-wall layers give 60-85 % of the drop (8
   [side walls](../runs/20261127-223049_step3d_sidewalls/report.md) (two spanwise meshes),
   [thinner side-wall layers](../runs/20261128-054328_step3d_sidewall_start/report.md),
   [the stall located](../runs/20261128-112429_step3d_stall_locate/report.md) (an exact repeat to iteration 3,000 with
-  the cell-by-cell diagnostics, `stall_cells.csv`; the page's numbers from `scripts/step3d_stall_summary.py`); comparisons
+  the cell-by-cell diagnostics, `stall_cells.csv`; the page's numbers from `scripts/step3d_stall_summary.py`),
+  [part 2's SIMPLE algorithm](../runs/20261128-221831_step3d_sidewalls_simple/report.md) (both spanwise meshes to
+  20,000 iterations; numbers from `scripts/step3d_simple_partial.py`; an earlier start was stopped to free the
+  machine, [kept](../runs/20261128-141346_step3d_sidewalls_simple/report.md)); comparisons
   `validation/step_driver_seegmiller/part3/RESULTS.md` and `part3_thin/RESULTS.md`; case files `cases/step3d_*.toml`
   (predictions before each run, results scored after); code `models/cfd/step3d_openfoam.py`,
   `studies/step_flow_3d.py`, `tests/test_step_flow_3d.py`; figure `scripts/make_step3d_figure.py`
