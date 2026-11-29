@@ -1,0 +1,1666 @@
+{
+  "run_id": "20261128-172356_bracket_bolted",
+  "case_name": "bracket_bolted",
+  "model": "ccx_bracket_bolted",
+  "case_source": "cases/bracket_bolted.toml",
+  "case_sha256": "546611c4c0e72ddfa466f756dd5a15605d46aebfdc3c803b52129fa2d30c0e1a",
+  "model_sources_sha256": {
+    "models/fea/bracket_bolted.py": "dc2d90d45de7b9c8841310a0ca93a9250fd467aa22678f8e6e2b778017d821da"
+  },
+  "rerun_of": null,
+  "started_utc": "2026-11-28T22:23:56+00:00",
+  "environment": {
+    "python": "3.14.10",
+    "python_executable": "<repo>\\.venv\\Scripts\\python.exe",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "machine": "AMD64",
+    "packages": {
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "matplotlib": "3.11.2",
+      "cadquery": "2.8.0"
+    },
+    "git": {
+      "commit": "a6f3fe84b0529035ab75557ea976e3e539ec3777",
+      "dirty": false
+    },
+    "tools": {
+      "CalculiX": "This is Version 2.22"
+    }
+  },
+  "numerics": {
+    "solver_timeout_s": 21600,
+    "parallel_points": 3
+  },
+  "points": [
+    {
+      "label": "p00_mm7x25_s1",
+      "parameters": {
+        "free_length_mm": 150.0,
+        "width_mm": 25.0,
+        "thickness_mm": 7.0,
+        "bolt_edge_mm": 12.7,
+        "bolt_pitch_mm": 19.05,
+        "clamp_thickness_mm": 6.35,
+        "pad_depth_mm": 19.05,
+        "pad_width_mm": 44.45,
+        "pad_behind_mm": 9.525,
+        "bolt_diameter_mm": 6.35,
+        "bolt_stress_area_mm2": 20.516088,
+        "washer_od_mm": 12.7,
+        "washer_thickness_mm": 1.6002,
+        "thread_pitch_mm": 1.27,
+        "screw_length_mm": 25.4,
+        "preload_N": 12680.0,
+        "youngs_modulus_MPa": 210000.0,
+        "poisson_ratio": 0.3,
+        "density_t_per_mm3": 7.85e-09,
+        "friction_coefficient": 0.2,
+        "stick_friction_coefficient": 5.0,
+        "penalty_factor": 10.0,
+        "initial_overlap_mm": 0.0001,
+        "mesh_scale": 1.0,
+        "n_modes": 4,
+        "tip_load_N": 10.0,
+        "scenario": "mm7x25_s1"
+      },
+      "status": "completed",
+      "derived": {
+        "overhang_mass_g": 206.06250000000003,
+        "beam_clamped_Hz": 259.4949760780762
+      },
+      "solver": {
+        "success": true,
+        "message": "ideal / bonded / stick / slip f1 [261.89, 252.97, 250.22, 248.81] Hz (6302 nodes)",
+        "nfev": null
+      },
+      "solver_outputs": {
+        "ideal": {
+          "frequencies_Hz": [
+            261.8904,
+            1625.537,
+            4490.162,
+            8635.071
+          ],
+          "nodes": 1830,
+          "tip_flexibility": [
+            [
+              0.007404072366666667,
+              7.42752111111111e-05
+            ],
+            [
+              7.427521142857143e-05,
+              9.996690285714284e-07
+            ]
+          ],
+          "reciprocity": -4.2741087336040096e-09,
+          "tip_w_mm": 0.07404072366666667
+        },
+        "bonded": {
+          "frequencies_Hz": [
+            252.9672,
+            1570.386,
+            4336.789,
+            7815.372
+          ],
+          "nodes": 6302,
+          "clamp_force_N": [
+            11562.117463723005,
+            11574.201791504589
+          ],
+          "clamp_share": 0.9123154280452521,
+          "tip_flexibility": [
+            [
+              0.007799672766666666,
+              7.690115777777776e-05
+            ],
+            [
+              7.690150666666664e-05,
+              1.0171231619047619e-06
+            ]
+          ],
+          "reciprocity": -4.536827742596117e-06,
+          "root_flexibility": [
+            [
+              4.821142857220872e-07,
+              7.826666666630296e-09
+            ],
+            [
+              8.175238095187387e-09,
+              1.745413333333351e-08
+            ]
+          ],
+          "root_stiffness": [
+            [
+              2089406.9617284318,
+              -936918.0072180631
+            ],
+            [
+              -936918.0072180631,
+              57713145.975152925
+            ]
+          ],
+          "k_w_N_per_mm": 2074196.9894176626,
+          "k_theta_Nmm_per_rad": 57293019.41851347,
+          "tip_w_mm": 0.07799672766666665,
+          "beam_springs_Hz": 250.80037595371255
+        },
+        "stick": {
+          "frequencies_Hz": [
+            250.2217,
+            1553.866,
+            4292.599,
+            7741.569
+          ],
+          "nodes": 6302,
+          "friction": 5.0,
+          "applied_preload_N": 13898.701710184227,
+          "clamp_force_N": [
+            12693.740816543246,
+            12707.08423099692
+          ],
+          "penalty_N_per_mm3": 1400000.0,
+          "contact": {
+            "points": 24190,
+            "closed": 24190,
+            "slipping": 66,
+            "slip_fraction": 0.002728400165357586,
+            "p_max_MPa": 140.6836,
+            "p_mean_closed_MPa": 24.122609671301365
+          },
+          "tip_flexibility": [
+            [
+              0.007917621400000002,
+              7.729774222222223e-05
+            ],
+            [
+              7.767811714285719e-05,
+              1.0197426666666672e-06
+            ]
+          ],
+          "reciprocity": -0.004896809225375831,
+          "root_flexibility": [
+            [
+              1.3903666666738243e-06,
+              1.1485396825310133e-08
+            ],
+            [
+              3.918599999999413e-07,
+              2.0073638095238805e-08
+            ]
+          ],
+          "root_stiffness": [
+            [
+              722650.3166602029,
+              -413473.9110767912
+            ],
+            [
+              -413473.9110767911,
+              50053154.64882984
+            ]
+          ],
+          "k_w_N_per_mm": 719234.7342390631,
+          "k_theta_Nmm_per_rad": 49816580.096519046,
+          "tip_w_mm": 0.07917621400000002,
+          "beam_springs_Hz": 249.5124891701407
+        },
+        "slip": {
+          "frequencies_Hz": [
+            248.8133,
+            1545.497,
+            4270.702,
+            7715.003
+          ],
+          "nodes": 6302,
+          "friction": 0.2,
+          "applied_preload_N": 13898.701710184227,
+          "clamp_force_N": [
+            12670.602322802695,
+            12680.231474283564
+          ],
+          "penalty_N_per_mm3": 1400000.0,
+          "contact": {
+            "points": 23904,
+            "closed": 23904,
+            "slipping": 20078,
+            "slip_fraction": 0.8399431057563588,
+            "p_max_MPa": 143.1597,
+            "p_mean_closed_MPa": 24.289381823245435
+          },
+          "tip_flexibility": [
+            [
+              0.008174806033333332,
+              7.729775777777777e-05
+            ],
+            [
+              7.935887238095242e-05,
+              1.0197427428571433e-06
+            ]
+          ],
+          "reciprocity": -0.025972075224059754,
+          "root_flexibility": [
+            [
+              6.461095238102574e-06,
+              1.1489523809425554e-08
+            ],
+            [
+              2.0726038095237467e-06,
+              2.007371428571498e-08
+            ]
+          ],
+          "root_stiffness": [
+            [
+              154930.21202115124,
+              -88676.88034611101
+            ],
+            [
+              -88676.880346111,
+              49867146.70141716
+            ]
+          ],
+          "k_w_N_per_mm": 154772.52124419535,
+          "k_theta_Nmm_per_rad": 49816391.01596799,
+          "tip_w_mm": 0.08174806033333332,
+          "beam_springs_Hz": 249.31219396566777
+        },
+        "beam_clamped_Hz": 259.4949760780762
+      },
+      "metrics": {
+        "first_frequency_Hz": 248.8133,
+        "first_frequency_stick_Hz": 250.2217,
+        "first_frequency_bonded_Hz": 252.9672,
+        "first_frequency_ideal_Hz": 261.8904,
+        "frequency_drop_rel": 0.04993348362521122,
+        "overhang_mass_g": 206.06250000000003,
+        "clamp_force_N": 12675.41689854313
+      }
+    },
+    {
+      "label": "p01_mm7x25_s1.41",
+      "parameters": {
+        "free_length_mm": 150.0,
+        "width_mm": 25.0,
+        "thickness_mm": 7.0,
+        "bolt_edge_mm": 12.7,
+        "bolt_pitch_mm": 19.05,
+        "clamp_thickness_mm": 6.35,
+        "pad_depth_mm": 19.05,
+        "pad_width_mm": 44.45,
+        "pad_behind_mm": 9.525,
+        "bolt_diameter_mm": 6.35,
+        "bolt_stress_area_mm2": 20.516088,
+        "washer_od_mm": 12.7,
+        "washer_thickness_mm": 1.6002,
+        "thread_pitch_mm": 1.27,
+        "screw_length_mm": 25.4,
+        "preload_N": 12680.0,
+        "youngs_modulus_MPa": 210000.0,
+        "poisson_ratio": 0.3,
+        "density_t_per_mm3": 7.85e-09,
+        "friction_coefficient": 0.2,
+        "stick_friction_coefficient": 5.0,
+        "penalty_factor": 10.0,
+        "initial_overlap_mm": 0.0001,
+        "mesh_scale": 1.4142,
+        "n_modes": 4,
+        "tip_load_N": 10.0,
+        "scenario": "mm7x25_s1.41"
+      },
+      "status": "completed",
+      "derived": {
+        "overhang_mass_g": 206.06250000000003,
+        "beam_clamped_Hz": 259.4949760780762
+      },
+      "solver": {
+        "success": true,
+        "message": "ideal / bonded / stick / slip f1 [261.76, 252.43, 249.82, 248.14] Hz (17610 nodes)",
+        "nfev": null
+      },
+      "solver_outputs": {
+        "ideal": {
+          "frequencies_Hz": [
+            261.7595,
+            1624.139,
+            4483.67,
+            8616.001
+          ],
+          "nodes": 5418,
+          "tip_flexibility": [
+            [
+              0.00740964511111111,
+              7.430900423280422e-05
+            ],
+            [
+              7.430899795918368e-05,
+              9.985751473922906e-07
+            ]
+          ],
+          "reciprocity": 8.442612209336176e-08,
+          "tip_w_mm": 0.0740964511111111
+        },
+        "bonded": {
+          "frequencies_Hz": [
+            252.4281,
+            1566.8,
+            4325.335,
+            7822.257
+          ],
+          "nodes": 17610,
+          "clamp_force_N": [
+            11659.814773572802,
+            11671.010095618987
+          ],
+          "clamp_share": 0.9199852077757015,
+          "tip_flexibility": [
+            [
+              0.007824918793650793,
+              7.706553968253967e-05
+            ],
+            [
+              7.706585343537416e-05,
+              1.0168961473922902e-06
+            ]
+          ],
+          "reciprocity": -4.071230259583558e-06,
+          "root_flexibility": [
+            [
+              4.875436507840058e-07,
+              8.385449735508612e-09
+            ],
+            [
+              8.705476190538345e-09,
+              1.8320999999999625e-08
+            ]
+          ],
+          "root_stiffness": [
+            [
+              2067372.9412563874,
+              -946228.4746169089
+            ],
+            [
+              -946228.4746169088,
+              55015258.51821558
+            ]
+          ],
+          "k_w_N_per_mm": 2051098.395788617,
+          "k_theta_Nmm_per_rad": 54582173.462148376,
+          "tip_w_mm": 0.07824918793650792,
+          "beam_springs_Hz": 250.3894581587319
+        },
+        "stick": {
+          "frequencies_Hz": [
+            249.8179,
+            1551.043,
+            4283.027,
+            7752.062
+          ],
+          "nodes": 17610,
+          "friction": 5.0,
+          "applied_preload_N": 13782.830302953598,
+          "clamp_force_N": [
+            12700.375381977321,
+            12712.621793677514
+          ],
+          "penalty_N_per_mm3": 1979880.0,
+          "contact": {
+            "points": 53380,
+            "closed": 53380,
+            "slipping": 667,
+            "slip_fraction": 0.01249531659797677,
+            "p_max_MPa": 158.7752,
+            "p_mean_closed_MPa": 24.722177021437357
+          },
+          "tip_flexibility": [
+            [
+              0.007927347047619047,
+              7.735267830687832e-05
+            ],
+            [
+              7.773842761904761e-05,
+              1.0187907392290246e-06
+            ]
+          ],
+          "reciprocity": -0.004962144514417455,
+          "root_flexibility": [
+            [
+              1.5871927437483386e-06,
+              1.1335298563991949e-08
+            ],
+            [
+              3.970908843538272e-07,
+              2.021559183673403e-08
+            ]
+          ],
+          "root_stiffness": [
+            [
+              632576.3637641553,
+              -354698.5913497506
+            ],
+            [
+              -354698.5913497506,
+              49665655.22997734
+            ]
+          ],
+          "k_w_N_per_mm": 630043.2029687741,
+          "k_theta_Nmm_per_rad": 49466768.426877625,
+          "tip_w_mm": 0.07927347047619047,
+          "beam_springs_Hz": 249.44038477136306
+        },
+        "slip": {
+          "frequencies_Hz": [
+            248.1358,
+            1541.059,
+            4257.027,
+            7722.999
+          ],
+          "nodes": 17610,
+          "friction": 0.2,
+          "applied_preload_N": 13782.830302953598,
+          "clamp_force_N": [
+            12679.803537272024,
+            12687.758248692538
+          ],
+          "penalty_N_per_mm3": 1979880.0,
+          "contact": {
+            "points": 53649,
+            "closed": 53649,
+            "slipping": 44887,
+            "slip_fraction": 0.8366791552498649,
+            "p_max_MPa": 161.3143,
+            "p_mean_closed_MPa": 24.71269136248881
+          },
+          "tip_flexibility": [
+            [
+              0.008270917873015874,
+              7.749316719576718e-05
+            ],
+            [
+              7.998568132653062e-05,
+              1.019715700680272e-06
+            ]
+          ],
+          "reciprocity": -0.03116200411656289,
+          "root_flexibility": [
+            [
+              7.808261337859556e-06,
+              1.3079969765755056e-08
+            ],
+            [
+              2.5056003741497314e-06,
+              2.1140553287981392e-08
+            ]
+          ],
+          "root_stiffness": [
+            [
+              128202.35756963385,
+              -79320.67520023961
+            ],
+            [
+              -79320.67520023961,
+              47351528.52420934
+            ]
+          ],
+          "k_w_N_per_mm": 128069.48393893351,
+          "k_theta_Nmm_per_rad": 47302451.661400445,
+          "tip_w_mm": 0.08270917873015873,
+          "beam_springs_Hz": 248.7548927720425
+        },
+        "beam_clamped_Hz": 259.4949760780762
+      },
+      "metrics": {
+        "first_frequency_Hz": 248.1358,
+        "first_frequency_stick_Hz": 249.8179,
+        "first_frequency_bonded_Hz": 252.4281,
+        "first_frequency_ideal_Hz": 261.7595,
+        "frequency_drop_rel": 0.052046630590293796,
+        "overhang_mass_g": 206.06250000000003,
+        "clamp_force_N": 12683.780892982282
+      }
+    },
+    {
+      "label": "p02_mm7x25_s2",
+      "parameters": {
+        "free_length_mm": 150.0,
+        "width_mm": 25.0,
+        "thickness_mm": 7.0,
+        "bolt_edge_mm": 12.7,
+        "bolt_pitch_mm": 19.05,
+        "clamp_thickness_mm": 6.35,
+        "pad_depth_mm": 19.05,
+        "pad_width_mm": 44.45,
+        "pad_behind_mm": 9.525,
+        "bolt_diameter_mm": 6.35,
+        "bolt_stress_area_mm2": 20.516088,
+        "washer_od_mm": 12.7,
+        "washer_thickness_mm": 1.6002,
+        "thread_pitch_mm": 1.27,
+        "screw_length_mm": 25.4,
+        "preload_N": 12680.0,
+        "youngs_modulus_MPa": 210000.0,
+        "poisson_ratio": 0.3,
+        "density_t_per_mm3": 7.85e-09,
+        "friction_coefficient": 0.2,
+        "stick_friction_coefficient": 5.0,
+        "penalty_factor": 10.0,
+        "initial_overlap_mm": 0.0001,
+        "mesh_scale": 2.0,
+        "n_modes": 4,
+        "tip_load_N": 10.0,
+        "scenario": "mm7x25_s2"
+      },
+      "status": "completed",
+      "derived": {
+        "overhang_mass_g": 206.06250000000003,
+        "beam_clamped_Hz": 259.4949760780762
+      },
+      "solver": {
+        "success": true,
+        "message": "ideal / bonded / stick / slip f1 [261.68, 252.14, 250.16, 248.68] Hz (42336 nodes)",
+        "nfev": null
+      },
+      "solver_outputs": {
+        "ideal": {
+          "frequencies_Hz": [
+            261.6827,
+            1623.428,
+            4480.661,
+            8607.565
+          ],
+          "nodes": 11979,
+          "tip_flexibility": [
+            [
+              0.007412902464646464,
+              7.432883569023568e-05
+            ],
+            [
+              7.432883556709957e-05,
+              9.979927064935064e-07
+            ]
+          ],
+          "reciprocity": 1.6566397142980804e-09,
+          "tip_w_mm": 0.07412902464646465
+        },
+        "bonded": {
+          "frequencies_Hz": [
+            252.1355,
+            1564.899,
+            4319.493,
+            7808.716
+          ],
+          "nodes": 42336,
+          "clamp_force_N": [
+            11671.575574165068,
+            11682.838377790016
+          ],
+          "clamp_share": 0.9209153766543803,
+          "tip_flexibility": [
+            [
+              0.007838647585858585,
+              7.715460606060607e-05
+            ],
+            [
+              7.715494533333334e-05,
+              1.016771728715729e-06
+            ]
+          ],
+          "reciprocity": -4.3972907479705725e-06,
+          "root_flexibility": [
+            [
+              4.911007215036193e-07,
+              8.917037037005918e-09
+            ],
+            [
+              9.256432900388816e-09,
+              1.8779022222222547e-08
+            ]
+          ],
+          "root_stiffness": [
+            [
+              2053950.9120017712,
+              -975298.7209759118
+            ],
+            [
+              -975298.7209759118,
+              53714019.978283234
+            ]
+          ],
+          "k_w_N_per_mm": 2036242.1723557378,
+          "k_theta_Nmm_per_rad": 53250908.81550953,
+          "tip_w_mm": 0.07838647585858585,
+          "beam_springs_Hz": 250.17105606048042
+        },
+        "stick": {
+          "frequencies_Hz": [
+            250.1628,
+            1552.903,
+            4287.047,
+            7755.199
+          ],
+          "nodes": 42336,
+          "friction": 5.0,
+          "applied_preload_N": 13768.908980611805,
+          "clamp_force_N": [
+            12704.423806121793,
+            12716.781904105823
+          ],
+          "penalty_N_per_mm3": 2800000.0,
+          "contact": {
+            "points": 99692,
+            "closed": 99692,
+            "slipping": 518,
+            "slip_fraction": 0.005196003691369418,
+            "p_max_MPa": 106.9793,
+            "p_mean_closed_MPa": 24.51286983585007
+          },
+          "tip_flexibility": [
+            [
+              0.007926646464646466,
+              7.736608956228956e-05
+            ],
+            [
+              7.773349080519484e-05,
+              1.0181668305916307e-06
+            ]
+          ],
+          "reciprocity": -0.004726421508922218,
+          "root_flexibility": [
+            [
+              1.3754256854272242e-06,
+              1.1135257335232432e-08
+            ],
+            [
+              3.7853662337661947e-07,
+              2.01741240981243e-08
+            ]
+          ],
+          "root_stiffness": [
+            [
+              730311.088241284,
+              -403100.6185342358
+            ],
+            [
+              -403100.61853423587,
+              49790941.31837738
+            ]
+          ],
+          "k_w_N_per_mm": 727047.6410285938,
+          "k_theta_Nmm_per_rad": 49568446.9440225,
+          "tip_w_mm": 0.07926646464646467,
+          "beam_springs_Hz": 249.46961701709657
+        },
+        "slip": {
+          "frequencies_Hz": [
+            248.6751,
+            1544.016,
+            4263.725,
+            7726.806
+          ],
+          "nodes": 42336,
+          "friction": 0.2,
+          "applied_preload_N": 13768.908980611805,
+          "clamp_force_N": [
+            12684.619244050962,
+            12693.15075213045
+          ],
+          "penalty_N_per_mm3": 2800000.0,
+          "contact": {
+            "points": 100739,
+            "closed": 100739,
+            "slipping": 84931,
+            "slip_fraction": 0.8430796414496868,
+            "p_max_MPa": 108.8114,
+            "p_mean_closed_MPa": 24.52910549487133
+          },
+          "tip_flexibility": [
+            [
+              0.008218830595959598,
+              7.739391919191919e-05
+            ],
+            [
+              7.964220822510828e-05,
+              1.0183497223665226e-06
+            ]
+          ],
+          "reciprocity": -0.02822986809750816,
+          "root_flexibility": [
+            [
+              7.192564502164369e-06,
+              1.1531120731083915e-08
+            ],
+            [
+              2.2598202770562795e-06,
+              2.035701587301619e-08
+            ]
+          ],
+          "root_stiffness": [
+            [
+              139158.84232210042,
+              -78825.76806068268
+            ],
+            [
+              -78825.76806068268,
+              49167763.865378805
+            ]
+          ],
+          "k_w_N_per_mm": 139032.4688362659,
+          "k_theta_Nmm_per_rad": 49123113.43852361,
+          "tip_w_mm": 0.08218830595959598,
+          "beam_springs_Hz": 249.1523822687581
+        },
+        "beam_clamped_Hz": 259.4949760780762
+      },
+      "metrics": {
+        "first_frequency_Hz": 248.6751,
+        "first_frequency_stick_Hz": 250.1628,
+        "first_frequency_bonded_Hz": 252.1355,
+        "first_frequency_ideal_Hz": 261.6827,
+        "frequency_drop_rel": 0.049707527475068236,
+        "overhang_mass_g": 206.06250000000003,
+        "clamp_force_N": 12688.884998090707
+      }
+    },
+    {
+      "label": "p03_in516x78_s1",
+      "parameters": {
+        "free_length_mm": 150.0,
+        "width_mm": 22.225,
+        "thickness_mm": 7.9375,
+        "bolt_edge_mm": 12.7,
+        "bolt_pitch_mm": 19.05,
+        "clamp_thickness_mm": 6.35,
+        "pad_depth_mm": 19.05,
+        "pad_width_mm": 44.45,
+        "pad_behind_mm": 9.525,
+        "bolt_diameter_mm": 6.35,
+        "bolt_stress_area_mm2": 20.516088,
+        "washer_od_mm": 12.7,
+        "washer_thickness_mm": 1.6002,
+        "thread_pitch_mm": 1.27,
+        "screw_length_mm": 25.4,
+        "preload_N": 12680.0,
+        "youngs_modulus_MPa": 210000.0,
+        "poisson_ratio": 0.3,
+        "density_t_per_mm3": 7.85e-09,
+        "friction_coefficient": 0.2,
+        "stick_friction_coefficient": 5.0,
+        "penalty_factor": 10.0,
+        "initial_overlap_mm": 0.0001,
+        "mesh_scale": 1.0,
+        "n_modes": 4,
+        "tip_load_N": 10.0,
+        "scenario": "in516x78_s1"
+      },
+      "status": "failed",
+      "derived": {
+        "overhang_mass_g": 207.72387890625,
+        "beam_clamped_Hz": 294.1055148901916
+      },
+      "solver": {
+        "success": false,
+        "message": "RuntimeError: CalculiX slip failed (exit 3221225477)",
+        "nfev": null
+      },
+      "solver_outputs": {
+        "ideal": {
+          "frequencies_Hz": [
+            296.4342,
+            1835.054,
+            5046.286,
+            8645.948
+          ],
+          "nodes": 1830,
+          "tip_flexibility": [
+            [
+              0.005726905433333334,
+              5.7387441333333314e-05
+            ],
+            [
+              5.738744272965878e-05,
+              7.719878327209096e-07
+            ]
+          ],
+          "reciprocity": -2.4331550552147974e-08,
+          "tip_w_mm": 0.05726905433333333
+        },
+        "bonded": {
+          "frequencies_Hz": [
+            284.9921,
+            1764.651,
+            4850.713,
+            7756.524
+          ],
+          "nodes": 6302,
+          "clamp_force_N": [
+            11527.768145033036,
+            11539.494182243987
+          ],
+          "clamp_share": 0.9095923630629741,
+          "tip_flexibility": [
+            [
+              0.0060756752,
+              5.9698292e-05
+            ],
+            [
+              5.9698574278215216e-05,
+              7.873224678915134e-07
+            ]
+          ],
+          "reciprocity": -4.728391232555751e-06,
+          "root_flexibility": [
+            [
+              5.017257217835256e-07,
+              1.0655391076116102e-08
+            ],
+            [
+              1.0936272965864305e-08,
+              1.5334635170603815e-08
+            ]
+          ],
+          "root_stiffness": [
+            [
+              2022973.9439283255,
+              -1405679.2528504936
+            ],
+            [
+              -1405679.2528504939,
+              66188601.87247213
+            ]
+          ],
+          "k_w_N_per_mm": 1993120.8558437424,
+          "k_theta_Nmm_per_rad": 65211854.65937786,
+          "tip_w_mm": 0.060756752
+        },
+        "stick": {
+          "frequencies_Hz": [
+            281.5019,
+            1744.121,
+            4797.068,
+            7690.274
+          ],
+          "nodes": 6302,
+          "friction": 5.0,
+          "applied_preload_N": 13940.310533502272,
+          "clamp_force_N": [
+            12692.704919609685,
+            12705.541242620697
+          ],
+          "penalty_N_per_mm3": 1400000.0,
+          "contact": {
+            "points": 22269,
+            "closed": 22269,
+            "slipping": 111,
+            "slip_fraction": 0.004984507611477839,
+            "p_max_MPa": 161.1171,
+            "p_mean_closed_MPa": 27.379041520039696
+          },
+          "tip_flexibility": [
+            [
+              0.0061777242,
+              6.002941644444446e-05
+            ],
+            [
+              6.0369481574803205e-05,
+              7.895045151356088e-07
+            ]
+          ],
+          "reciprocity": -0.005633063619030376,
+          "root_flexibility": [
+            [
+              1.3420275590621808e-06,
+              1.447274890626772e-08
+            ],
+            [
+              3.545364829395505e-07,
+              1.7516682414699173e-08
+            ]
+          ],
+          "root_stiffness": [
+            [
+              751840.247996528,
+              -621190.4097632561
+            ],
+            [
+              -621190.4097632562,
+              57601679.86928781
+            ]
+          ],
+          "k_w_N_per_mm": 745141.1807808237,
+          "k_theta_Nmm_per_rad": 57088435.83079677,
+          "tip_w_mm": 0.061777241999999996
+        }
+      },
+      "failure_tails": [
+        "spooles.out"
+      ]
+    },
+    {
+      "label": "p04_in516x78_s1.41",
+      "parameters": {
+        "free_length_mm": 150.0,
+        "width_mm": 22.225,
+        "thickness_mm": 7.9375,
+        "bolt_edge_mm": 12.7,
+        "bolt_pitch_mm": 19.05,
+        "clamp_thickness_mm": 6.35,
+        "pad_depth_mm": 19.05,
+        "pad_width_mm": 44.45,
+        "pad_behind_mm": 9.525,
+        "bolt_diameter_mm": 6.35,
+        "bolt_stress_area_mm2": 20.516088,
+        "washer_od_mm": 12.7,
+        "washer_thickness_mm": 1.6002,
+        "thread_pitch_mm": 1.27,
+        "screw_length_mm": 25.4,
+        "preload_N": 12680.0,
+        "youngs_modulus_MPa": 210000.0,
+        "poisson_ratio": 0.3,
+        "density_t_per_mm3": 7.85e-09,
+        "friction_coefficient": 0.2,
+        "stick_friction_coefficient": 5.0,
+        "penalty_factor": 10.0,
+        "initial_overlap_mm": 0.0001,
+        "mesh_scale": 1.4142,
+        "n_modes": 4,
+        "tip_load_N": 10.0,
+        "scenario": "in516x78_s1.41"
+      },
+      "status": "completed",
+      "derived": {
+        "overhang_mass_g": 207.72387890625,
+        "beam_clamped_Hz": 294.1055148901916
+      },
+      "solver": {
+        "success": true,
+        "message": "ideal / bonded / stick / slip f1 [296.3, 284.35, 281.59, 280.23] Hz (16714 nodes)",
+        "nfev": null
+      },
+      "solver_outputs": {
+        "ideal": {
+          "frequencies_Hz": [
+            296.2983,
+            1833.523,
+            5039.17,
+            8645.002
+          ],
+          "nodes": 4816,
+          "tip_flexibility": [
+            [
+              0.005730813499999999,
+              5.7410347738095244e-05
+            ],
+            [
+              5.7410348976377975e-05,
+              7.713773138357706e-07
+            ]
+          ],
+          "reciprocity": -2.1568981045660962e-08,
+          "tip_w_mm": 0.057308134999999996
+        },
+        "bonded": {
+          "frequencies_Hz": [
+            284.3537,
+            1760.552,
+            4838.224,
+            7766.308
+          ],
+          "nodes": 16714,
+          "clamp_force_N": [
+            11639.603977947954,
+            11651.670196710427
+          ],
+          "clamp_share": 0.9184256378019866,
+          "tip_flexibility": [
+            [
+              0.006096370053571428,
+              5.983281857142857e-05
+            ],
+            [
+              5.983311256467943e-05,
+              7.874543712035998e-07
+            ]
+          ],
+          "reciprocity": -4.913554355723271e-06,
+          "root_flexibility": [
+            [
+              5.051811023684569e-07,
+              1.0912228158947922e-08
+            ],
+            [
+              1.1204983127076506e-08,
+              1.607705736782918e-08
+            ]
+          ],
+          "root_stiffness": [
+            [
+              2008941.8883685216,
+              -1363559.9937468555
+            ],
+            [
+              -1363559.9937468555,
+              63125947.400734715
+            ]
+          ],
+          "k_w_N_per_mm": 1979488.1386331904,
+          "k_theta_Nmm_per_rad": 62200437.376123264,
+          "tip_w_mm": 0.06096370053571428,
+          "beam_springs_Hz": 282.40748042351197
+        },
+        "stick": {
+          "frequencies_Hz": [
+            281.5911,
+            1744.232,
+            4795.386,
+            7715.912
+          ],
+          "nodes": 16714,
+          "friction": 5.0,
+          "applied_preload_N": 13806.234798003123,
+          "clamp_force_N": [
+            12697.913911627238,
+            12710.993370532437
+          ],
+          "penalty_N_per_mm3": 1979880.0,
+          "contact": {
+            "points": 50022,
+            "closed": 50022,
+            "slipping": 245,
+            "slip_fraction": 0.004897844948222782,
+            "p_max_MPa": 165.1626,
+            "p_mean_closed_MPa": 27.21685594484461
+          },
+          "tip_flexibility": [
+            [
+              0.006171843053571429,
+              6.0068778095238104e-05
+            ],
+            [
+              6.032866656917888e-05,
+              7.890077075365581e-07
+            ]
+          ],
+          "reciprocity": -0.0043078769798891026,
+          "root_flexibility": [
+            [
+              1.2012193475841567e-06,
+              1.387130202473576e-08
+            ],
+            [
+              2.737585376827781e-07,
+              1.7630393700787497e-08
+            ]
+          ],
+          "root_stiffness": [
+            [
+              840120.3599973698,
+              -660992.797349314
+            ],
+            [
+              -660992.797349314,
+              57240289.00631588
+            ]
+          ],
+          "k_w_N_per_mm": 832487.4237258659,
+          "k_theta_Nmm_per_rad": 56720230.81114366,
+          "tip_w_mm": 0.06171843053571429,
+          "beam_springs_Hz": 281.28650558905485
+        },
+        "slip": {
+          "frequencies_Hz": [
+            280.2278,
+            1736.225,
+            4774.646,
+            7688.773
+          ],
+          "nodes": 16714,
+          "friction": 0.2,
+          "applied_preload_N": 13806.234798003123,
+          "clamp_force_N": [
+            12682.370536527393,
+            12691.617631119334
+          ],
+          "penalty_N_per_mm3": 1979880.0,
+          "contact": {
+            "points": 49791,
+            "closed": 49791,
+            "slipping": 40715,
+            "slip_fraction": 0.8177180614970577,
+            "p_max_MPa": 166.7426,
+            "p_mean_closed_MPa": 27.483603007256146
+          },
+          "tip_flexibility": [
+            [
+              0.006421399875,
+              6.006879166666668e-05
+            ],
+            [
+              6.195730454443195e-05,
+              7.890077975253095e-07
+            ]
+          ],
+          "reciprocity": -0.030480875364920834,
+          "root_flexibility": [
+            [
+              6.462333520814121e-06,
+              1.387137514059838e-08
+            ],
+            [
+              1.9023830146231422e-06,
+              1.7630483689538908e-08
+            ]
+          ],
+          "root_stiffness": [
+            [
+              155004.64063150485,
+              -121955.10665478937
+            ],
+            [
+              -121955.10665478937,
+              56815893.57806879
+            ]
+          ],
+          "k_w_N_per_mm": 154742.86444349604,
+          "k_theta_Nmm_per_rad": 56719941.30219766,
+          "tip_w_mm": 0.06421399875,
+          "beam_springs_Hz": 280.98564405842376
+        },
+        "beam_clamped_Hz": 294.1055148901916
+      },
+      "metrics": {
+        "first_frequency_Hz": 280.2278,
+        "first_frequency_stick_Hz": 281.5911,
+        "first_frequency_bonded_Hz": 284.3537,
+        "first_frequency_ideal_Hz": 296.2983,
+        "frequency_drop_rel": 0.05423757071842794,
+        "overhang_mass_g": 207.72387890625,
+        "clamp_force_N": 12686.994083823363
+      }
+    },
+    {
+      "label": "p05_in516x78_s2",
+      "parameters": {
+        "free_length_mm": 150.0,
+        "width_mm": 22.225,
+        "thickness_mm": 7.9375,
+        "bolt_edge_mm": 12.7,
+        "bolt_pitch_mm": 19.05,
+        "clamp_thickness_mm": 6.35,
+        "pad_depth_mm": 19.05,
+        "pad_width_mm": 44.45,
+        "pad_behind_mm": 9.525,
+        "bolt_diameter_mm": 6.35,
+        "bolt_stress_area_mm2": 20.516088,
+        "washer_od_mm": 12.7,
+        "washer_thickness_mm": 1.6002,
+        "thread_pitch_mm": 1.27,
+        "screw_length_mm": 25.4,
+        "preload_N": 12680.0,
+        "youngs_modulus_MPa": 210000.0,
+        "poisson_ratio": 0.3,
+        "density_t_per_mm3": 7.85e-09,
+        "friction_coefficient": 0.2,
+        "stick_friction_coefficient": 5.0,
+        "penalty_factor": 10.0,
+        "initial_overlap_mm": 0.0001,
+        "mesh_scale": 2.0,
+        "n_modes": 4,
+        "tip_load_N": 10.0,
+        "scenario": "in516x78_s2"
+      },
+      "status": "completed",
+      "derived": {
+        "overhang_mass_g": 207.72387890625,
+        "beam_clamped_Hz": 294.1055148901916
+      },
+      "solver": {
+        "success": true,
+        "message": "ideal / bonded / stick / slip f1 [296.21, 283.96, 281.82, 280.87] Hz (40707 nodes)",
+        "nfev": null
+      },
+      "solver_outputs": {
+        "ideal": {
+          "frequencies_Hz": [
+            296.2137,
+            1832.706,
+            5035.675,
+            8644.309
+          ],
+          "nodes": 10890,
+          "tip_flexibility": [
+            [
+              0.005733257766666666,
+              5.7424831407407416e-05
+            ],
+            [
+              5.742483092493438e-05,
+              7.708086985126855e-07
+            ]
+          ],
+          "reciprocity": 8.401819018288847e-09,
+          "tip_w_mm": 0.05733257766666666
+        },
+        "bonded": {
+          "frequencies_Hz": [
+            283.9647,
+            1758.053,
+            4830.697,
+            7753.499
+          ],
+          "nodes": 40707,
+          "clamp_force_N": [
+            11642.992645341865,
+            11655.173231889758
+          ],
+          "clamp_share": 0.9186973926353164,
+          "tip_flexibility": [
+            [
+              0.0061089893222222216,
+              5.991436229629629e-05
+            ],
+            [
+              5.991467404094487e-05,
+              7.873281914960627e-07
+            ]
+          ],
+          "reciprocity": -5.2031435298083295e-06,
+          "root_flexibility": [
+            [
+              5.1404694663638e-07,
+              1.160694138230483e-08
+            ],
+            [
+              1.1919168503916963e-08,
+              1.6519492983377143e-08
+            ]
+          ],
+          "root_stiffness": [
+            [
+              1976707.7927009852,
+              -1388876.2507973213
+            ],
+            [
+              -1388876.2507973213,
+              61510399.032994434
+            ]
+          ],
+          "k_w_N_per_mm": 1945347.611815244,
+          "k_theta_Nmm_per_rad": 60534545.52184241,
+          "tip_w_mm": 0.06108989322222222,
+          "beam_springs_Hz": 282.0996516459413
+        },
+        "stick": {
+          "frequencies_Hz": [
+            281.822,
+            1745.352,
+            4797.196,
+            7717.066
+          ],
+          "nodes": 40707,
+          "friction": 5.0,
+          "applied_preload_N": 13802.150851464774,
+          "clamp_force_N": [
+            12703.16471382294,
+            12716.393184769726
+          ],
+          "penalty_N_per_mm3": 2800000.0,
+          "contact": {
+            "points": 68824,
+            "closed": 68824,
+            "slipping": 235,
+            "slip_fraction": 0.0034145065674764615,
+            "p_max_MPa": 110.5924,
+            "p_mean_closed_MPa": 26.996331177995263
+          },
+          "tip_flexibility": [
+            [
+              0.006177158833333333,
+              6.00817285925926e-05
+            ],
+            [
+              6.036231968923882e-05,
+              7.884298605074362e-07
+            ]
+          ],
+          "reciprocity": -0.004648447874282868,
+          "root_flexibility": [
+            [
+              1.2193191251131815e-06,
+              1.3722885972582582e-08
+            ],
+            [
+              2.943144650918418e-07,
+              1.7621161994750674e-08
+            ]
+          ],
+          "root_stiffness": [
+            [
+              827381.6246863559,
+              -644342.5067406646
+            ],
+            [
+              -644342.5067406646,
+              57251743.0489444
+            ]
+          ],
+          "k_w_N_per_mm": 820129.8408299603,
+          "k_theta_Nmm_per_rad": 56749946.47333127,
+          "tip_w_mm": 0.061771588333333335,
+          "beam_springs_Hz": 281.2934794927921
+        },
+        "slip": {
+          "frequencies_Hz": [
+            280.8696,
+            1739.774,
+            4782.557,
+            7694.555
+          ],
+          "nodes": 40707,
+          "friction": 0.2,
+          "applied_preload_N": 13802.150851464774,
+          "clamp_force_N": [
+            12687.666417996179,
+            12697.255155042012
+          ],
+          "penalty_N_per_mm3": 2800000.0,
+          "contact": {
+            "points": 72172,
+            "closed": 72172,
+            "slipping": 61346,
+            "slip_fraction": 0.8499972288422103,
+            "p_max_MPa": 111.6021,
+            "p_mean_closed_MPa": 27.130414679844623
+          },
+          "tip_flexibility": [
+            [
+              0.006405925311111111,
+              6.008174607407407e-05
+            ],
+            [
+              6.185414391601048e-05,
+              7.884299590551177e-07
+            ]
+          ],
+          "reciprocity": -0.02865447211334915,
+          "root_flexibility": [
+            [
+              6.2117579877547815e-06,
+              1.3725585301832491e-08
+            ],
+            [
+              1.7861239097112751e-06,
+              1.7621260542432157e-08
+            ]
+          ],
+          "root_stiffness": [
+            [
+              161262.57425653122,
+              -125610.94670958257
+            ],
+            [
+              -125610.94670958257,
+              56847470.21087087
+            ]
+          ],
+          "k_w_N_per_mm": 160985.0225928468,
+          "k_theta_Nmm_per_rad": 56749629.09673748,
+          "tip_w_mm": 0.0640592531111111,
+          "beam_springs_Hz": 281.0079269110004
+        },
+        "beam_clamped_Hz": 294.1055148901916
+      },
+      "metrics": {
+        "first_frequency_Hz": 280.8696,
+        "first_frequency_stick_Hz": 281.822,
+        "first_frequency_bonded_Hz": 283.9647,
+        "first_frequency_ideal_Hz": 296.2137,
+        "frequency_drop_rel": 0.05180077761426982,
+        "overhang_mass_g": 207.72387890625,
+        "clamp_force_N": 12692.460786519096
+      }
+    },
+    {
+      "label": "p06_mm7x25_s1_mu0.6",
+      "parameters": {
+        "free_length_mm": 150.0,
+        "width_mm": 25.0,
+        "thickness_mm": 7.0,
+        "bolt_edge_mm": 12.7,
+        "bolt_pitch_mm": 19.05,
+        "clamp_thickness_mm": 6.35,
+        "pad_depth_mm": 19.05,
+        "pad_width_mm": 44.45,
+        "pad_behind_mm": 9.525,
+        "bolt_diameter_mm": 6.35,
+        "bolt_stress_area_mm2": 20.516088,
+        "washer_od_mm": 12.7,
+        "washer_thickness_mm": 1.6002,
+        "thread_pitch_mm": 1.27,
+        "screw_length_mm": 25.4,
+        "preload_N": 12680.0,
+        "youngs_modulus_MPa": 210000.0,
+        "poisson_ratio": 0.3,
+        "density_t_per_mm3": 7.85e-09,
+        "friction_coefficient": 0.6,
+        "stick_friction_coefficient": 5.0,
+        "penalty_factor": 10.0,
+        "initial_overlap_mm": 0.0001,
+        "mesh_scale": 1.0,
+        "n_modes": 4,
+        "tip_load_N": 10.0,
+        "scenario": "mm7x25_s1_mu0.6"
+      },
+      "status": "completed",
+      "derived": {
+        "overhang_mass_g": 206.06250000000003,
+        "beam_clamped_Hz": 259.4949760780762
+      },
+      "solver": {
+        "success": true,
+        "message": "ideal / bonded / stick / slip f1 [261.89, 252.97, 250.22, 250.14] Hz (6302 nodes)",
+        "nfev": null
+      },
+      "solver_outputs": {
+        "ideal": {
+          "frequencies_Hz": [
+            261.8904,
+            1625.537,
+            4490.162,
+            8635.071
+          ],
+          "nodes": 1830,
+          "tip_flexibility": [
+            [
+              0.007404072366666667,
+              7.42752111111111e-05
+            ],
+            [
+              7.427521142857143e-05,
+              9.996690285714284e-07
+            ]
+          ],
+          "reciprocity": -4.2741087336040096e-09,
+          "tip_w_mm": 0.07404072366666667
+        },
+        "bonded": {
+          "frequencies_Hz": [
+            252.9672,
+            1570.386,
+            4336.789,
+            7815.372
+          ],
+          "nodes": 6302,
+          "clamp_force_N": [
+            11562.117463723005,
+            11574.201791504589
+          ],
+          "clamp_share": 0.9123154280452521,
+          "tip_flexibility": [
+            [
+              0.007799672766666666,
+              7.690115777777776e-05
+            ],
+            [
+              7.690150666666664e-05,
+              1.0171231619047619e-06
+            ]
+          ],
+          "reciprocity": -4.536827742596117e-06,
+          "root_flexibility": [
+            [
+              4.821142857220872e-07,
+              7.826666666630296e-09
+            ],
+            [
+              8.175238095187387e-09,
+              1.745413333333351e-08
+            ]
+          ],
+          "root_stiffness": [
+            [
+              2089406.9617284318,
+              -936918.0072180631
+            ],
+            [
+              -936918.0072180631,
+              57713145.975152925
+            ]
+          ],
+          "k_w_N_per_mm": 2074196.9894176626,
+          "k_theta_Nmm_per_rad": 57293019.41851347,
+          "tip_w_mm": 0.07799672766666665,
+          "beam_springs_Hz": 250.80037595371255
+        },
+        "stick": {
+          "frequencies_Hz": [
+            250.2217,
+            1553.866,
+            4292.599,
+            7741.569
+          ],
+          "nodes": 6302,
+          "friction": 5.0,
+          "applied_preload_N": 13898.701710184227,
+          "clamp_force_N": [
+            12693.740816543246,
+            12707.08423099692
+          ],
+          "penalty_N_per_mm3": 1400000.0,
+          "contact": {
+            "points": 24190,
+            "closed": 24190,
+            "slipping": 66,
+            "slip_fraction": 0.002728400165357586,
+            "p_max_MPa": 140.6836,
+            "p_mean_closed_MPa": 24.122609671301365
+          },
+          "tip_flexibility": [
+            [
+              0.007917621400000002,
+              7.729774222222223e-05
+            ],
+            [
+              7.767811714285719e-05,
+              1.0197426666666672e-06
+            ]
+          ],
+          "reciprocity": -0.004896809225375831,
+          "root_flexibility": [
+            [
+              1.3903666666738243e-06,
+              1.1485396825310133e-08
+            ],
+            [
+              3.918599999999413e-07,
+              2.0073638095238805e-08
+            ]
+          ],
+          "root_stiffness": [
+            [
+              722650.3166602029,
+              -413473.9110767912
+            ],
+            [
+              -413473.9110767911,
+              50053154.64882984
+            ]
+          ],
+          "k_w_N_per_mm": 719234.7342390631,
+          "k_theta_Nmm_per_rad": 49816580.096519046,
+          "tip_w_mm": 0.07917621400000002,
+          "beam_springs_Hz": 249.5124891701407
+        },
+        "slip": {
+          "frequencies_Hz": [
+            250.1361,
+            1553.358,
+            4291.234,
+            7739.499
+          ],
+          "nodes": 6302,
+          "friction": 0.6,
+          "applied_preload_N": 13898.701710184227,
+          "clamp_force_N": [
+            12692.823835849562,
+            12706.131587570157
+          ],
+          "penalty_N_per_mm3": 1400000.0,
+          "contact": {
+            "points": 24136,
+            "closed": 24136,
+            "slipping": 4027,
+            "slip_fraction": 0.16684620483924428,
+            "p_max_MPa": 140.8132,
+            "p_mean_closed_MPa": 24.161701345017814
+          },
+          "tip_flexibility": [
+            [
+              0.007968745766666667,
+              7.729773777777777e-05
+            ],
+            [
+              7.801351619047623e-05,
+              1.0197425904761908e-06
+            ]
+          ],
+          "reciprocity": -0.009175056421643957,
+          "root_flexibility": [
+            [
+              2.2038285714343453e-06,
+              1.1492380952308247e-08
+            ],
+            [
+              7.272704761904336e-07,
+              2.007356190476242e-08
+            ]
+          ],
+          "root_stiffness": [
+            [
+              455114.5482678186,
+              -260559.12699731474
+            ],
+            [
+              -260559.12699731477,
+              49965942.74133757
+            ]
+          ],
+          "k_w_N_per_mm": 453755.8015908458,
+          "k_theta_Nmm_per_rad": 49816769.178505965,
+          "tip_w_mm": 0.07968745766666667,
+          "beam_springs_Hz": 249.48034735743283
+        },
+        "beam_clamped_Hz": 259.4949760780762
+      },
+      "metrics": {
+        "first_frequency_Hz": 250.1361,
+        "first_frequency_stick_Hz": 250.2217,
+        "first_frequency_bonded_Hz": 252.9672,
+        "first_frequency_ideal_Hz": 261.8904,
+        "frequency_drop_rel": 0.0448825157394086,
+        "overhang_mass_g": 206.06250000000003,
+        "clamp_force_N": 12699.47771170986
+      }
+    }
+  ],
+  "study": "bracket_bolted",
+  "status": "partial",
+  "finished_utc": "2026-11-29T00:36:11+00:00"
+}

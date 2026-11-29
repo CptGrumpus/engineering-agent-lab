@@ -1,0 +1,156 @@
+# Study 4 part 2: the bracket arm's first natural frequency with a real bolted root (user, 2026-11-28 ~14:40: "what
+# would best practices be for building a part like this in America", then "please keep working and run as much as
+# you can"; written 16:30).
+#
+# Why: part 1 (page 4) chose 7 mm: first mode 261.7 Hz against the 250 Hz minimum (4.7 %), 206 g against 220 g. Its
+# clamp is ideally rigid, and page 4 names that as the main risk to the margin. The standing rule (simple first,
+# verify where the margin is thin) asks for the fuller model here: a 4.7 % margin is the size of what a bolted root
+# can take off.
+# The root as built in the US (page 4 part 2's design, models/cad/bracket_arm.py; the reasons in its header): the bar
+# bolted flat on a machined mounting pad under a 1/4 in clamp plate, two 1/4-20 UNC Grade 8 hex cap screws in line
+# (1/2 in from the pad edge and the bar's end, 3/4 in apart), narrow plain washers, threaded into the pad (1.5-1.65 d
+# of engagement), preloaded to 75 % of the proof load: 0.0318 in^2 x 120 ksi = 3,816 lbf, so 2,862 lbf = 12.68 kN
+# (secondary sources for J429 and B1.1; Shigley's 0.75 F_p for a reusable joint). No weld at the root: AISC 360-22
+# Table A-3.1 puts plain rolled steel in Category A (24 ksi threshold), a pair of transverse fillet welds in C (10 ksi
+# at the toe). The pad stands for the customer's structure (3/4 in deep, fixed on its bottom face) [synthetic].
+# Two sections: part 1's 7 x 25 mm (7 mm is not US stock: machined from 5/16 in plate), and the stock 5/16 x 7/8 in
+# A36 flat bar (the first mode goes about as t / L^2, so it should keep about 297 Hz; overhang 208 g).
+# E stays part 1's 210 GPa, so the joint's effect is isolated. With every part steel and the contact penalty
+# proportional to E, every frequency here scales exactly with sqrt(E): at AISC's 29,000 ksi (199.9 GPa) multiply by
+# 0.9757. Stated on the page, not run.
+#
+# Model (models/fea/bracket_bolted.py): half model, structured C3D8I bricks; per point three solves: part 1's ideal
+# clamp on this mesh; the joint bonded (*TIE on both interfaces: the stiffest a real joint can be); the joint in
+# surface-to-surface penalty contact (10 E / h) with friction mu 0.2 (dry steel, low end) [assumed], preloaded, then
+# its modes about the preloaded state (*FREQUENCY, PERTURBATION), then a 10 N tip force and a 1500 N mm tip couple
+# (perturbation steps) for the root's flexibility. Bolts: SPRINGA at the bolt's stiffness between rigid footprints, preload as a force pair scaled from the
+# bonded solve so the clamp force reaches 12.68 kN.
+# Known beforehand (scratch tests 2026-11-28 14:53-16:30, scratchpad bb_proto2.py and the backend's smoke run, 7 x 25
+# mm, mesh_scale 1): the ideal clamp on the hex mesh 261.89 Hz (part 1's converged tet10: 261.7); bonded 252.97 Hz
+# (-3.4 %); the bolts take 8.8 % of the force pair. The prototype's contact (a slightly different pad and bolt
+# footprint, preload 11.3 kN, 1 um overlap): 249.17 Hz at mu 0.2, 249.83 Hz at mu 0.6 (so slip matters little);
+# the backend's smoke contact: 248.81 Hz (clamp force 12.67 / 12.68 kN, every contact point closed, 84 % of them at
+# the friction limit after the preload). A 5 x stiffer penalty (50 E / h) did not converge in 15 min.
+# The smoke runs (16:25-17:10) changed the model before this case's first run, twice:
+#   1 The contact runs twice. With mu 0.2, 84 % of the closed points sat at the friction limit after the preload (the
+#     stick slope, K / 10, allows only nanometres of elastic slip; clamping's Poisson strains exceed that), and the
+#     modes about that state use CalculiX's slip tangent (unsymmetric: the joint keeps sliding). A vibrating joint
+#     reverses and sticks, so that frequency is a lower bound. The bracket: "stick", the same preloaded contact with
+#     mu 5 (0.3 % of the points still at the limit), and "slip", mu 0.2. REQ-F1 is judged on slip, the lower bound.
+#   2 The beam check reads the root through the tip. An ordinary static tip load let the points at the limit slide
+#     (the root looked 27 x softer than the modes see it; the beam missed by 2.5 %); the root section's own w and
+#     theta are not work-conjugate to the loads under contact (its loaded corner deforms locally), so they broke
+#     Maxwell's reciprocity by 95-99 %. Now: a tip force and a tip couple as perturbation steps about the preloaded
+#     state; the tip's 2 x 2 flexibility (reciprocity: ideal clamp 4e-9, bonded 0, stick 0.49 %, slip 2.6 %) less
+#     the ideal clamp's, mapped to the clamp line, is the root's flexibility; the beam on it reproduced the 3D drop
+#     within 0.06 % (bonded), 0.63 % (stick) and 1.1 % (slip, unsymmetric: reported, not checked).
+# The last smoke run (mesh_scale 1, 7 x 25 mm, 514 s): ideal 261.89, bonded 252.97, stick 250.22, slip 248.81 Hz;
+# clamp force 12.67-12.71 kN in both contact solves; every contact point closed.
+#
+# Predictions, written BEFORE the evidence run:
+#   P1 The ideal clamp: 7 x 25 mm 261.9 +- 0.3 Hz at every mesh; 5/16 x 7/8 in 296-299 Hz. ideal_against_beam passes
+#      (the 3D clamp 0.3-1.5 % stiffer than the Timoshenko beam; part 1: 0.9 %). reciprocity_ideal under 1e-6.
+#   P2 Bonded: 7 x 25 mm 252-254 Hz at every mesh (3.0-3.8 % under the ideal clamp: the pad and the clamp plate
+#      deform); 5/16 x 7/8 in 3.5-5 % under its ideal clamp (the thicker bar is stiffer against the same root),
+#      283-287 Hz.
+#   P3 The bracket stick-slip (the answer): 7 x 25 mm stick 249.5-251.5 Hz and slip 248-250.5 Hz at the finest mesh,
+#      both rising by 0.2-1 Hz from the coarsest (the penalty stiffens with the mesh). REQ-F1 (on slip) FAILS at
+#      mesh_scale 1 and is within 0.8 % of 250 Hz at every mesh: no margin either way. 5/16 x 7/8 in: stick
+#      280-288 Hz, slip 278-286 Hz, REQ-F1 PASSES by 11-14 %.
+#   P4 spring_beam within 1 % for the bonded (about 0.1 %) and the stick (about 0.7 %) joints at every point;
+#      reciprocity_stick within 2 %; no_slip_in_stick under 2 %; preload within 1 % of 12.68 kN; every contact point
+#      closed. The mu 0.6 point (slip): between the mu 0.2 slip and the stick values at the same mesh.
+#   P5 Discretisation uncertainty of the three bolted frequencies under 0.5 % for both sections (the ideal clamp
+#      converges fast on C3D8I; the penalty's stiffening with the mesh is the slowest part).
+#   P6 About 9 min per point at mesh_scale 1 (two contact solves), 30-60 min at 1.41, 2-4 h at 2; three points at
+#      once at below-normal priority beside the step and roller runs: the run takes 3-6 h.
+#   What it means: if P3 holds, part 1's 7 mm answer does not survive a real root: the bracket straddles 250 Hz,
+#   and with AISC's E (x 0.9757) both ends fail. The stock 5/16 x 7/8 in bar is then the recommendation (about 12 %
+#   margin on the lower bound, 208 g overhang, no machining). If the 7 x 25 mm slip value comes out above 251 Hz at
+#   every mesh, the 7 mm answer stands with a stated margin under 1 %.
+
+[case]
+name = "bracket_bolted"
+model = "ccx_bracket_bolted"
+description = "Study 4's bracket arm (150 mm free length) bolted flat on a mounting pad under a 1/4 in clamp plate with two preloaded 1/4-20 Grade 8 screws: first natural frequency with the ideal clamp, the bonded joint and the preloaded frictional contact sticking and slipping; part 1's 7 x 25 mm section and the stock 5/16 x 7/8 in flat bar, three meshes each, and a friction check."
+assumptions = [
+  "Linear elastic steel (E 210 GPa as part 1, nu 0.3, 7850 kg/m^3) for every part; frequencies scale with sqrt(E) (x 0.9757 at AISC's 29,000 ksi).",
+  "Half model, symmetric about the arm's centre plane: flapwise bending and the other symmetric modes (part 1's first in-plane and torsion modes are 3.5 x and more above the first).",
+  "The pad stands for the customer's structure: steel, 3/4 in deep, fixed on its bottom face [synthetic]; bolt holes not cut (inside the clamp).",
+  "Bolts: axial springs at E A_t / L_b between rigid footprints (washer outer diameter on the clamp plate, the screw's diameter over the engaged thread in the pad); preload 12.68 kN each (75 % of proof).",
+  "Penalty contact 10 E / h, Coulomb friction mu 0.2 [assumed]; modes linearised about the preloaded state, bracketed between a sticking interface (mu 5) and the slip tangent at mu 0.2 (the requirement is judged on the latter).",
+]
+limitations = [
+  "No attached component at the tip (as part 1); no damping; the contact's microslip under vibration is not modelled (stick or slip as the preloaded state left it).",
+  "The customer's structure beyond the pad is rigid.",
+]
+
+[parameters]
+free_length_mm = 150.0
+width_mm = 25.0
+thickness_mm = 7.0
+bolt_edge_mm = 12.7                 # 1/2 in
+bolt_pitch_mm = 19.05               # 3/4 in
+clamp_thickness_mm = 6.35           # 1/4 in
+pad_depth_mm = 19.05                # 3/4 in [synthetic]
+pad_width_mm = 44.45                # 1 3/4 in [synthetic]
+pad_behind_mm = 9.525               # 3/8 in [synthetic]
+bolt_diameter_mm = 6.35             # 1/4-20 UNC
+bolt_stress_area_mm2 = 20.516088    # 0.0318 in^2
+washer_od_mm = 12.7                 # narrow plain washer 0.281 / 0.500 in
+washer_thickness_mm = 1.6002        # 0.063 in
+thread_pitch_mm = 1.27              # 20 threads per inch
+screw_length_mm = 25.4              # 1 in
+preload_N = 12680.0                 # 0.75 x 3,816 lbf
+youngs_modulus_MPa = 210000.0
+poisson_ratio = 0.3
+density_t_per_mm3 = 7.85e-9
+friction_coefficient = 0.2
+stick_friction_coefficient = 5.0   # no point slips: the stick end of the bracket
+penalty_factor = 10.0
+initial_overlap_mm = 1e-4
+mesh_scale = 1.0
+n_modes = 4
+tip_load_N = 10.0
+
+[sweep]
+scenarios = [
+  { name = "mm7x25_s1", thickness_mm = 7.0, width_mm = 25.0, mesh_scale = 1.0 },
+  { name = "mm7x25_s1.41", thickness_mm = 7.0, width_mm = 25.0, mesh_scale = 1.4142 },
+  { name = "mm7x25_s2", thickness_mm = 7.0, width_mm = 25.0, mesh_scale = 2.0 },
+  { name = "in516x78_s1", thickness_mm = 7.9375, width_mm = 22.225, mesh_scale = 1.0 },
+  { name = "in516x78_s1.41", thickness_mm = 7.9375, width_mm = 22.225, mesh_scale = 1.4142 },
+  { name = "in516x78_s2", thickness_mm = 7.9375, width_mm = 22.225, mesh_scale = 2.0 },
+  { name = "mm7x25_s1_mu0.6", thickness_mm = 7.0, width_mm = 25.0, mesh_scale = 1.0, friction_coefficient = 0.6 },
+]
+
+[numerics]
+solver_timeout_s = 21600
+parallel_points = 3
+
+[verification]
+plate_effect_rel = 0.009            # part 1: the 3D clamped arm 0.9 % stiffer than the Timoshenko beam
+ideal_beam_rel_tol = 0.006
+preload_rel_tol = 0.05
+spring_beam_rel_tol = 0.01
+reciprocity_tol = 0.05
+stick_slip_share_max = 0.02
+open_share_max = 0.05
+mesh_noise_rel = 1e-4
+gci_max = 0.01
+
+[[requirements]]
+id = "REQ-F1"
+text = "The arm's first natural frequency, with its bolted root, shall be at least 250 Hz (25 % above the engine's 2nd order at 6000 rpm: part 1's requirement)."
+metric = "first_frequency_Hz"
+operator = ">="
+limit = 250.0
+units = "Hz"
+
+[[requirements]]
+id = "REQ-M1"
+text = "The overhanging arm shall weigh at most 220 g (part 1's budget, applied to the 150 mm overhang as part 1 did)."
+metric = "overhang_mass_g"
+operator = "<="
+limit = 220.0
+units = "g"

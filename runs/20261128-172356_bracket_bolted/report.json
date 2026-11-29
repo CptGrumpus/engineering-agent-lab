@@ -1,0 +1,940 @@
+{
+  "points": [
+    {
+      "label": "p00_mm7x25_s1",
+      "parameters": {
+        "free_length_mm": 150.0,
+        "width_mm": 25.0,
+        "thickness_mm": 7.0,
+        "bolt_edge_mm": 12.7,
+        "bolt_pitch_mm": 19.05,
+        "clamp_thickness_mm": 6.35,
+        "pad_depth_mm": 19.05,
+        "pad_width_mm": 44.45,
+        "pad_behind_mm": 9.525,
+        "bolt_diameter_mm": 6.35,
+        "bolt_stress_area_mm2": 20.516088,
+        "washer_od_mm": 12.7,
+        "washer_thickness_mm": 1.6002,
+        "thread_pitch_mm": 1.27,
+        "screw_length_mm": 25.4,
+        "preload_N": 12680.0,
+        "youngs_modulus_MPa": 210000.0,
+        "poisson_ratio": 0.3,
+        "density_t_per_mm3": 7.85e-09,
+        "friction_coefficient": 0.2,
+        "stick_friction_coefficient": 5.0,
+        "penalty_factor": 10.0,
+        "initial_overlap_mm": 0.0001,
+        "mesh_scale": 1.0,
+        "n_modes": 4,
+        "tip_load_N": 10.0,
+        "scenario": "mm7x25_s1"
+      },
+      "derived": {
+        "overhang_mass_g": 206.06250000000003,
+        "beam_clamped_Hz": 259.4949760780762
+      },
+      "simulation_status": "completed",
+      "verification_status": "PASS",
+      "checks": [
+        {
+          "id": "ideal_against_beam",
+          "description": "|3D ideal clamp / Timoshenko clamped - 1 - plate effect| (part 1: the 3D clamped arm 0.9 % stiffer than the beam)",
+          "kind": "numerical",
+          "value": 0.00023109941520827772,
+          "tolerance": 0.006,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "order",
+          "description": "ideal >= bonded >= stick >= slip first frequency (0 = yes)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.0,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "preload",
+          "description": "|clamp force per bolt / target - 1|, stick and slip solves",
+          "kind": "numerical",
+          "value": 0.002135980362533152,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_stick",
+          "description": "|3D drop from the ideal clamp (stick / ideal) / beam drop on the root's 2 x 2 flexibility (the stick joint's tip flexibility less the ideal clamp's, at the clamp line) - 1|",
+          "kind": "numerical",
+          "value": 0.006330277895177927,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_bonded",
+          "description": "the same for the bonded joint",
+          "kind": "numerical",
+          "value": 0.0005860531439776384,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_ideal",
+          "description": "|C_w,M / C_theta,F - 1| of the ideal clamp's tip flexibility (Maxwell, exact for the linear model: checks the tip measurement)",
+          "kind": "numerical",
+          "value": 4.2741087336040096e-09,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_stick",
+          "description": "the same for the stick joint (a symmetric tangent gives 0; the slip tangent is unsymmetric, its value is reported)",
+          "kind": "numerical",
+          "value": 0.004896809225375831,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "no_slip_in_stick",
+          "description": "share of the closed contact points at the friction limit in the stick solve",
+          "kind": "validity",
+          "value": 0.002728400165357586,
+          "tolerance": 0.02,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "contact_closed",
+          "description": "share of the contact points open at the end of the preload (slip solve)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        }
+      ],
+      "requirements": [
+        {
+          "id": "REQ-F1",
+          "text": "The arm's first natural frequency, with its bolted root, shall be at least 250 Hz (25 % above the engine's 2nd order at 6000 rpm: part 1's requirement).",
+          "metric": "first_frequency_Hz",
+          "operator": ">=",
+          "limit": 250.0,
+          "units": "Hz",
+          "value": 248.8133,
+          "margin": -1.1867000000000019,
+          "verdict": "FAIL (unverified)"
+        },
+        {
+          "id": "REQ-M1",
+          "text": "The overhanging arm shall weigh at most 220 g (part 1's budget, applied to the 150 mm overhang as part 1 did).",
+          "metric": "overhang_mass_g",
+          "operator": "<=",
+          "limit": 220.0,
+          "units": "g",
+          "value": 206.06250000000003,
+          "margin": 13.937499999999972,
+          "verdict": "PASS (unverified)"
+        }
+      ]
+    },
+    {
+      "label": "p01_mm7x25_s1.41",
+      "parameters": {
+        "free_length_mm": 150.0,
+        "width_mm": 25.0,
+        "thickness_mm": 7.0,
+        "bolt_edge_mm": 12.7,
+        "bolt_pitch_mm": 19.05,
+        "clamp_thickness_mm": 6.35,
+        "pad_depth_mm": 19.05,
+        "pad_width_mm": 44.45,
+        "pad_behind_mm": 9.525,
+        "bolt_diameter_mm": 6.35,
+        "bolt_stress_area_mm2": 20.516088,
+        "washer_od_mm": 12.7,
+        "washer_thickness_mm": 1.6002,
+        "thread_pitch_mm": 1.27,
+        "screw_length_mm": 25.4,
+        "preload_N": 12680.0,
+        "youngs_modulus_MPa": 210000.0,
+        "poisson_ratio": 0.3,
+        "density_t_per_mm3": 7.85e-09,
+        "friction_coefficient": 0.2,
+        "stick_friction_coefficient": 5.0,
+        "penalty_factor": 10.0,
+        "initial_overlap_mm": 0.0001,
+        "mesh_scale": 1.4142,
+        "n_modes": 4,
+        "tip_load_N": 10.0,
+        "scenario": "mm7x25_s1.41"
+      },
+      "derived": {
+        "overhang_mass_g": 206.06250000000003,
+        "beam_clamped_Hz": 259.4949760780762
+      },
+      "simulation_status": "completed",
+      "verification_status": "PASS",
+      "checks": [
+        {
+          "id": "ideal_against_beam",
+          "description": "|3D ideal clamp / Timoshenko clamped - 1 - plate effect| (part 1: the 3D clamped arm 0.9 % stiffer than the beam)",
+          "kind": "numerical",
+          "value": 0.0002733419500097114,
+          "tolerance": 0.006,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "order",
+          "description": "ideal >= bonded >= stick >= slip first frequency (0 = yes)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.0,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "preload",
+          "description": "|clamp force per bolt / target - 1|, stick and slip solves",
+          "kind": "numerical",
+          "value": 0.002572696662264562,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_stick",
+          "description": "|3D drop from the ideal clamp (stick / ideal) / beam drop on the root's 2 x 2 flexibility (the stick joint's tip flexibility less the ideal clamp's, at the clamp line) - 1|",
+          "kind": "numerical",
+          "value": 0.0071508066948507976,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_bonded",
+          "description": "the same for the bonded joint",
+          "kind": "numerical",
+          "value": 0.0005797153989605119,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_ideal",
+          "description": "|C_w,M / C_theta,F - 1| of the ideal clamp's tip flexibility (Maxwell, exact for the linear model: checks the tip measurement)",
+          "kind": "numerical",
+          "value": 8.442612209336176e-08,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_stick",
+          "description": "the same for the stick joint (a symmetric tangent gives 0; the slip tangent is unsymmetric, its value is reported)",
+          "kind": "numerical",
+          "value": 0.004962144514417455,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "no_slip_in_stick",
+          "description": "share of the closed contact points at the friction limit in the stick solve",
+          "kind": "validity",
+          "value": 0.01249531659797677,
+          "tolerance": 0.02,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "contact_closed",
+          "description": "share of the contact points open at the end of the preload (slip solve)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        }
+      ],
+      "requirements": [
+        {
+          "id": "REQ-F1",
+          "text": "The arm's first natural frequency, with its bolted root, shall be at least 250 Hz (25 % above the engine's 2nd order at 6000 rpm: part 1's requirement).",
+          "metric": "first_frequency_Hz",
+          "operator": ">=",
+          "limit": 250.0,
+          "units": "Hz",
+          "value": 248.1358,
+          "margin": -1.864200000000011,
+          "verdict": "FAIL (unverified)"
+        },
+        {
+          "id": "REQ-M1",
+          "text": "The overhanging arm shall weigh at most 220 g (part 1's budget, applied to the 150 mm overhang as part 1 did).",
+          "metric": "overhang_mass_g",
+          "operator": "<=",
+          "limit": 220.0,
+          "units": "g",
+          "value": 206.06250000000003,
+          "margin": 13.937499999999972,
+          "verdict": "PASS (unverified)"
+        }
+      ]
+    },
+    {
+      "label": "p02_mm7x25_s2",
+      "parameters": {
+        "free_length_mm": 150.0,
+        "width_mm": 25.0,
+        "thickness_mm": 7.0,
+        "bolt_edge_mm": 12.7,
+        "bolt_pitch_mm": 19.05,
+        "clamp_thickness_mm": 6.35,
+        "pad_depth_mm": 19.05,
+        "pad_width_mm": 44.45,
+        "pad_behind_mm": 9.525,
+        "bolt_diameter_mm": 6.35,
+        "bolt_stress_area_mm2": 20.516088,
+        "washer_od_mm": 12.7,
+        "washer_thickness_mm": 1.6002,
+        "thread_pitch_mm": 1.27,
+        "screw_length_mm": 25.4,
+        "preload_N": 12680.0,
+        "youngs_modulus_MPa": 210000.0,
+        "poisson_ratio": 0.3,
+        "density_t_per_mm3": 7.85e-09,
+        "friction_coefficient": 0.2,
+        "stick_friction_coefficient": 5.0,
+        "penalty_factor": 10.0,
+        "initial_overlap_mm": 0.0001,
+        "mesh_scale": 2.0,
+        "n_modes": 4,
+        "tip_load_N": 10.0,
+        "scenario": "mm7x25_s2"
+      },
+      "derived": {
+        "overhang_mass_g": 206.06250000000003,
+        "beam_clamped_Hz": 259.4949760780762
+      },
+      "simulation_status": "completed",
+      "verification_status": "PASS",
+      "checks": [
+        {
+          "id": "ideal_against_beam",
+          "description": "|3D ideal clamp / Timoshenko clamped - 1 - plate effect| (part 1: the 3D clamped arm 0.9 % stiffer than the beam)",
+          "kind": "numerical",
+          "value": 0.0005693014370128282,
+          "tolerance": 0.006,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "order",
+          "description": "ideal >= bonded >= stick >= slip first frequency (0 = yes)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.0,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "preload",
+          "description": "|clamp force per bolt / target - 1|, stick and slip solves",
+          "kind": "numerical",
+          "value": 0.0029007810809007495,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_stick",
+          "description": "|3D drop from the ideal clamp (stick / ideal) / beam drop on the root's 2 x 2 flexibility (the stick joint's tip flexibility less the ideal clamp's, at the clamp line) - 1|",
+          "kind": "numerical",
+          "value": 0.005604819145015538,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_bonded",
+          "description": "the same for the bonded joint",
+          "kind": "numerical",
+          "value": 0.0005734609331022877,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_ideal",
+          "description": "|C_w,M / C_theta,F - 1| of the ideal clamp's tip flexibility (Maxwell, exact for the linear model: checks the tip measurement)",
+          "kind": "numerical",
+          "value": 1.6566397142980804e-09,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_stick",
+          "description": "the same for the stick joint (a symmetric tangent gives 0; the slip tangent is unsymmetric, its value is reported)",
+          "kind": "numerical",
+          "value": 0.004726421508922218,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "no_slip_in_stick",
+          "description": "share of the closed contact points at the friction limit in the stick solve",
+          "kind": "validity",
+          "value": 0.005196003691369418,
+          "tolerance": 0.02,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "contact_closed",
+          "description": "share of the contact points open at the end of the preload (slip solve)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        }
+      ],
+      "requirements": [
+        {
+          "id": "REQ-F1",
+          "text": "The arm's first natural frequency, with its bolted root, shall be at least 250 Hz (25 % above the engine's 2nd order at 6000 rpm: part 1's requirement).",
+          "metric": "first_frequency_Hz",
+          "operator": ">=",
+          "limit": 250.0,
+          "units": "Hz",
+          "value": 248.6751,
+          "margin": -1.3249000000000137,
+          "verdict": "FAIL (unverified)"
+        },
+        {
+          "id": "REQ-M1",
+          "text": "The overhanging arm shall weigh at most 220 g (part 1's budget, applied to the 150 mm overhang as part 1 did).",
+          "metric": "overhang_mass_g",
+          "operator": "<=",
+          "limit": 220.0,
+          "units": "g",
+          "value": 206.06250000000003,
+          "margin": 13.937499999999972,
+          "verdict": "PASS (unverified)"
+        }
+      ]
+    },
+    {
+      "label": "p03_in516x78_s1",
+      "parameters": {
+        "free_length_mm": 150.0,
+        "width_mm": 22.225,
+        "thickness_mm": 7.9375,
+        "bolt_edge_mm": 12.7,
+        "bolt_pitch_mm": 19.05,
+        "clamp_thickness_mm": 6.35,
+        "pad_depth_mm": 19.05,
+        "pad_width_mm": 44.45,
+        "pad_behind_mm": 9.525,
+        "bolt_diameter_mm": 6.35,
+        "bolt_stress_area_mm2": 20.516088,
+        "washer_od_mm": 12.7,
+        "washer_thickness_mm": 1.6002,
+        "thread_pitch_mm": 1.27,
+        "screw_length_mm": 25.4,
+        "preload_N": 12680.0,
+        "youngs_modulus_MPa": 210000.0,
+        "poisson_ratio": 0.3,
+        "density_t_per_mm3": 7.85e-09,
+        "friction_coefficient": 0.2,
+        "stick_friction_coefficient": 5.0,
+        "penalty_factor": 10.0,
+        "initial_overlap_mm": 0.0001,
+        "mesh_scale": 1.0,
+        "n_modes": 4,
+        "tip_load_N": 10.0,
+        "scenario": "in516x78_s1"
+      },
+      "derived": {
+        "overhang_mass_g": 207.72387890625,
+        "beam_clamped_Hz": 294.1055148901916
+      },
+      "simulation_status": "failed",
+      "verification_status": "NOT_RUN",
+      "checks": [],
+      "requirements": [
+        {
+          "id": "REQ-F1",
+          "text": "The arm's first natural frequency, with its bolted root, shall be at least 250 Hz (25 % above the engine's 2nd order at 6000 rpm: part 1's requirement).",
+          "metric": "first_frequency_Hz",
+          "operator": ">=",
+          "limit": 250.0,
+          "units": "Hz",
+          "value": null,
+          "margin": null,
+          "verdict": "NO RESULT"
+        },
+        {
+          "id": "REQ-M1",
+          "text": "The overhanging arm shall weigh at most 220 g (part 1's budget, applied to the 150 mm overhang as part 1 did).",
+          "metric": "overhang_mass_g",
+          "operator": "<=",
+          "limit": 220.0,
+          "units": "g",
+          "value": null,
+          "margin": null,
+          "verdict": "NO RESULT"
+        }
+      ]
+    },
+    {
+      "label": "p04_in516x78_s1.41",
+      "parameters": {
+        "free_length_mm": 150.0,
+        "width_mm": 22.225,
+        "thickness_mm": 7.9375,
+        "bolt_edge_mm": 12.7,
+        "bolt_pitch_mm": 19.05,
+        "clamp_thickness_mm": 6.35,
+        "pad_depth_mm": 19.05,
+        "pad_width_mm": 44.45,
+        "pad_behind_mm": 9.525,
+        "bolt_diameter_mm": 6.35,
+        "bolt_stress_area_mm2": 20.516088,
+        "washer_od_mm": 12.7,
+        "washer_thickness_mm": 1.6002,
+        "thread_pitch_mm": 1.27,
+        "screw_length_mm": 25.4,
+        "preload_N": 12680.0,
+        "youngs_modulus_MPa": 210000.0,
+        "poisson_ratio": 0.3,
+        "density_t_per_mm3": 7.85e-09,
+        "friction_coefficient": 0.2,
+        "stick_friction_coefficient": 5.0,
+        "penalty_factor": 10.0,
+        "initial_overlap_mm": 0.0001,
+        "mesh_scale": 1.4142,
+        "n_modes": 4,
+        "tip_load_N": 10.0,
+        "scenario": "in516x78_s1.41"
+      },
+      "derived": {
+        "overhang_mass_g": 207.72387890625,
+        "beam_clamped_Hz": 294.1055148901916
+      },
+      "simulation_status": "completed",
+      "verification_status": "PASS",
+      "checks": [
+        {
+          "id": "ideal_against_beam",
+          "description": "|3D ideal clamp / Timoshenko clamped - 1 - plate effect| (part 1: the 3D clamped arm 0.9 % stiffer than the beam)",
+          "kind": "numerical",
+          "value": 0.0015442230805256998,
+          "tolerance": 0.006,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "order",
+          "description": "ideal >= bonded >= stick >= slip first frequency (0 = yes)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.0,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "preload",
+          "description": "|clamp force per bolt / target - 1|, stick and slip solves",
+          "kind": "numerical",
+          "value": 0.002444272124009217,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_stick",
+          "description": "|3D drop from the ideal clamp (stick / ideal) / beam drop on the root's 2 x 2 flexibility (the stick joint's tip flexibility less the ideal clamp's, at the clamp line) - 1|",
+          "kind": "numerical",
+          "value": 0.006325751728627038,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_bonded",
+          "description": "the same for the bonded joint",
+          "kind": "numerical",
+          "value": 0.0005600713193499862,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_ideal",
+          "description": "|C_w,M / C_theta,F - 1| of the ideal clamp's tip flexibility (Maxwell, exact for the linear model: checks the tip measurement)",
+          "kind": "numerical",
+          "value": 2.1568981045660962e-08,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_stick",
+          "description": "the same for the stick joint (a symmetric tangent gives 0; the slip tangent is unsymmetric, its value is reported)",
+          "kind": "numerical",
+          "value": 0.0043078769798891026,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "no_slip_in_stick",
+          "description": "share of the closed contact points at the friction limit in the stick solve",
+          "kind": "validity",
+          "value": 0.004897844948222782,
+          "tolerance": 0.02,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "contact_closed",
+          "description": "share of the contact points open at the end of the preload (slip solve)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        }
+      ],
+      "requirements": [
+        {
+          "id": "REQ-F1",
+          "text": "The arm's first natural frequency, with its bolted root, shall be at least 250 Hz (25 % above the engine's 2nd order at 6000 rpm: part 1's requirement).",
+          "metric": "first_frequency_Hz",
+          "operator": ">=",
+          "limit": 250.0,
+          "units": "Hz",
+          "value": 280.2278,
+          "margin": 30.227800000000002,
+          "verdict": "PASS (unverified)"
+        },
+        {
+          "id": "REQ-M1",
+          "text": "The overhanging arm shall weigh at most 220 g (part 1's budget, applied to the 150 mm overhang as part 1 did).",
+          "metric": "overhang_mass_g",
+          "operator": "<=",
+          "limit": 220.0,
+          "units": "g",
+          "value": 207.72387890625,
+          "margin": 12.276121093749992,
+          "verdict": "PASS (unverified)"
+        }
+      ]
+    },
+    {
+      "label": "p05_in516x78_s2",
+      "parameters": {
+        "free_length_mm": 150.0,
+        "width_mm": 22.225,
+        "thickness_mm": 7.9375,
+        "bolt_edge_mm": 12.7,
+        "bolt_pitch_mm": 19.05,
+        "clamp_thickness_mm": 6.35,
+        "pad_depth_mm": 19.05,
+        "pad_width_mm": 44.45,
+        "pad_behind_mm": 9.525,
+        "bolt_diameter_mm": 6.35,
+        "bolt_stress_area_mm2": 20.516088,
+        "washer_od_mm": 12.7,
+        "washer_thickness_mm": 1.6002,
+        "thread_pitch_mm": 1.27,
+        "screw_length_mm": 25.4,
+        "preload_N": 12680.0,
+        "youngs_modulus_MPa": 210000.0,
+        "poisson_ratio": 0.3,
+        "density_t_per_mm3": 7.85e-09,
+        "friction_coefficient": 0.2,
+        "stick_friction_coefficient": 5.0,
+        "penalty_factor": 10.0,
+        "initial_overlap_mm": 0.0001,
+        "mesh_scale": 2.0,
+        "n_modes": 4,
+        "tip_load_N": 10.0,
+        "scenario": "in516x78_s2"
+      },
+      "derived": {
+        "overhang_mass_g": 207.72387890625,
+        "beam_clamped_Hz": 294.1055148901916
+      },
+      "simulation_status": "completed",
+      "verification_status": "PASS",
+      "checks": [
+        {
+          "id": "ideal_against_beam",
+          "description": "|3D ideal clamp / Timoshenko clamped - 1 - plate effect| (part 1: the 3D clamped arm 0.9 % stiffer than the beam)",
+          "kind": "numerical",
+          "value": 0.001831874945984793,
+          "tolerance": 0.006,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "order",
+          "description": "ideal >= bonded >= stick >= slip first frequency (0 = yes)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.0,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "preload",
+          "description": "|clamp force per bolt / target - 1|, stick and slip solves",
+          "kind": "numerical",
+          "value": 0.0028701249818394725,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_stick",
+          "description": "|3D drop from the ideal clamp (stick / ideal) / beam drop on the root's 2 x 2 flexibility (the stick joint's tip flexibility less the ideal clamp's, at the clamp line) - 1|",
+          "kind": "numerical",
+          "value": 0.005251587457961504,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_bonded",
+          "description": "the same for the bonded joint",
+          "kind": "numerical",
+          "value": 0.0005528517671781197,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_ideal",
+          "description": "|C_w,M / C_theta,F - 1| of the ideal clamp's tip flexibility (Maxwell, exact for the linear model: checks the tip measurement)",
+          "kind": "numerical",
+          "value": 8.401819018288847e-09,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_stick",
+          "description": "the same for the stick joint (a symmetric tangent gives 0; the slip tangent is unsymmetric, its value is reported)",
+          "kind": "numerical",
+          "value": 0.004648447874282868,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "no_slip_in_stick",
+          "description": "share of the closed contact points at the friction limit in the stick solve",
+          "kind": "validity",
+          "value": 0.0034145065674764615,
+          "tolerance": 0.02,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "contact_closed",
+          "description": "share of the contact points open at the end of the preload (slip solve)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        }
+      ],
+      "requirements": [
+        {
+          "id": "REQ-F1",
+          "text": "The arm's first natural frequency, with its bolted root, shall be at least 250 Hz (25 % above the engine's 2nd order at 6000 rpm: part 1's requirement).",
+          "metric": "first_frequency_Hz",
+          "operator": ">=",
+          "limit": 250.0,
+          "units": "Hz",
+          "value": 280.8696,
+          "margin": 30.86959999999999,
+          "verdict": "PASS (unverified)"
+        },
+        {
+          "id": "REQ-M1",
+          "text": "The overhanging arm shall weigh at most 220 g (part 1's budget, applied to the 150 mm overhang as part 1 did).",
+          "metric": "overhang_mass_g",
+          "operator": "<=",
+          "limit": 220.0,
+          "units": "g",
+          "value": 207.72387890625,
+          "margin": 12.276121093749992,
+          "verdict": "PASS (unverified)"
+        }
+      ]
+    },
+    {
+      "label": "p06_mm7x25_s1_mu0.6",
+      "parameters": {
+        "free_length_mm": 150.0,
+        "width_mm": 25.0,
+        "thickness_mm": 7.0,
+        "bolt_edge_mm": 12.7,
+        "bolt_pitch_mm": 19.05,
+        "clamp_thickness_mm": 6.35,
+        "pad_depth_mm": 19.05,
+        "pad_width_mm": 44.45,
+        "pad_behind_mm": 9.525,
+        "bolt_diameter_mm": 6.35,
+        "bolt_stress_area_mm2": 20.516088,
+        "washer_od_mm": 12.7,
+        "washer_thickness_mm": 1.6002,
+        "thread_pitch_mm": 1.27,
+        "screw_length_mm": 25.4,
+        "preload_N": 12680.0,
+        "youngs_modulus_MPa": 210000.0,
+        "poisson_ratio": 0.3,
+        "density_t_per_mm3": 7.85e-09,
+        "friction_coefficient": 0.6,
+        "stick_friction_coefficient": 5.0,
+        "penalty_factor": 10.0,
+        "initial_overlap_mm": 0.0001,
+        "mesh_scale": 1.0,
+        "n_modes": 4,
+        "tip_load_N": 10.0,
+        "scenario": "mm7x25_s1_mu0.6"
+      },
+      "derived": {
+        "overhang_mass_g": 206.06250000000003,
+        "beam_clamped_Hz": 259.4949760780762
+      },
+      "simulation_status": "completed",
+      "verification_status": "PASS",
+      "checks": [
+        {
+          "id": "ideal_against_beam",
+          "description": "|3D ideal clamp / Timoshenko clamped - 1 - plate effect| (part 1: the 3D clamped arm 0.9 % stiffer than the beam)",
+          "kind": "numerical",
+          "value": 0.00023109941520827772,
+          "tolerance": 0.006,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "order",
+          "description": "ideal >= bonded >= stick >= slip first frequency (0 = yes)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.0,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "preload",
+          "description": "|clamp force per bolt / target - 1|, stick and slip solves",
+          "kind": "numerical",
+          "value": 0.002135980362533152,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_stick",
+          "description": "|3D drop from the ideal clamp (stick / ideal) / beam drop on the root's 2 x 2 flexibility (the stick joint's tip flexibility less the ideal clamp's, at the clamp line) - 1|",
+          "kind": "numerical",
+          "value": 0.006330277895177927,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "spring_beam_bonded",
+          "description": "the same for the bonded joint",
+          "kind": "numerical",
+          "value": 0.0005860531439776384,
+          "tolerance": 0.01,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_ideal",
+          "description": "|C_w,M / C_theta,F - 1| of the ideal clamp's tip flexibility (Maxwell, exact for the linear model: checks the tip measurement)",
+          "kind": "numerical",
+          "value": 4.2741087336040096e-09,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "reciprocity_stick",
+          "description": "the same for the stick joint (a symmetric tangent gives 0; the slip tangent is unsymmetric, its value is reported)",
+          "kind": "numerical",
+          "value": 0.004896809225375831,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "no_slip_in_stick",
+          "description": "share of the closed contact points at the friction limit in the stick solve",
+          "kind": "validity",
+          "value": 0.002728400165357586,
+          "tolerance": 0.02,
+          "comparison": "<=",
+          "status": "PASS"
+        },
+        {
+          "id": "contact_closed",
+          "description": "share of the contact points open at the end of the preload (slip solve)",
+          "kind": "validity",
+          "value": 0.0,
+          "tolerance": 0.05,
+          "comparison": "<=",
+          "status": "PASS"
+        }
+      ],
+      "requirements": [
+        {
+          "id": "REQ-F1",
+          "text": "The arm's first natural frequency, with its bolted root, shall be at least 250 Hz (25 % above the engine's 2nd order at 6000 rpm: part 1's requirement).",
+          "metric": "first_frequency_Hz",
+          "operator": ">=",
+          "limit": 250.0,
+          "units": "Hz",
+          "value": 250.1361,
+          "margin": 0.136099999999999,
+          "verdict": "PASS (unverified)"
+        },
+        {
+          "id": "REQ-M1",
+          "text": "The overhanging arm shall weigh at most 220 g (part 1's budget, applied to the 150 mm overhang as part 1 did).",
+          "metric": "overhang_mass_g",
+          "operator": "<=",
+          "limit": 220.0,
+          "units": "g",
+          "value": 206.06250000000003,
+          "margin": 13.937499999999972,
+          "verdict": "PASS (unverified)"
+        }
+      ]
+    }
+  ],
+  "run_id": "20261128-172356_bracket_bolted",
+  "generated_utc": "2026-11-29T00:36:12+00:00",
+  "verification_status": "FAIL"
+}

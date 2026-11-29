@@ -68,6 +68,38 @@
 #   and with AISC's E (x 0.9757) both ends fail. The stock 5/16 x 7/8 in bar is then the recommendation (about 12 %
 #   margin on the lower bound, 208 g overhang, no machining). If the 7 x 25 mm slip value comes out above 251 Hz at
 #   every mesh, the 7 mm answer stands with a stated margin under 1 %.
+#
+# Results (run 20261128-172356_bracket_bolted, 17:24-19:36 at below-normal priority beside the roller run; the step run
+# was stopped at 17:32): 6 of 7 points completed, VERIFICATION FAIL. The one failure: in516x78_s1 (the stock bar's
+# coarsest mesh) crashed in CalculiX's slip solve (access violation in ucrtbase.dll, release step, Newton iteration 4;
+# FAILURES.md), so the stock bar's mesh check had two meshes ("needs >= 3 mesh levels"). The same deck, rerun alone at
+# 19:44, passed that iteration with identical residuals and finished: slip 280.06 Hz. That point's stick, bonded and
+# ideal solves had finished before the crash: 281.50, 284.99, 296.43 Hz (read from its solver files). Every check at
+# the six completed points passes, and so do the 7 x 25 mm section's three discretisation checks.
+#   P1 PASS. Ideal clamp: 7 x 25 mm 261.89 / 261.76 / 261.68 Hz (s1 / s1.41 / s2); stock 296.43 / 296.30 / 296.21.
+#      ideal_against_beam 2.3-5.7e-4 (7 x 25 mm) and 1.5-1.8e-3 (stock: the narrower bar has less plate effect than
+#      part 1's 0.9 %); reciprocity_ideal under 1e-7.
+#   P2 PASS. Bonded: 7 x 25 mm 252.97 / 252.43 / 252.14 Hz (3.4-3.65 % under the ideal clamp; GCI 0.17 %,
+#      extrapolated 251.79); stock 284.99 / 284.35 / 283.97 (3.9-4.1 %).
+#   P3 PASS on the values, FAIL on the trend. 7 x 25 mm at s2: stick 250.16, slip 248.68 Hz (predicted 249.5-251.5 and
+#      248-250.5). They do not rise with the mesh: stick 250.22 / 249.82 / 250.16, slip 248.81 / 248.14 / 248.68
+#      (oscillatory). REQ-F1 FAILS at every mesh, 0.5-0.7 % under 250 Hz (discretisation uncertainty 0.17 %). Stock:
+#      stick 281.50 / 281.59 / 281.82, slip 280.06 / 280.23 / 280.87 Hz: REQ-F1 PASSES by 12.0-12.3 %.
+#   P4 PASS. spring_beam bonded 5.5-5.9e-4, stick 5.3-7.2e-3; reciprocity_stick 0.43-0.50 %; no_slip_in_stick
+#      0.27-1.25 %; clamp force within 0.3 % of 12.68 kN; every contact point closed. mu 0.6: slip 250.14 Hz, between
+#      mu 0.2's 248.81 and the stick 250.22.
+#   P5 PASS for 7 x 25 mm (slip 0.17 %, stick 0.10 %, bonded 0.17 %). Not evaluable for the stock bar in the run. With
+#      the crashed point's values, its bonded frequency is monotone (R 0.59) but stick and slip are divergent (R 2.6,
+#      3.8): they rise with the mesh while the bonded one falls. The cause, seen after the run: the penalty 10 E / h
+#      doubles from s1 to s2, so each mesh level also stiffens the interface. Rerun with the penalty fixed on every
+#      mesh and varied alone: bracket_bolted_penalty.
+#   P6 FAIL, faster: 4-10 min per point at s1, 20-30 min at s1.41, 1 h 42 min to 2 h 3 min at s2; the run took 2 h
+#      12 min (predicted 3-6 h): the step run stopped at 17:32.
+# What it shows: part 1's 7 mm answer does not survive a real bolted root. Its 4.7 % margin is about what the joint
+# takes (at s2: bonded -3.65 %, stick -4.4 %, slip -5.0 %). REQ-F1 fails at mu 0.2 and is met by under 0.1 % at best
+# (mu 0.6, or a joint that sticks). With AISC's E (x 0.9757) even the bonded joint fails (246.0 Hz). The stock
+# 5/16 x 7/8 in bar passes by about 12 % on the lower bound (9 % at AISC's E). Not verified in this run: the stock
+# bar's mesh check.
 
 [case]
 name = "bracket_bolted"
