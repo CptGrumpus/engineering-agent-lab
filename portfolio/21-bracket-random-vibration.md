@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Answer** | Yes, with wide margins. Shaken for one hour per axis at a flat 0.04 g²/Hz from 20 to 2000 Hz (8.9 g rms), the 7 mm steel arm from [study 4](04-bracket-modal.md) sees a 3-sigma root stress of 38.6 MPa against 236.7 allowed, a fatigue damage of 0.0024 against 0.5, and a 3-sigma tip movement of 0.345 mm against a 1 mm clearance. Mesh uncertainty 1.3 % on the stress, 0.1 % on the tip. Excitation, damping, S-N detail and clearance are synthetic. |
+| **Answer** | Yes, with wide margins. Shaken for one hour per axis at a flat 0.04 g²/Hz from 20 to 2000 Hz (8.9 g rms), the 7 mm steel arm from [study 4](04-bracket-modal.md) sees a 3-sigma root stress of 38.6 MPa against 236.7 allowed, a fatigue damage of 0.0024 against 0.5, and a 3-sigma tip movement of 0.345 mm against a 1 mm clearance. Mesh uncertainty 1.3 % on the stress, 0.1 % on the tip. Excitation, damping, S-N detail and clearance are synthetic. Study 4 part 2 later moved the design to the stock 5/16 x 7/8 in bar on a bolted root; scaled by hand, the stress rises at most 3 % and the tip movement falls 10 %, so every verdict stands (not rerun). |
 | **Discipline** | Structures, random vibration, fatigue |
 | **Tools** | CadQuery, Gmsh, CalculiX, Python (NumPy, SciPy) |
 | **Methods** | Modal superposition for base excitation, hot-spot stress extrapolation (IIW), von Mises of a random stress state (Segalman), spectral fatigue (Dirlik, Steinberg's three bands) on an EN 1993-1-9 S-N curve, Miles' equation, mesh refinement |
@@ -70,12 +70,31 @@ is linear.
   result file, and 38 GB of memory to read it. The run was stopped and the check steps now write only the tip node.
   The rerun reproduced the first two meshes to every printed digit and took 37 minutes.
 
+## On the bolted stock bar (study 4 part 2)
+
+[Study 4 part 2](04-bracket-modal.md#part-2-the-bolted-root) later bolted the root as it would be built, and moved the
+design to the stock 5/16 x 7/8 in flat bar, because the 7 mm arm no longer passed its 250 Hz minimum. This study was not
+rerun. Its results scale by hand, because the first mode carries almost all of the response:
+
+- For a flat input spectrum and the same 2 % damping, a single mode's displacement relative to the base goes as
+  f^-1.5, and the bending stress at the root as the thickness times that.
+- The stock bar's bolted first mode is at least 279.7 Hz (the slipping joint, the lower bound), against the 261.7 Hz
+  used here. Its tip movement scales to about **0.31 mm** (0.345 here), and its root stress to at most **39.6 MPa**
+  (38.6 here; the 7.94 mm bar is 13 % thicker, the higher mode 10 % calmer). That is an upper bound: a compliant root
+  takes part of the tip movement as rotation, which doesn't bend the bar at the clamp.
+- The damage goes up with the stress about as this page's own sensitivity says (10 % more stress roughly doubles
+  it): about **0.003** against 0.5.
+
+Every verdict stands, with nearly the same margins. Two things the scaling doesn't cover stay as limits: the bolted
+clamp's edge frets, which needs a lower S-N detail than this page's, and the stress at that edge is set by the
+contact, not by this page's hot-spot extrapolation at a rigid clamp.
+
 ## Limits
 
 - Synthetic excitation, damping (2 % on every mode), S-N detail and clearance. The damping is the input that matters
   most: see study H.
-- A rigid clamp and no attached mass. A real bolted clamp is softer and would lower the first mode (study 4's main
-  risk); a clamp edge also frets, which needs a lower S-N detail than plain plate.
+- A rigid clamp and no attached mass. The bolted root and the stock bar are estimated above, not modelled; a clamp
+  edge also frets, which needs a lower S-N detail than plain plate.
 - Gaussian, stationary excitation, one axis at a time; zero mean stress.
 
 ## Evidence

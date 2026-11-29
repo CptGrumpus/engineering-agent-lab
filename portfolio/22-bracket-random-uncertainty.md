@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Answer** | Robust. With damping, test level, fatigue strength and plate thickness all uncertain, the chance that [study 21](21-bracket-random-vibration.md)'s arm fails any of its three requirements is about 2 in a million (limit 1 in 1000). The tip clearance is the closest (reliability index 4.55). Damping drives 71 % of the variance of the fatigue damage and over 80 % of the stress and tip; failing any requirement needs damping about ten times below the 1 % lower bound assumed. Measure damping first. All input distributions are synthetic. |
+| **Answer** | Robust. With damping, test level, fatigue strength and plate thickness all uncertain, the chance that [study 21](21-bracket-random-vibration.md)'s arm fails any of its three requirements is about 2 in a million (limit 1 in 1000). The tip clearance is the closest (reliability index 4.55). Damping drives 71 % of the variance of the fatigue damage and over 80 % of the stress and tip; failing any requirement needs damping about ten times below the 1 % lower bound assumed. Measure damping first. All input distributions are synthetic. On study 4 part 2's stock bar with its bolted root, study 21's tip movement scales about 10 % lower, so the closest requirement gets more room (estimated, not rerun). |
 | **Discipline** | Verification and uncertainty quantification |
 | **Tools** | CalculiX, Python (NumPy, SciPy) |
 | **Methods** | Monte Carlo, Sobol sensitivity indices (Saltelli / Jansen estimators with bootstrap intervals), FORM (HL-RF with an SLSQP fallback), importance sampling at the design point, a modal surrogate checked off its grid |
@@ -58,7 +58,8 @@ probabilities that plain sampling cannot reach.
 - Every distribution is synthetic. The probability is only as good as the damping distribution; that is the point of
   measuring damping first.
 - Damping is one value for all modes; the clamp, its stiffness and fretting are not uncertain inputs here (study 21's
-  limits apply).
+  limits apply). The design is now the stock bar on a bolted root (study 4 part 2); study 21's hand scaling puts its
+  tip movement about 10 % lower and its stress at most 3 % higher, not rerun here.
 - Thickness is uniform over the plate.
 
 ## Evidence
