@@ -129,6 +129,17 @@ def element_sizes(p: dict) -> dict:
             "pad_z": 2.5 / s, "clamp_z": float(p["clamp_thickness_mm"]) / (3 * s)}
 
 
+def penalty_stiffness(p: dict) -> float:
+    """The contact's normal penalty stiffness (N/mm^3); the stick slope is a tenth of it. penalty_N_per_mm3 when the
+    case sets it above 0: held fixed across meshes, so a mesh study changes only the discretisation. Otherwise
+    penalty_factor x E / h at the clamp's element size (10 E / h doubles from mesh_scale 1 to 2: the interface
+    stiffens with the mesh; bracket_bolted's stock bar then looked divergent, 2026-11-28)."""
+    k = float(p.get("penalty_N_per_mm3", 0.0) or 0.0)
+    if k > 0:
+        return k
+    return float(p["penalty_factor"]) * float(p["youngs_modulus_MPa"]) / element_sizes(p)["clamp_x"]
+
+
 def build_mesh(p: dict, variant: str) -> tuple[Mesh, dict]:
     G, h = geometry(p), element_sizes(p)
     L, w2, t, lc, tc = G["free_length_mm"], G["width_mm"] / 2, G["thickness_mm"], G["lc"], G["clamp_thickness_mm"]
@@ -229,7 +240,7 @@ def write_deck(p: dict, variant: str, deck: Path, applied_preload_N: float | Non
             lines += ["*TIE, NAME=T1, ADJUST=NO, POSITION TOLERANCE=0.01", "BARBOT, PADTOP",
                       "*TIE, NAME=T2, ADJUST=NO, POSITION TOLERANCE=0.01", "CLBOT, BARTOP"]
         else:
-            K = G["penalty_factor"] * E / element_sizes(p)["clamp_x"]
+            K = penalty_stiffness(p)
             lines += ["*SURFACE INTERACTION, NAME=SI", "*SURFACE BEHAVIOR, PRESSURE-OVERCLOSURE=LINEAR", g(K),
                       "*FRICTION", f"{g(G['friction_coefficient'] if friction is None else friction)}, {g(K / 10)}",
                       "*CONTACT PAIR, INTERACTION=SI, TYPE=SURFACE TO SURFACE", "BARBOT, PADTOP",

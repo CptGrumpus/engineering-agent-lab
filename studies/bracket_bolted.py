@@ -12,7 +12,8 @@ Reference: Timoshenko beam (validation/beam_vibration.py), clamped and on the ro
            clamp against the beam's drop (independent of the 3D plate effect at the root, +0.9 % in part 1), for the
            bonded and the stick joints (symmetric); Maxwell's reciprocity of the tip flexibility (exact for the ideal
            clamp); the order ideal >= bonded >= stick >= slip; the clamp force against the target preload.
-Run-level: GCI over mesh_scale for each section (scenarios sharing thickness, width and friction).
+Run-level: GCI over mesh_scale for each section (scenarios sharing thickness, width, friction and a fixed penalty
+stiffness, if one is set).
 """
 
 from __future__ import annotations
@@ -236,13 +237,15 @@ class BracketBoltedStudy(Study):
         groups: dict[tuple, list] = {}
         for pt in done:
             pp = pt["parameters"]
+            # a fixed penalty (penalty_N_per_mm3 > 0) is part of the model: points with different ones are not mesh
+            # levels of one study (0: the penalty follows the mesh, as bracket_bolted's first run)
             key = (round(float(pp["thickness_mm"]), 6), round(float(pp["width_mm"]), 6),
-                   round(float(pp["friction_coefficient"]), 6))
+                   round(float(pp["friction_coefficient"]), 6), round(float(pp.get("penalty_N_per_mm3", 0) or 0), 3))
             groups.setdefault(key, []).append(pt)
         checks, detail = [], {}
-        for (t, w, mu), pts in sorted(groups.items()):
+        for (t, w, mu, K), pts in sorted(groups.items()):
             pts = sorted(pts, key=lambda pt: -float(pt["parameters"]["mesh_scale"]))
-            tag = f"t{t:g}_w{w:g}_mu{mu:g}"
+            tag = f"t{t:g}_w{w:g}_mu{mu:g}" + (f"_K{K:g}" if K else "")
             if len(pts) == 1:                      # a single sensitivity point (friction): reported, no mesh study
                 continue
             if len(pts) < 3:

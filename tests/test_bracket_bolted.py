@@ -160,3 +160,43 @@ def test_contact_state_counts_closed_and_slipping_points():
     rows = np.array([[1, 1, 10.0, 2.0, 0.0], [2, 1, 10.0, 0.5, 0.0], [3, 1, 0.0, 0.0, 0.0], [4, 1, 5.0, 0.0, 1.0]])
     s = W.contact_state([{"kind": "contact", "set": None, "time": 2.0, "rows": rows}], mu=0.2)
     assert (s["points"], s["closed"], s["slipping"]) == (4, 3, 2)
+
+
+def test_fixed_penalty_overrides_the_mesh_scaled_one(tmp_path):
+    """penalty_N_per_mm3 > 0 holds the interface stiffness across meshes; 0 (or absent) keeps 10 E / h, unchanged."""
+    h1 = W.element_sizes(P)["clamp_x"]
+    assert W.penalty_stiffness(P) == 10.0 * 210000.0 / h1 == 1.4e6           # mesh_scale 1: exactly 1.4e6 N/mm^3
+    assert W.penalty_stiffness({**P, "penalty_N_per_mm3": 0.0}) == W.penalty_stiffness(P)
+    assert W.penalty_stiffness({**P, "mesh_scale": 2.0}) == pytest.approx(2.8e6, rel=1e-12)
+    fixed = {**P, "mesh_scale": 2.0, "penalty_N_per_mm3": 1.4e6}
+    assert W.penalty_stiffness(fixed) == 1.4e6
+    info = W.write_deck(fixed, "contact", tmp_path / "job.inp", applied_preload_N=14000.0)
+    text = (tmp_path / "job.inp").read_text(encoding="utf-8")
+    assert info["penalty_N_per_mm3"] == 1.4e6
+    assert "PRESSURE-OVERCLOSURE=LINEAR\n1400000.\n*FRICTION\n0.2, 140000.\n" in text   # normal K, stick slope K / 10
+    W.write_deck(P, "contact", tmp_path / "same.inp", applied_preload_N=14000.0)
+    W.write_deck({**P, "penalty_N_per_mm3": 1.4e6}, "contact", tmp_path / "fixed1.inp", applied_preload_N=14000.0)
+    assert (tmp_path / "same.inp").read_bytes() == (tmp_path / "fixed1.inp").read_bytes()   # the same deck at scale 1
+
+
+def test_run_level_groups_by_a_fixed_penalty():
+    """Points sharing a fixed penalty form a mesh study; a different fixed penalty at one mesh is a sensitivity point
+    (skipped); the mesh-following penalty (0) keeps the first run's grouping and check names."""
+    from studies.bracket_bolted import CalculiXBracketBolted, BracketBoltedStudy  # noqa: F401
+
+    def pt(s, K, f):
+        return {"status": "completed", "label": f"s{s}_K{K}",
+                "parameters": {**P, "mesh_scale": s, "penalty_N_per_mm3": K},
+                "metrics": {"first_frequency_Hz": f, "first_frequency_stick_Hz": f + 1.0,
+                            "first_frequency_bonded_Hz": f + 3.0}}
+
+    pts = [pt(1.0, 0.0, 250.0), pt(1.4142, 0.0, 249.6), pt(2.0, 0.0, 249.4),
+           pt(1.0, 1.4e6, 250.0), pt(1.4142, 1.4e6, 249.5), pt(2.0, 1.4e6, 249.3),
+           pt(1.0, 7e5, 248.0), pt(1.0, 2.8e6, 251.0)]
+    case = {"verification": {"mesh_noise_rel": 1e-4, "gci_max": 0.01}}
+    checks, detail = BracketBoltedStudy().verify_run_level(case, {"points": pts}, None)
+    names = sorted(c["id"] for c in checks)
+    assert len(names) == 6
+    assert sum(n.startswith("discretization_t7_w25_mu0.2_first") for n in names) == 3       # unchanged names (K 0)
+    assert sum(n.startswith("discretization_t7_w25_mu0.2_K1.4e+06_first") for n in names) == 3
+    assert not any("K700000" in n or "K2.8e+06" in n or n.startswith("mesh_convergence") for n in names)

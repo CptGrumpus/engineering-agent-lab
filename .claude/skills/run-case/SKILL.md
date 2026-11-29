@@ -206,6 +206,10 @@ Run every command from the repository root.
   Windows priority): a 12-rank OpenFOAM job saturates the machine whatever its nice value. How much of the machine
   to use is the user's call, case by case: say the CPU share and the end time when launching (2026-11-28: the step
   run was stopped after 3 h 20 min because the user needed the PC that evening; other days full use is wanted).
+  A single scratch solve at below normal: PowerShell `Start-Process -PassThru -NoNewWindow
+  -RedirectStandardOutput ...`, then `$p.PriorityClass = 'BelowNormal'` and `$p.WaitForExit()`. Not
+  `cmd //c 'start "" /belownormal /wait /b ...'` from Git Bash: the quotes reach cmd escaped (`\"\"`) and it sits
+  there without starting anything (2026-11-28, lost 2 min before a check of the process list showed no ccx).
 - **Keep long solver logs thinned, not dropped.** The step backends keep files under 5 MB; a 3D foamRun log is
   about 1 KB per iteration, so the first 3D symmetry run lost its stage-2 log. `studies/step_flow_3d.py`
   `thin_log` keeps the header, every 50th iteration and the last ones.
