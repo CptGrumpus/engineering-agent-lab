@@ -267,6 +267,16 @@ Done today, each with predictions committed first, runs scored, page section, fi
   drawing). Scored when the 0.06 mm point lands (overnight). **When the penalty run lands:** score it, write page 4
   part 2 (the stock bar recommended), the PORTFOLIO row, message the dashboard session (chart, render and drawing of
   `portfolio/cad/bracket_arm_in516x78.step`), and decide pages 21/22 (they use part 1's 7 mm section).
+- **Update (21:56, 2026-11-28; from date):** **bracket_bolted_penalty finished 21:48** (run 20261128-195726, 9 of 10;
+  to score): the two repeats match p00 and p03 exactly; K x 2 / x 0.5 moves the contact frequencies 0.15-0.25 %
+  (smaller than predicted), 7 x 25 mm fails even at 2K (slip 249.37), the stock bar passes at every K (279.7-280.6);
+  with K fixed the stick frequencies converge, the stock bar's slip still jitters about 0.2 % between meshes (GCI
+  "divergent, oscillating": VERIFICATION FAIL on that one check). p06 (7 x 25 mm, K/2) hit the same ccx crash (ucrtbase
+  offset 0xd3e3, as p03); its stick deck rerun alone finished (249.63 Hz): FAILURES.md row to add when the run is
+  committed. **Tonight's queue (user: "lets get both ready to go and start 1 of the 2 for now"):** roller_fe_fine_045
+  running since 21:56 (19d10ef; run 20261128-215602, WMI below normal, cmd PID 98748, log scratchpad `roller_045.log`;
+  4 threads; 14-20 h beside the step). The step rerun is ready (predictions 1b2e26d; scratchpad `overnight.cmd`, 12
+  ranks, 6-11 h): start it when the user says the PC is free. roller_fe_fine's 0.06 mm point is in its last load step.
 - Pushes: the dashboard session pushes with the user's approval; check `git log origin/main..HEAD` before any push of
   your own (memory shared-git-index).
 
