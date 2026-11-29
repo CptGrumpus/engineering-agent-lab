@@ -287,6 +287,12 @@ How I Work's "When the Software Broke" panel is read from the study session's `F
 the build stops, and the fix goes in the parser, not in copied numbers. The status chip comes from the Open
 cell's wording ("under test" → fix under test; "runs with ... fix" → fixed, reruns going; "not reproduced" →
 "Open: not reproduced", added 2026-11-28 for a one-off CalculiX crash; else plain "Open").
+A run-level check that fails withholds every verdict in the run, a fail as much as a pass: the report marks both
+"(unverified)". Show a withheld fail as `failunverified` ("Not met; run not verified", counted as not met) and a
+withheld pass as `unverified`; read verification.json's run_checks yourself, since a handover table may say "passes"
+plainly (study 4 part 2, 2026-11-29). The home card's one-line finding is the group answer's first sentence, so
+when a part changes the conclusion, lead the answer with the new result. Verdict chips in the side card may wrap
+(`.side-card .v`); check a new verdict label there at desktop width.
 When the ledger's wording moves on, read the rendered chip: a bare "Open" for a row whose cause is found and fixed
 undersells it, so add a rule. The study session commits in the
 same clone: add and commit only your own paths, in one command, and never leave files staged. That includes

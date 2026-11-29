@@ -110,5 +110,9 @@ Rule 5 has no exception for a result that sits far from its limit. The enclosure
 colour on hollow markers for runs that hadn't settled; an unverified result is the grey hollow circle, whatever side
 of the limit it's on, and the line it sits on still shows where it falls.
 
+When the effect is a few per cent of the value (a joint taking 5 % off a frequency), draw dots on an axis that
+starts near the data, never bars: a bar's length must start at zero. Put a group title on the tick-label column
+(`transform=ax.get_yaxis_transform()`, x < 0) with a surface-coloured bbox, so it doesn't cross a limit line
+(study 4 part 2's fig_bracket_bolted).
 To look at a chart without adding preview code to its function, run it through a wrapper that saves a PNG as the
 function closes the figure (patch `figkit.plt.close`, then call `make_figures.ALL[name]()`).

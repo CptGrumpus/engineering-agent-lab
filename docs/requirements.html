@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Every Requirement · Justin Smith</title>
-<meta name="description" content="All 104 requirements across the simulation studies, each with its limit, result and verdict.">
+<meta name="description" content="All 107 requirements across the simulation studies, each with its limit, result and verdict.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://cptgrumpus.github.io/engineering-agent-lab/requirements.html">
 <meta property="og:title" content="Every Requirement in One Table">
-<meta property="og:description" content="All 104 requirements across the simulation studies, each with its limit, result and verdict.">
+<meta property="og:description" content="All 107 requirements across the simulation studies, each with its limit, result and verdict.">
 <meta property="og:image" content="https://cptgrumpus.github.io/engineering-agent-lab/v2/og_card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=f29867afaa">
+<link rel="stylesheet" href="assets/site.css?v=ab97f2c8cf">
 </head>
 <body>
 <nav class="topbar" aria-label="Site">
@@ -57,7 +57,7 @@
     <div class="page-head">
       <p class="eyebrow">Requirements</p>
       <h1>Every Requirement in One Table</h1>
-      <p>104 requirements across the studies: <b class="c-pass">70 met</b>, <b class="c-fail">27 not met</b>, <b class="c-warn">7 withheld</b>. "Not met" is still a verified answer: the design fails, and the study explains what would fix it. "Withheld" means the checks didn't support calling it either way, or that the result waits on open work. Each study's name links to its page.</p>
+      <p>107 requirements across the studies: <b class="c-pass">71 met</b>, <b class="c-fail">28 not met</b>, <b class="c-warn">8 withheld</b>. "Not met" is still a verified answer: the design fails, and the study explains what would fix it. "Withheld" means the checks didn't support calling it either way, or that the result waits on open work. Each study's name links to its page.</p>
     </div>
     <div class="reqs open">
       <div class="table-wrap">
@@ -74,8 +74,11 @@
           <tr class="r-first"><td><a href="aluminium-strap.html#strap"><span class="r-no">02</span> Cable Hole in a Strap</a></td><td>Hole-edge stress, 16 mm hole</td><td class="num">≤ 120 MPa</td><td>117 MPa</td><td><span class="chip pass">Met</span></td></tr>
           <tr><td></td><td>Part 2: hole-edge stress at mid-thickness, 3D solid, 16 mm hole</td><td class="num">≤ 120 MPa</td><td>118.8 MPa (largest hole about 16.3 mm)</td><td><span class="chip pass">Met</span></td></tr>
           <tr class="r-first"><td><a href="aluminium-strap.html#fatigue"><span class="r-no">03</span> Strap Fatigue Life</a></td><td>Life at the 0–5 kN service cycle</td><td class="num">≥ 3 × 10⁷ cycles</td><td>about 8 × 10⁹</td><td><span class="chip pass">Met</span></td></tr>
-          <tr class="r-first"><td><a href="bracket-modal.html#modal"><span class="r-no">04</span> Bracket Arm Modal</a></td><td>First natural frequency, 7 mm arm</td><td class="num">≥ 250 Hz</td><td>261.7 Hz</td><td><span class="chip pass">Met</span></td></tr>
+          <tr class="r-first"><td><a href="bracket-modal.html#modal"><span class="r-no">04</span> Bracket Arm Modal</a></td><td>First natural frequency, 7 mm arm, ideal clamp</td><td class="num">≥ 250 Hz</td><td>261.7 Hz</td><td><span class="chip pass">Met</span></td></tr>
           <tr><td></td><td>Arm mass</td><td class="num">≤ 220 g</td><td>206 g</td><td><span class="chip pass">Met</span></td></tr>
+          <tr><td></td><td>Part 2: first natural frequency, 7 mm arm with a real bolted root</td><td class="num">≥ 250 Hz</td><td>248.3 Hz with the joint slipping; 247.9-249.4 over every mesh and joint stiffness</td><td><span class="chip fail">Not met; run not verified</span></td></tr>
+          <tr><td></td><td>Part 2: the same, stock 5/16 × 7/8 in bar</td><td class="num">≥ 250 Hz</td><td>280.3 Hz with the joint slipping; 279.7 at worst, 12 % margin</td><td><span class="chip warn">Met; run not verified</span></td></tr>
+          <tr><td></td><td>Part 2: stock bar mass</td><td class="num">≤ 220 g</td><td>208 g</td><td><span class="chip pass">Met</span></td></tr>
           <tr class="r-first"><td><a href="bracket-modal.html#random_vib"><span class="r-no">21</span> Bracket Arm Random Vibration</a></td><td>3-sigma stress at the clamp</td><td class="num">≤ 236.7 MPa</td><td>38.6 MPa; mesh uncertainty 1.3 %</td><td><span class="chip pass">Met</span></td></tr>
           <tr><td></td><td>Fatigue damage over the test, three axes</td><td class="num">≤ 0.5</td><td>0.0024</td><td><span class="chip pass">Met</span></td></tr>
           <tr><td></td><td>3-sigma tip movement</td><td class="num">≤ 1.0 mm</td><td>0.345 mm</td><td><span class="chip pass">Met</span></td></tr>
@@ -204,6 +207,6 @@
   </div>
 </footer>
 
-<script src="assets/site.js?v=f29867afaa"></script>
+<script src="assets/site.js?v=ab97f2c8cf"></script>
 </body>
 </html>

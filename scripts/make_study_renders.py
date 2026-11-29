@@ -888,6 +888,24 @@ def scene_lap_cad():
                        sharp_angle_deg=40, title="lap_cad", expected_volume_mm3=float(sum(hv.values())))
 
 
+BRACKET_EXPLODE = {"clamp_plate": 14.0, "washer": 30.0, "screw": 48.0}   # mm lifted along z, by part type
+
+
+def scene_bracket_cad(design: str = "in516x78", key: str = "bracket_cad"):
+    """Study 4 part 2: the bracket arm as built (models/cad/bracket_arm.py: the bar bolted flat on its machined pad
+    under a 1/4 in clamp plate, two 1/4-20 hex cap screws with narrow washers), the clamp plate, washers and screws
+    lifted along z so the bar on its pad shows. Gate: the sum of bracket_arm.hand_volumes; lifting is a translation."""
+    from models.cad import bracket_arm as A
+    parts, hv = A.build(design), A.hand_volumes(design)
+    assert set(parts) == set(hv), (set(parts) ^ set(hv))
+
+    def place(name, p):
+        return p + [0.0, 0.0, next((v for k, v in BRACKET_EXPLODE.items() if name.startswith(k)), 0.0)]
+    xyz, tris = _cad_mesh(parts, place)
+    return write_scene(BUILD / key, xyz, tris, elev=26, azim=-58, resolution=[1800, 1000], distance_factor=3.2,
+                       sharp_angle_deg=40, title=key, expected_volume_mm3=float(sum(hv.values())))
+
+
 MOTOR_LIFT = 140.0     # mm the rotor and its magnets are drawn up out of the stator: clear of the end turns' crowns
                        # (80.1 mm from the middle) by 18 mm, so the magnets show over them
 
@@ -954,7 +972,7 @@ SCENES = {"cold_plate_3d": scene_cold_plate_3d, "strap_proof": scene_strap_proof
           "crack": lambda: __import__("scenes_24_26").scene_cracked_plate(),
           "oring": lambda: __import__("scenes_24_26").scene_oring(),
           "shaft": lambda: __import__("scenes_24_26").scene_shaft_fillet(),
-          "shaft_cad": scene_shaft_cad, "knee_cad": scene_knee_cad, "rotor_cad": scene_rotor_cad, "nozzle_cad": scene_nozzle_cad, "nozzle_t12_cad": lambda: scene_nozzle_cad("t12", "nozzle_t12_cad"), "roller_cad": scene_roller_cad, "seal_cad": scene_seal_cad, "plate_cad": scene_plate_cad, "enclosure_cad": scene_enclosure_cad, "lap_cad": scene_lap_cad, "motor_cad": scene_motor_cad,
+          "shaft_cad": scene_shaft_cad, "knee_cad": scene_knee_cad, "rotor_cad": scene_rotor_cad, "nozzle_cad": scene_nozzle_cad, "nozzle_t12_cad": lambda: scene_nozzle_cad("t12", "nozzle_t12_cad"), "roller_cad": scene_roller_cad, "seal_cad": scene_seal_cad, "plate_cad": scene_plate_cad, "enclosure_cad": scene_enclosure_cad, "lap_cad": scene_lap_cad, "motor_cad": scene_motor_cad, "bracket_cad": scene_bracket_cad,
           "surface_crack": lambda: __import__("scenes_24_26").scene_surface_crack()}
 
 

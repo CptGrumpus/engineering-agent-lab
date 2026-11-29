@@ -2045,9 +2045,81 @@ def motor_cad():
            source="Drawn from models/cad/prius_motor.py")
 
 
+def _inch(mm: float) -> str:
+    """A US fraction for a dimension that is one (to 1/64 in), else the decimal inch."""
+    from fractions import Fraction
+    f = Fraction(mm / 25.4).limit_denominator(64)
+    if abs(float(f) * 25.4 - mm) > 1e-6:
+        return f"{mm / 25.4:.2f}"
+    w, r = divmod(f.numerator, f.denominator)
+    return (f"{w} " if w else "") + (f"{r}/{f.denominator}" if r else "") or "0"
+
+
+def bracket_bolted():
+    """Study 4 part 2: the stock-bar bracket arm as built (models/cad/bracket_arm.py, in516x78), plan view and section
+    A-A on the centreline (screws unsectioned, as drawing practice has it). Every size from the CAD module, the
+    preload from the case file."""
+    from models.cad import bracket_arm as A
+    j, p = A.JOINT, A.DESIGNS["in516x78"]
+    t, w, lc, L = p["t"], p["w"], A.clamped_length(), A.FREE_LENGTH
+    tc, wt, hk = j["clamp_t"], j["washer_t"], j["head_k"]
+    pd, pw, pb = j["pad_depth"], j["pad_width"], j["pad_behind"]
+    pre = tomllib.loads((REPO / "cases" / "bracket_bolted_penalty.toml").read_text(encoding="utf-8"))["parameters"]["preload_N"]
+    xb = A.bolt_x()
+    x0 = -lc - pb
+    fig, ax = new(9, (-92, 178), (-46, 112))
+    # ---- plan view, centred at y = Y
+    Y = 72.0
+    rect(ax, x0, Y - pw / 2, 0, Y + pw / 2, fc="#d5dbe3")                         # the pad
+    rect(ax, -lc, Y - w / 2, L, Y + w / 2)                                         # the bar
+    rect(ax, -lc, Y - w / 2, 0, Y + w / 2, fc="#c4cdd9")                           # the clamp plate over it
+    for x in xb:
+        ax.add_patch(Circle((x, Y), j["washer_od"] / 2, fc=FILL, ec=INK, lw=0.8, zorder=3))
+        ac = j["s"] / np.sqrt(3)
+        ax.add_patch(Polygon([(x + ac * np.cos(a), Y + ac * np.sin(a)) for a in np.radians(np.arange(0, 360, 60))],
+                             closed=True, fc="#9aa6b5", ec=INK, lw=0.8, zorder=3.2))
+        centre(ax, (x, Y - pw / 2 - 4), (x, Y + pw / 2 + 4))
+    centre(ax, (x0 - 6, Y), (L + 6, Y))
+    ax.plot([0, 0], [Y - pw / 2 - 10, Y + pw / 2 + 4], color=ACC, lw=0.9, ls=(0, (4, 2)), zorder=5)
+    text(ax, 1.5, Y + pw / 2 + 7, "clamp line, the pad edge", fs=7, color=ACC, ha="left")
+    dim(ax, (0, Y + w / 2), (L, Y + w / 2), 22, f"{L:g} free length [{_inch(L)} in]")
+    dim(ax, (L, Y - w / 2), (L, Y + w / 2), -10, _inch(w), outside=False)
+    dim(ax, (x0, Y - pw / 2), (x0, Y + pw / 2), 10, _inch(pw))
+    dim(ax, (-lc, Y - pw / 2), (xb[1], Y - pw / 2), -9, _inch(j["edge"]), outside=False)
+    dim(ax, (xb[1], Y - pw / 2), (xb[0], Y - pw / 2), -9, _inch(j["pitch"]))
+    dim(ax, (xb[0], Y - pw / 2), (0, Y - pw / 2), -9, _inch(j["edge"]))
+    text(ax, 75, Y, "5/16 × 7/8 in A36 flat bar", color=INK)
+    text(ax, 2 + x0, Y - pw / 2 - 17, "plan view", fs=7, ha="left")
+    for xa in (x0 - 22, L + 20):                                                   # cutting plane A-A on the centreline
+        ax.plot([xa - 3, xa + 3], [Y, Y], color=INK, lw=1.6, zorder=5)
+        force(ax, (xa, Y), (xa, Y - 6), color=INK, lw=0.9)
+        text(ax, xa, Y + 4, "A", fs=7.5, bold=True, color=INK, box=False)
+    # ---- section A-A on the centreline
+    rect(ax, x0, -pd, 0, 0, hatch="////", fc="#d5dbe3")                            # pad
+    rect(ax, -lc, 0, L, t, hatch="\\\\\\\\")                                         # bar
+    rect(ax, -lc, t, 0, t + tc, hatch="////", fc="#c4cdd9")                        # clamp plate
+    zw = t + tc
+    for x in xb:
+        rect(ax, x - j["washer_od"] / 2, zw, x + j["washer_od"] / 2, zw + wt, fc="#9aa6b5", lw=0.7)
+        rect(ax, x - j["s"] / 2, zw + wt, x + j["s"] / 2, zw + wt + hk, fc="#9aa6b5", lw=0.8)
+        rect(ax, x - j["d"] / 2, zw + wt - j["screw_l"], x + j["d"] / 2, zw + wt, fc="#9aa6b5", lw=0.8, z=3)
+        rect(ax, x - j["d"] / 2, -j["tap_depth"], x + j["d"] / 2, zw + wt - j["screw_l"], fc=PLATE, lw=0.6, z=3)
+        centre(ax, (x, -pd - 4), (x, zw + wt + hk + 4))
+    dim(ax, (L, 0), (L, t), -9, _inch(t), outside=True)
+    dim(ax, (-lc, t), (-lc, t + tc), 9 + pb, _inch(tc), outside=True)
+    dim(ax, (x0, -pd), (x0, 0), 9, _inch(pd))
+    note(ax, (xb[0] + j["s"] / 2, zw + wt + hk * 0.6), (22, 34),
+         f"2 × 1/4-20 UNC × 1 in Grade 8 hex cap screw, narrow plain washer\n"
+         f"preload {pre / 1000:.2f} kN ({pre / 4.4482216:,.0f} lbf) each, about 75 % of proof", va="bottom")
+    note(ax, (-lc * 0.15, -pd * 0.6), (14, -36), "machined pad on the customer's structure (sizes assumed)", va="center", ha="left")
+    text(ax, 2 + x0, -pd - 17, "section A-A", fs=7, ha="left")
+    finish(fig, "bracket_bolted", "Study 4 part 2 · the bracket arm as built, stock 5/16 × 7/8 in bar · plan view and section A-A",
+           units="dimensions in inches unless marked", source="Drawn from models/cad/bracket_arm.py")
+
+
 ALL = {f.__name__: f for f in (fea, cantilever_opt, strap, modal, strut, contact, bolted_joint, pv_nozzle, bracket_opt, cad,
                                cfd, thermal, heat, cold_plate, pipe, suspension, baseline, motor, step, random_vib, fan_rotor,
-                               fatigue, strap_proof, bracket_uq, crack, flag, motor_stops, oring, shaft, enclosure, steel_frame, keyed_shaft, knee, rotor_detail, nozzle_pad, motor_cad)}
+                               fatigue, strap_proof, bracket_uq, crack, flag, motor_stops, oring, shaft, enclosure, steel_frame, keyed_shaft, knee, rotor_detail, nozzle_pad, motor_cad, bracket_bolted)}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:

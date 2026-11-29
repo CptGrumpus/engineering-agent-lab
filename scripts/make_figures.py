@@ -1820,6 +1820,91 @@ def step_sidewalls():
     fk.save(fig, "step_sidewalls")
 
 
+BOLTED_RUNS = ("20261128-172356_bracket_bolted", "20261128-195726_bracket_bolted_penalty")
+BOLTED_REF = {"mm7x25": "p00_mm7x25_K1.4e6_s2", "in516x78": "p01_in516x78_K1.4e6_s2"}   # finest mesh, stiffness fixed
+
+
+def bracket_bolted():
+    """Study 4 part 2: the first natural frequency of both sections with the ideal clamp and the bolted root bonded,
+    sticking and slipping. Dot: the finest mesh with the interface stiffness at its reference; line: the range over
+    every completed point of both runs (every mesh, a 4 x range of stiffness; the friction-0.6 point left out). The
+    requirement is judged on the slipping joint, drawn hollow: both runs fail a run-level mesh check (the stock
+    bar's slipping value scatters across meshes; the first run lost a point), so the harness withholds every verdict."""
+    op, lim = limits("bracket_bolted_penalty")["first_frequency_Hz"]
+    assert op == ">=" and lim == 250.0
+    for r in BOLTED_RUNS:
+        assert json.loads((RUNS / r / "verification.json").read_text(encoding="utf-8"))["status"] == "FAIL", r
+    keys = [("first_frequency_ideal_Hz", "Ideal clamp (part 1)"), ("first_frequency_bonded_Hz", "Bolted, bonded"),
+            ("first_frequency_stick_Hz", "Bolted, sticks"), ("first_frequency_Hz", "Bolted, slips")]
+    vals = {d: {k: [] for k, _ in keys} for d in BOLTED_REF}
+    mass = {}
+    for r in BOLTED_RUNS:
+        for p in sorted((RUNS / r / "points").iterdir()):
+            if "mu0.6" in p.name:
+                continue
+            m = json.loads((p / "point.json").read_text(encoding="utf-8")).get("metrics") or {}   # a crashed point has none
+            d = "mm7x25" if "mm7x25" in p.name else "in516x78"
+            for k, _ in keys:
+                if m.get(k) is not None:
+                    vals[d][k].append(m[k])
+            if m:
+                mass.setdefault(d, m["overhang_mass_g"])
+    ref = {d: point(BOLTED_RUNS[1], lab)["metrics"] for d, lab in BOLTED_REF.items()}
+    # the handover's numbers, re-read
+    assert [round(ref["mm7x25"][k], 2) for k, _ in keys] == [261.68, 252.14, 249.78, 248.27]
+    assert [round(ref["in516x78"][k], 2) for k, _ in keys] == [296.21, 283.96, 281.40, 280.31]
+    rng = {d: {k: (min(v), max(v)) for k, v in vals[d].items()} for d in vals}
+    assert [round(x, 2) for x in rng["mm7x25"]["first_frequency_Hz"]] == [247.95, 249.37]
+    assert [round(x, 2) for x in rng["mm7x25"]["first_frequency_stick_Hz"]] == [249.61, 250.62]
+    assert [round(x, 2) for x in rng["in516x78"]["first_frequency_Hz"]] == [279.68, 280.87]
+    assert [round(x, 2) for x in rng["in516x78"]["first_frequency_stick_Hz"]] == [280.83, 281.88]
+    assert max(rng["mm7x25"]["first_frequency_Hz"]) < lim < min(rng["in516x78"]["first_frequency_Hz"])
+    assert round(mass["mm7x25"], 1) == 206.1 and round(mass["in516x78"], 1) == 207.7
+
+    fig, gs = fk.new(FULL, 4.7, top=0.80)
+    gs.update(left=0.19)
+    ax = fig.add_subplot(gs[0, 0])
+    fk.style(ax, grid="x")
+    ax.set_xlim(240, 302)
+    groups = [("mm7x25", f"7 × 25 mm, part 1's section · {mass['mm7x25']:.0f} g"),
+              ("in516x78", f"5/16 × 7/8 in stock flat bar · {mass['in516x78']:.0f} g")]
+    ys, labels, y = [], [], 9.4
+    for d, title in groups:
+        ax.text(-0.205, y + 0.9, title, fontsize=9.5, fontweight="bold", color=INK, ha="left", va="center",
+                transform=ax.get_yaxis_transform(), zorder=7, bbox=dict(fc=SURFACE, ec="none", pad=1.5))
+        for k, lab in keys:
+            lo, hi = rng[d][k]
+            v = ref[d][k]
+            judged = k == "first_frequency_Hz"
+            ax.plot([lo, hi], [y, y], color=MODEL if not judged else INK2, linewidth=3.2, alpha=0.35, zorder=3,
+                    solid_capstyle="round")
+            if judged:
+                fk.status_dot(ax, v, y, "held", size=70)
+                verdict = "fails" if v < lim else "passes"
+                fk.label(ax, hi, y, f"{v:.1f} Hz, {verdict}, unverified", dx=9, color=INK, size=9, bold=True)
+            else:
+                fk.dots(ax, [v], [y], color=MODEL, size=46)
+                fk.label(ax, hi, y, f"{v:.1f}", dx=8, color=INK2, size=8.5)
+            ys.append(y)
+            labels.append(lab)
+            y -= 1.0
+        y -= 1.0
+    ax.set_ylim(y + 0.6, 10.9)
+    fk.limit(ax, lim, "", bad="below", axis="x")
+    fk.label(ax, lim, y + 1.0, "250 Hz minimum", dx=4, ha="left", color=INK2, size=8.5)
+    ax.set_yticks(ys, labels)
+    ax.tick_params(axis="y", length=0)
+    ax.set_xlabel("first natural frequency, Hz")
+    drop = [1 - ref[d]["first_frequency_Hz"] / ref[d]["first_frequency_ideal_Hz"] for d in BOLTED_REF]
+    margin = min(rng["in516x78"]["first_frequency_Hz"]) / lim - 1
+    assert round(100 * margin) == 12
+    fk.heading(fig, f"A real bolted root takes {100 * min(drop):.0f} % off: 7 mm drops below 250 Hz, the stock bar stays "
+                    f"{100 * margin:.0f} % above",
+               "First mode, CalculiX. Dots: the finest mesh; bars: every mesh and a 4 × range of interface stiffness")
+    fk.key(fig, [("finest mesh", "dot", MODEL), ("judged value, run not verified", "held", fk.HELD)], y_in=0.62)
+    fk.save(fig, "bracket_bolted")
+
+
 STALL_RUN, STALL_PT = "20261128-112429_step3d_stall_locate", "p00_baseline"
 
 
@@ -3062,7 +3147,7 @@ ALL = {f.__name__: f for f in (cfd_tolerance, cfd_duct, cfd_response, cfd_field,
                                strut_sweep, strut_response, proof_response, joint_response, contact_response, fea_response, strap_response,
                                fatigue_sn, fin_response, fin_h_sweep, qc_bump_sweep, cad_sweep, heat_response,
                                qc_liftoff, qc_iso, coldplate_response, pipe_friction, motor_comparison,
-                               motor_rotor, pv_nozzle, step_comparison, step_sidewalls, step_stall,random_vibration, bracket_uncertainty,
+                               motor_rotor, pv_nozzle, step_comparison, step_sidewalls, step_stall, bracket_bolted, random_vibration, bracket_uncertainty,
                                fan_rotor, fan_rotor_campbell, crack_growth, motor_efficiency, motor_airgap, oring_seal, shaft_fillet,
                                enclosure_revb, enclosure_field, steel_frame, flag_fsi, crack_surface, keyed_shaft, steel_knee, rotor_solid, strap_3d, nozzle_limit, nozzle_yield, oring_cover, duct_section, roller_halfspace, roller_fe)}
 # not on the site (the earlier model's thermal result): motor_thermal

@@ -212,7 +212,7 @@ CARDS = [
     ("cantilever_opt", "01b", "struct", "Design automation", "The same cantilever, optimised", "Under a 100 MPa fatigue limit a linear taper from 26.0 to 8.7 mm weighs 546 g, 30 % less than the lightest straight bar that passes, and lands within 0.13 % of an independent beam-theory optimum.", "pass", "CadQuery · Gmsh · CalculiX · SciPy"),
     ("strap", "02", "struct", "Structures", "Cable hole in a strap, CAD to FEA", "The hole can go up to about 16.3 mm, measured in 3D through the thickness. 16 mm passes by 1 %, 18 mm fails.", "pass", "CadQuery · Gmsh · CalculiX"),
     ("fatigue", "03", "struct", "Fatigue", "Strap fatigue life, chained analysis", "Predicted to last with a wide margin; rated 7.8 kN cyclic for 3 × 10⁷ cycles, the lower of two data sets, extrapolated past the test data.", "pass", "CalculiX · Python"),
-    ("modal", "04", "struct", "Vibration", "Bracket arm modal analysis", "7 mm thick puts the first mode at 261.7 Hz and the weight at 206 g.", "pass", "CadQuery · Gmsh · CalculiX"),
+    ("modal", "04", "struct", "Vibration", "Bracket arm modal analysis", "7 mm passes with an ideal clamp but drops to 248.3 Hz with a real bolted root; the stock 5/16 × 7/8 in bar keeps 280.3 Hz, unverified.", "jointfix", "CadQuery · Gmsh · CalculiX"),
     ("random_vib", "21", "struct", "New · Random vibration", "Bracket arm on a shaker table, random vibration", "Passes one hour per axis of random vibration with wide margins: 38.6 MPa at the clamp against 236.7, fatigue damage 0.0024 against 0.5, tip 0.345 mm against 1.0.", "pass", "CalculiX · Python"),
     ("bracket_uq", "22", "struct", "New · Uncertainty", "How robust is the bracket arm's pass?", "With damping, test level, fatigue strength and thickness uncertain, the chance of failing is about 2 in a million against a 1-in-1,000 limit. Damping drives the spread: measure it first.", "pass", "CalculiX · Python"),
     ("fan_rotor", "23", "struct", "New · Rotordynamics", "Fan rotor: critical speeds and unbalance response", "The drawn 50 mm shaft runs through its first critical speed inside the 1,000 to 3,000 rpm range, and 60 mm fails on soft bearings. A 65 mm shaft clears the range by at least 23.8 % on any bearing in the band, with the impeller's vibration under 5 µm. Part 2 models the rotor as built, in 3D: 22.9 %, so 65 mm holds, and the beam model turns out to get the hub's effect backwards.", "fix", "ROSS · CalculiX · Python"),
@@ -234,7 +234,7 @@ CARDS = [
     ("baseline", "09", "workflow", "Workflow", "Mass-spring-damper baseline", "All 72 checks pass, and the two tools agree to a few parts per million.", "pass", "SciPy · OpenModelica"),
 ]
 VERDICT = {"pass": "Passes", "fail": "Fails", "mixed": "Depends on speed", "held": "One result on hold",
-           "wip": "In progress", "closed": "Closed, with client questions", "checkmiss": "Passes; two cross-checks just missed", "fix": "Fails as drawn; fix found", "partfix": "Fails; the fix covers one limit of two", "line": "Depends on one judgement call", "most": "Passes, with one miss", "limits": "Passes; three results not verified", "onecheck": "Passes; one check just missed", "fixcheck": "Fails as drawn; fix found, 3D check unverified"}
+           "wip": "In progress", "closed": "Closed, with client questions", "checkmiss": "Passes; two cross-checks just missed", "fix": "Fails as drawn; fix found", "partfix": "Fails; the fix covers one limit of two", "line": "Depends on one judgement call", "most": "Passes, with one miss", "limits": "Passes; three results not verified", "onecheck": "Passes; one check just missed", "fixcheck": "Fails as drawn; fix found, 3D check unverified", "jointfix": "Fails with a real joint; stock bar passes, unverified"}
 
 # studies of the same part, shown as one card and one panel; each study keeps its own write-up, viewer
 # result, requirements rows and evidence, and links to a study land on its part of the panel
@@ -264,9 +264,12 @@ GROUPS = {
 }
 GROUPS["bracket_arm"] = dict(parts=["modal", "random_vib", "bracket_uq"], main="modal", no="04 · 21 · 22", d="Three studies",
                              title="Bracket arm: modal analysis, random vibration and how robust the pass is",
-                             label="Studies 4, 21 and 22 · CadQuery, Gmsh, CalculiX and Python", verdict="pass",
+                             label="Studies 4, 21 and 22 · CadQuery, Gmsh, CalculiX and Python", verdict="jointfix",
                              tools="CadQuery · Gmsh · CalculiX · Python",
-                             answer="7 mm thick puts the first mode at 261.7 Hz and the weight at 206 g. Then the same arm on a "
+                             answer="7 mm passes with an ideal clamp but drops to 248.3 Hz with a real bolted root, below the "
+                                    "250 Hz minimum; the stock 5/16 × 7/8 in bar keeps 280.3 Hz at 208 g, both unverified. With "
+                                    "the ideal clamp, 7 mm puts the first mode at 261.7 Hz at 206 g, and the joint as built takes "
+                                    "5 % off. The ideally clamped 7 mm arm then went on a "
                                     "shaker table, one hour per axis of random vibration: 38.6 MPa at the clamp against 236.7, "
                                     "fatigue damage 0.0024 against 0.5 and 0.345 mm of tip movement against 1 mm. With the damping, "
                                     "test level, fatigue strength and thickness uncertain, the chance of failing that test is "

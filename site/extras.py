@@ -582,8 +582,11 @@ REQS = [
     ("fatigue", "03", "Strap fatigue life", [
         ("Life at the 0–5 kN service cycle", "≥ 3 × 10⁷ cycles", "about 8 × 10⁹", "met")]),
     ("modal", "04", "Bracket arm modal", [
-        ("First natural frequency, 7 mm arm", "≥ 250 Hz", "261.7 Hz", "met"),
-        ("Arm mass", "≤ 220 g", "206 g", "met")]),
+        ("First natural frequency, 7 mm arm, ideal clamp", "≥ 250 Hz", "261.7 Hz", "met"),
+        ("Arm mass", "≤ 220 g", "206 g", "met"),
+        ("Part 2: first natural frequency, 7 mm arm with a real bolted root", "≥ 250 Hz", "248.3 Hz with the joint slipping; 247.9-249.4 over every mesh and joint stiffness", "failunverified"),
+        ("Part 2: the same, stock 5/16 × 7/8 in bar", "≥ 250 Hz", "280.3 Hz with the joint slipping; 279.7 at worst, 12 % margin", "unverified"),
+        ("Part 2: stock bar mass", "≤ 220 g", "208 g", "met")]),
     ("random_vib", "21", "Bracket arm random vibration", [
         ("3-sigma stress at the clamp", "≤ 236.7 MPa", "38.6 MPa; mesh uncertainty 1.3 %", "met"),
         ("Fatigue damage over the test, three axes", "≤ 0.5", "0.0024", "met"),
@@ -705,9 +708,9 @@ CHIP = {"met": ("pass", "Met"), "fail": ("fail", "Not met"), "held": ("warn", "W
         "open": ("warn", "Open"), "finding": ("note", "Finding, confirmed by test"), "cond": ("warn", "Depends on steel grade"),
         "provisional": ("warn", "Met; depends on the flux"), "nominal": ("warn", "Met at the nominal fit"),
         "unsettled": ("warn", "Met; run not settled"), "approval": ("warn", "Met, if the client approves the part change"),
-        "unverified": ("warn", "Met; run not verified")}
+        "unverified": ("warn", "Met; run not verified"), "failunverified": ("fail", "Not met; run not verified")}
 # how each status counts in the summary line: a design finding is still a requirement the design doesn't meet
-COUNT_AS = {"met": "met", "fail": "fail", "held": "held", "open": "held", "finding": "fail", "cond": "fail", "provisional": "held", "nominal": "met", "unsettled": "held", "approval": "held", "unverified": "held"}
+COUNT_AS = {"met": "met", "fail": "fail", "held": "held", "open": "held", "finding": "fail", "cond": "fail", "provisional": "held", "nominal": "met", "unsettled": "held", "approval": "held", "unverified": "held", "failunverified": "fail"}
 
 
 def reqs_html() -> str:
