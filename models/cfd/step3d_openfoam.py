@@ -68,6 +68,9 @@ def geometry(p: dict) -> dict:
     xs = _f(p, "side_wall_start_m")
     out["split"] = None
     if xs is not None and xs > -g["Lup_m"]:
+        if g.get("face_layer"):
+            raise ValueError("side_wall_start_m inside the duct with step_face_layer is not implemented (the split "
+                             "assumes block A's single grading)")
         if xs >= 0:
             raise ValueError("side_wall_start_m must lie upstream of the step (x < 0)")
         # block A's cell faces from x = 0 upstream: x_m = -dx_lip (g^m - 1) / (g - 1), m = 0 .. nx_up (the 2D grading)
@@ -99,10 +102,9 @@ def extrude_index(g: dict) -> np.ndarray:
 def _block_mesh(g: dict) -> str:
     H, Ud, Lup, Ld, W = g["H_m"], g["duct_height_m"], g["Lup_m"], g["Ldown_m"], g["half_span_m"]
     Yt = H + Ud
-    fn = S2.X_NEAR_OVER_H * H / Ld
     nxd = g["nx_near"] + g["nx_far"]
     two = lambda R: f"((0.5 0.5 {_g(R)}) (0.5 0.5 {_g(1 / R)}))"  # noqa: E731
-    xdown = f"(({_g(fn)} {_g(g['nx_near'] / nxd)} {_g(g['R_near'])}) ({_g(1 - fn)} {_g(g['nx_far'] / nxd)} {_g(g['R_far'])}))"
+    xup, xdown = S2.x_gradings(g)
     rz = _g(1 / g["R_z"])  # local z runs from the mid-span plane (coarse) to the side wall (fine): last / first
     pts = [(-Lup, H), (0, H), (0, Yt), (-Lup, Yt), (0, 0), (Ld, 0), (Ld, H), (Ld, Yt)]
     sp = g["split"]
@@ -128,7 +130,7 @@ def _block_mesh(g: dict) -> str:
         side.append(f"({v(z(a), z(1), z(2), z(b))})")
     else:
         blocks.append(f"hex ({v(0, 1, 2, 3, z(0), z(1), z(2), z(3))}) ({g['nx_up']} {ny} {nz}) simpleGrading "
-                      f"({_g(1 / g['R_up'])} {two(g['R_duct'])} {rz})")
+                      f"({xup} {two(g['R_duct'])} {rz})")
         upfloor.append(f"({v(0, 1, z(1), z(0))})")
         upper.append(f"({v(3, z(3), z(2), 2)})")
         mid.append(f"({v(0, 3, 2, 1)})")

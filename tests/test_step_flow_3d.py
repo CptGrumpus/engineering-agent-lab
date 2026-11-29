@@ -151,3 +151,64 @@ def test_stall_diagnostics_locate_a_local_mode():
     assert ch["u_ratio_last_over_previous_top"] == pytest.approx(1.0, rel=1e-3)
     assert abs(ch["u_top_50pct"]["side_wall_dist_mm"][1] - (W - 0.057) * 1e3) < 4
     assert len(rows) >= 50 and {"x_mm", "continuity_err_m3_per_s", "du_over_uref", "u_sign_flip"} <= set(rows[0])
+
+
+def _cells_from_grading(spec: str, length: float, n: int):
+    """Cell sizes along one block edge from a blockMesh multi-grading ((len_frac cell_frac ratio) ...) or a single
+    ratio (last / first)."""
+    import re as _re
+    import numpy as _np
+    segs = _re.findall(r"\(([-0-9.eE+]+) ([-0-9.eE+]+) ([-0-9.eE+]+)\)", spec)
+    if not segs:
+        segs = [("1", "1", spec)]
+    fr = _np.array([[float(a), float(b), float(c)] for a, b, c in segs])
+    fr[:, 0] /= fr[:, 0].sum()
+    fr[:, 1] /= fr[:, 1].sum()
+    sizes = []
+    for lf, cf, r in fr:
+        m = int(round(cf * n))
+        g = r ** (1 / (m - 1)) if m > 1 else 1.0
+        w = g ** _np.arange(m)
+        sizes += list(lf * length * w / w.sum())
+    assert len(sizes) == n
+    return _np.array(sizes)
+
+
+def test_step_face_layer_resolves_the_step_face_like_the_other_walls():
+    """step_face_layer = 1: the first cell either side of x = 0 is y1, the layer grows at most 1.2 and hands over to
+    the old segments smoothly (next cell / last layer cell = the layer's growth); absent or 0: no layer."""
+    import pytest as _pytest
+    from models.cfd import step_openfoam as S2
+    from models.cfd import step3d_openfoam as S3
+    import tomllib
+    from pathlib import Path as _Path
+    case = _Path(__file__).resolve().parent.parent / "cases/step3d_sidewalls.toml"
+    p = tomllib.loads(case.read_text(encoding="utf-8"))["parameters"]
+    assert S2.geometry({**p, "step_face_layer": 0.0})["face_layer"] is None
+    g = S2.geometry({**p, "step_face_layer": 1.0})
+    lay = g["face_layer"]
+    assert lay["growth"] <= S2.FACE_LAYER_GROWTH_MAX + 1e-12
+    assert g["y1_m"] * lay["growth"] ** lay["n"] == _pytest.approx(g["dx_lip_m"], rel=1e-12)
+    up, down = S2.x_gradings(g)
+    dx_down = _cells_from_grading(down, g["Ldown_m"], g["nx_near"] + g["nx_far"])
+    dx_up = _cells_from_grading(up, g["Lup_m"], g["nx_up"])[::-1]         # from x = 0 upstream
+    for dx in (dx_down, dx_up):
+        assert dx[0] == _pytest.approx(g["y1_m"], rel=1e-9)
+        ratios = dx[1:] / dx[:-1]
+        assert ratios.max() <= S2.FACE_LAYER_GROWTH_MAX + 1e-9
+        k = lay["n"]
+        assert dx[k] == _pytest.approx(g["dx_lip_m"], rel=1e-9)            # the old segments' first cell
+        assert dx[k] / dx[k - 1] == _pytest.approx(lay["growth"], rel=1e-9)
+    assert dx_down.sum() == _pytest.approx(g["Ldown_m"], rel=1e-12)
+    xn = S2.X_NEAR_OVER_H * g["H_m"]
+    assert dx_down[:g["nx_near"]].sum() == _pytest.approx(xn, rel=1e-9)   # the segment boundary stays at 15 H
+    g3 = S3.geometry({**p, "step_face_layer": 1.0})
+    assert g3["cells"] == g3["cells_2d"] * g3["nz"]
+    # the 3D backend's 2D stage gets the layer too (studies/step_flow_3d.py: PARAMS plus OPTIONAL_PARAMS)
+    assert "step_face_layer" in S2.OPTIONAL_PARAMS
+    p3 = {**p, "step_face_layer": 1.0}
+    p2 = {k: p3[k] for k in S2.PARAMS} | {k: p3[k] for k in S2.OPTIONAL_PARAMS if k in p3}
+    assert S2.geometry(p2)["cells"] == g3["cells_2d"] and S2.x_gradings(S2.geometry(p2)) == S2.x_gradings(g3)
+    assert len(S3.extrude_index(g3)) == g3["cells"]
+    with _pytest.raises(ValueError):
+        S3.geometry({**p, "step_face_layer": 1.0, "side_wall_start_m": -0.5})

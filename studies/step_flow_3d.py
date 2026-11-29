@@ -229,6 +229,8 @@ class OpenFOAMStep3D(Backend):
         work = Path(tempfile.mkdtemp(prefix="of_step3d_"))
         c2, c3 = work / "case2d", work / "case3d"
         p2 = {k: params[k] for k in self.w2.PARAMS} | {"inlet_velocity_m_per_s": params["inlet_velocity_2d_m_per_s"]}
+        # the 2D writer's optional mesh parameters too, so the 2D stage builds the same x-y mesh as the 3D stage
+        p2 |= {k: params[k] for k in self.w2.OPTIONAL_PARAMS if k in params}
         # the 2D stage runs with part 2's numerics (SIMPLE and its relaxation), whatever the 3D stage uses
         n2 = {k: v for k, v in numerics.items() if k not in NUMERICS_3D_ONLY} | {
             "max_iterations": numerics.get("max_iterations_2d", 80000),
