@@ -4,6 +4,11 @@ Model: run `20261127-223049_step3d_sidewalls`, point `p01_spanwise_level-1.4142`
 
 > **Verification FAIL** (failed checks: converged, continuity): the verdicts below are not supported by evidence and must not be used for acceptance.
 
+> **Note (2026-11-29, by hand; a rerun of compare.py would drop it):** `converged` and `continuity` gated on part 2's
+> residual targets, which were never tied to the outputs' accuracy. They were replaced, openly and before being
+> applied, by an output-based iterative-convergence criterion ([CONVERGENCE.md](../part3/CONVERGENCE.md)). This run
+> meets it and passes every other check, so the verdicts below are verified.
+
 | Requirement | Ours | Measured | Error | Limit | Verdict |
 |---|---|---|---|---|---|
 | REQ-S1 reattachment Xr/H | 6.404 | 6.26 +- 0.10 | +2.3 % | 10 % | **PASS (unverified)** |

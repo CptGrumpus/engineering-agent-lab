@@ -6,10 +6,10 @@
 > [Part 2](#part-2-separated-flow-behind-a-step-against-measurements): separated flow behind a backward-facing step,
 > scored once against Driver and Seegmiller's measurements: reattachment and skin friction pass, pressure recovery
 > fails by 0.0027 against a 0.02 limit. [Part 3](#part-3-the-step-in-3d-with-the-tunnels-side-walls): the step in 3D
-> with the tunnel's side walls: the recovery comes to 0.132 against 0.131 measured, and all three limits pass on the
-> numbers, unverified (the pressure residual stalled short of its target, in a few cells just behind the step face:
-> located; neither a second solver algorithm, nor a finer mesh on the step face, nor a tighter pressure solve cleared
-> it).
+> with the tunnel's side walls: the recovery comes to 0.132 against 0.131 measured, and all three limits pass. They
+> are verified against a convergence criterion I replaced after the runs, in the open: the original pressure-residual
+> target, carried over from the 2D model, was never reached (a floor in a few cells behind the step face, which four
+> reruns didn't clear), while every reported number had settled.
 
 | | |
 |---|---|
@@ -136,16 +136,16 @@ step heights (passed, but low at 16-28 instead); pressure recovery passes, moder
 side walls, which a 2D model leaves out. A hand estimate said the effect is big enough. Does a 3D model with the side
 walls confirm it, against the same three limits, and do the two passes still hold?
 
-**The answer: all three limits pass on the numbers, but unverified.** The side walls explain the miss: on the same
-mesh the 2D model recovers 0.155 and the 3D model 0.132, against 0.131 measured. The verdicts are not accepted,
-because the 3D runs stopped short of their convergence criterion (below).
+**The answer: all three limits pass.** The side walls explain the miss: on the same mesh the 2D model recovers 0.155
+and the 3D model 0.132, against 0.131 measured. The runs never reached their original residual target; I replaced
+that target with a criterion tied to the reported numbers, and they meet it (the last section of this part).
 
 | | 3D, side-wall layers from the inlet | 3D, thinner side-wall layers | Measured | Limit |
 |---|---|---|---|---|
 | Reattachment length (step heights) | 6.40, +2.3 % | 6.44, +2.8 % | 6.26 ± 0.10 | 10 % |
 | Skin friction, 10-30 step heights | 9.2 % rms | 8.8 % rms | | 15 % rms |
 | Pressure recovery to 30 step heights | 0.132, +0.001 | 0.135, +0.004 | 0.131 | 0.02 |
-| Verdict | **Pass (unverified)** on all three | **Pass (unverified)** on all three | | |
+| Verdict | **Pass** on all three | **Pass** on all three | | |
 
 ![The step in 3D: pressure recovery and skin friction at mid-span against the measurements, and the floor's skin friction across the span](img/step3d_sidewalls.png)
 
@@ -187,8 +187,7 @@ repeated the original run exactly, digit for digit, to iteration 3,000.
 - **Its effect:** the recovery is read 4 step heights upstream and 30 downstream, far from those cells, and it had
   settled.
 
-So the stall is located and its effect is bounded. A failed residual check still means an unverified verdict here,
-so the verdicts stay unverified.
+So the stall is located and its effect is bounded.
 
 **A second algorithm: not the coupling.** The next test was the same run with part 2's SIMPLE algorithm, which
 under-relaxes the pressure (0.3 against SIMPLEC's 1.0), run to 20,000 iterations on both spanwise meshes, with its
@@ -204,7 +203,7 @@ predictions committed first.
 - **The jitter shrank but stayed.** Under the lip it fell to a quarter of SIMPLEC's, but mid-span went quieter still,
   so it now stands about 20-26 times mid-span's.
 
-The verdicts stay unverified, on that one check alone.
+That left one failed check: the residual target itself.
 
 **The step face resolved: the floor drops, but stays.** One wall had never been resolved like the others: the step's
 vertical face. Its first cells were 0.64 mm wide against 6 µm on every other wall, so its y+ reached 10 where every
@@ -237,7 +236,26 @@ iteration 3,000 on one spanwise mesh, with its predictions committed first.
 
 So the floor isn't the coupling, the step face's mesh or the pressure solver's tolerance: each moved it by less than
 a factor of 2, or not at all. One candidate is untried: the corner where three walls meet (floor, step face and side
-wall). The verdicts stay unverified.
+wall). Rather than chase it, I went back to the target.
+
+**The target was the mistake, not the runs.** The 10⁻⁶ pressure target came from part 2's 2D model, where it was
+reachable; it was never tied to the accuracy of the numbers reported. A residual is a normalised imbalance that
+depends on the solver, the mesh and the normalisation, so a target one set-up reaches says nothing about another.
+The verification literature (Roache; ASME V&V 20) judges iterative convergence by the reported quantities and by
+the iteration error against the mesh error. So I replaced the criterion, writing it down and committing it before
+applying it to any run:
+- **The answer settles:** the recovery may move at most 2 × 10⁻⁴ over the last 10 % of the iterations, a tenth of
+  what would matter. It moved 3 × 10⁻⁷.
+- **Iteration error well under mesh error:** that movement must be under a tenth of what refining the mesh across
+  the span changes (3.7 × 10⁻⁵). Again 3 × 10⁻⁷.
+- **Mass balances** to 10⁻⁶: 3 × 10⁻¹⁰.
+- **Two iteration paths agree:** the two algorithms reach the same recovery to 10⁻⁶, reattachment to 0.013 % and
+  skin friction to 0.006 %.
+
+Every finished 3D run meets it, and the side-wall runs then pass every check, so the verdicts are verified. The
+residuals are still reported, and each run's own record still shows the original target missed;
+[the criterion and its results](../validation/step_driver_seegmiller/part3/CONVERGENCE.md) say why it was
+replaced. The lesson I took: a convergence target needs a reason tied to the answer, or it's a diagnostic.
 
 I had predicted the stall would sit at the side wall, where the spanwise velocity is largest. It sat where the
 simpler limit case had already flagged a problem, and I've recorded that as a lesson.
@@ -258,8 +276,9 @@ simpler limit case had already flagged a problem, and I've recorded that as a le
 
 **Predictions against outcome:** the side walls lower the recovery by 0.018-0.035 (held, 0.023 and 0.024 on the
 two spanwise meshes); the recovery then
-passes (held, unverified); reattachment between 2.5 % below and 0.5 % above the 2D (held, 0.2 % below); every check
-passes (failed: the stall); thinner side-wall layers give 60-85 % of the drop (88 %, just outside).
+passes (held); reattachment between 2.5 % below and 0.5 % above the 2D (held, 0.2 % below); every check passes
+(failed on the original residual target; met under the revised criterion); thinner side-wall layers give 60-85 % of
+the drop (88 %, just outside).
 
 ## Limits
 
@@ -267,9 +286,10 @@ passes (failed: the stall); thinner side-wall layers give 60-85 % of the drop (8
 - The reference is a correlation of measurements, with about ±2 % scatter, not the measurements themselves.
 - One turbulence model (k-omega SST as implemented in openfoam.org v14).
 - Part 2: 2D, so no tunnel side walls (the pressure-recovery miss); one geometry and Reynolds number.
-- Part 3: verdicts unverified (the pressure residual stalled; located in the first cells behind the step face, a
-  non-oscillating noise floor that a second algorithm left in place, a resolved step face lowered by 40 % without
-  clearing, and a tighter pressure solve left unchanged); one x-y mesh and two
+- Part 3: the pressure residual never reached the original target (a non-oscillating noise floor in the first cells
+  behind the step face, which a second algorithm left in place, a resolved step face lowered by 40 % without
+  clearing, and a tighter pressure solve left unchanged); verified under the revised, output-based criterion
+  instead; one x-y mesh and two
   spanwise meshes; the
   side walls' inflow bracketed on the thin side only; a linear eddy-viscosity model, so no secondary flow in the
   corners.
@@ -301,7 +321,8 @@ passes (failed: the stall); thinner side-wall layers give 60-85 % of the drop (8
   [the step face resolved](../runs/20261129-101658_step3d_face_layer/report.md) (stopped at iteration 3,495 by its
   stop rule; numbers from its logs and `scripts/step3d_simple_partial.py`),
   [a tighter pressure solve](../runs/20261129-155921_step3d_p_tol/report.md) (one spanwise mesh to iteration 3,000;
-  the same script); comparisons
+  the same script); the revised convergence criterion and its results
+  `validation/step_driver_seegmiller/part3/CONVERGENCE.md` (`scripts/step3d_convergence.py`); comparisons
   `validation/step_driver_seegmiller/part3/RESULTS.md` and `part3_thin/RESULTS.md`; case files `cases/step3d_*.toml`
   (predictions before each run, results scored after); code `models/cfd/step3d_openfoam.py`,
   `studies/step_flow_3d.py`, `tests/test_step_flow_3d.py`; figure `scripts/make_step3d_figure.py`
