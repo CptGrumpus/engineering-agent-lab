@@ -1727,8 +1727,11 @@ def step_sidewalls():
     """Study 19 part 3: the step in 3D with the tunnel's side walls. Left, the pressure along the floor at mid-span
     (part 2's 2D model, the 3D model, its thinner-side-wall-layer bracket, the measurements, the limit's window at
     30 H). Right, the floor's skin friction from mid-span to the side wall, on a scale that runs to the true extremes
-    (the study session's own figure caps it at the 99th percentile). The 3D runs failed verification (residual
-    stall), so their results carry the hollow not-verified mark, never the filled one."""
+    (the study session's own figure caps it at the 99th percentile). The 3D runs never reached the original residual
+    target, so their own records say FAIL; the revised, output-based convergence criterion (part3/CONVERGENCE.md,
+    committed before it was applied; the user's decision of 2026-11-29) verifies them, and that's what the filled
+    marker rests on. Asserts both: the recorded FAIL is on `converged` and `continuity` alone, every run-level check
+    passed, and convergence.json marks the point converged; a run that breaks any of these fails the figure."""
     import matplotlib.colors as mc
     sys.path.insert(0, str(REPO / "validation" / "step_driver_seegmiller"))
     import compare as sc
@@ -1739,7 +1742,16 @@ def step_sidewalls():
     res2 = json.loads((V / "comparison.json").read_text(encoding="utf-8"))
     assert (res["run"], res["point"]) == (STEP3_RUN, STEP3_PT) and (thin["run"], thin["point"]) == (STEP3_THIN_RUN, STEP3_THIN_PT)
     assert (res2["run"], res2["point"]) == (STEP_RUN, STEP_PT)
-    assert res["verification"]["status"] == "FAIL" and thin["verification"]["status"] == "FAIL"     # drawn as not verified
+    conv = json.loads((V / "part3" / "CONVERGENCE.md").with_name("convergence.json").read_text(encoding="utf-8"))
+    conv = {(p_["run"], p_["label"]): p_ for p_ in conv["points"]}
+    for run, pt_ in ((STEP3_RUN, STEP3_PT), (STEP3_THIN_RUN, STEP3_THIN_PT)):
+        ver = json.loads((RUNS / run / "verification.json").read_text(encoding="utf-8"))
+        assert ver["status"] == "FAIL"                                           # the original residual target, missed
+        assert all(c["status"] == "PASS" for c in ver.get("run_checks", [])), run
+        failed = {c["id"] for p_ in ver["points"] if p_["label"] == pt_ for c in p_["checks"] if c["status"] != "PASS"}
+        assert failed <= {"converged", "continuity"}, (run, failed)              # nothing but the replaced target
+        c_ = conv[(run, pt_)]
+        assert c_["converged"] and c_["C1"] and c_["C2"] and c_["C3"] and c_["C4"] in (True, None), (run, c_)
     o2 = point(STEP_RUN, STEP_PT)["solver_outputs"]
     o3 = point(STEP3_RUN, STEP3_PT)["solver_outputs"]
     ot = point(STEP3_THIN_RUN, STEP3_THIN_PT)["solver_outputs"]
@@ -1766,7 +1778,7 @@ def step_sidewalls():
     fk.dots(ax, cp_m[m, 0], cp_m[m, 1] - cp_m0, color=REF, size=30)
     ax.errorbar([30.0], [meas], yerr=[[s3["limit"]], [s3["limit"]]], fmt="none", ecolor=INK2, elinewidth=1.2, capsize=4, zorder=3.5)
     fk.status_dot(ax, 30, y2, "misses", size=48)
-    fk.status_dot(ax, 30, y3, "held", size=48)
+    fk.status_dot(ax, 30, y3, "meets", size=48)
     ax.set_xlim(-4.5, 36)
     ax.set_ylim(-0.08, 0.2)
     fk.label(ax, 21, y2 + 0.012, f"2D, no side walls: {s2['ours']:.3f}", ha="center", va="bottom", color=INK2, size=8.5)
@@ -1814,8 +1826,8 @@ def step_sidewalls():
     cb.ax.tick_params(length=0, labelsize=8.5, colors=INK2)
     cb.set_label("skin friction coefficient × 1000", color=INK2, fontsize=9)
     fk.heading(fig, "With the tunnel's side walls in the model, the pressure recovery lands on the measurement",
-               "3D k-omega SST over half the span. The 3D runs stopped short of their convergence target, so the result is not verified")
-    fk.key(fig, [("measured", "dot", REF), ("3D model", "line", MODEL), ("2D model", "line", fk.HELD), ("not verified", "held", None),
+               "3D k-omega SST over half the span. Verified on an output-based convergence test; the original residual target wasn't reached")
+    fk.key(fig, [("measured", "dot", REF), ("3D model", "line", MODEL), ("2D model", "line", fk.HELD), ("meets", "meets", None),
                  ("misses", "misses", None)], y_in=0.66)
     fk.save(fig, "step_sidewalls")
 

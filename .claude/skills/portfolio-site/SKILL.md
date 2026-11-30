@@ -64,6 +64,11 @@ A result from a run that failed verification is never shown as a pass. Use the s
   verification status, so a rerun that passes forces the marker to be changed on purpose. Even a tiny miss is hollow.
 - A cross-check that agrees with a verified design model gets its own requirement row, so the design's row stays met.
 - Retire a "pending" status and its card label once its check lands; grep site/ for the key so the CSS class goes too.
+- When the user replaces a verification criterion (study 19 part 3: a residual target swapped for an output-based
+  convergence test, committed before it was applied), the result becomes a plain pass only with the new criterion
+  named on the page and the original target's miss stated. The figure asserts both: the run's recorded FAIL is on
+  the replaced checks alone, and the new criterion's results file passes the point. Confirm the decision with the
+  user before pushing; a peer's report of it is not the decision.
 
 ## Wording
 
