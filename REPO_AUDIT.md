@@ -5,9 +5,10 @@ repository and no other context should be able to act on it.
 
 ## Status (2026-11-29, 17:30)
 
-- **Phase 0 done**, except two items. The README table lists all 57 registered models (the five named below were
-  added since). New guard `tests/test_case_inputs.py`: every case file matches its latest committed run's saved
-  inputs (275 of 276 checked; it fails naming the setting and the run). `ruff` 0.17.6 in the `dev` extra and the lock
+- **Phase 0 done**, except two items. `tests/test_case_records.py` (915fa29, 2026-11-26) already guards both quick
+  wins: every case file matches its latest committed run's saved inputs, and every registered model is in the
+  README table (all 57 are). A duplicate added on 2026-11-29 (`tests/test_case_inputs.py`) was removed the same
+  evening. `ruff` 0.17.6 in the `dev` extra and the lock
   file, check only, with the core rules pinned (`E4`, `E7`, `E9`, `F` in `pyproject.toml`): 256 findings, 187 of them
   style that engineering code uses on purpose (`I` for a second moment of area, `a = 1; b = 2`), 30 unused
   variables (the five in study and validation code read: leftovers, none hides a check), no undefined names. Not yet

@@ -50,3 +50,35 @@ floor, not results.
 
 What this does not change: every other check of those runs, and the requirements. A point that passes C1-C3 and every
 other check is verified; the page then says the original residual target was not reached and why it was replaced.
+
+## Results
+
+Applied 2026-11-29 18:58 by `scripts/step3d_convergence.py` (output `convergence.json`). The refinement change C2 uses
+is step3d_sidewalls' 3.72e-4 in the field recovery (its two spanwise levels), so C2's limit is 3.7e-5 for every
+point; step3d_sidewalls_simple's own change is 3.71e-4.
+
+| Run, point | Iterations | Recovery moved, last 10 % (C1 2e-4, C2 3.7e-5) | Mass balance (C3) | C4 | p residual fell (orders, from the 3D start) | Converged |
+|---|---|---|---|---|---|---|
+| step3d_symmetry | 8,000 | 5.7e-7 | 9.4e-11 | - | 3.33 | yes |
+| step3d_sidewalls, level 1 | 12,000 | 3.0e-7 | 2.9e-10 | yes | 2.90 | yes |
+| step3d_sidewalls, level 1.41 | 12,000 | 3.1e-7 | 2.9e-10 | yes | 2.91 | yes |
+| step3d_sidewall_start | 12,000 | 6.4e-7 | 2.8e-8 | - | 2.43 | yes |
+| step3d_sidewalls_simple, level 1 | 20,000 | 1.4e-6 | 8.2e-11 | yes | 3.76 | yes |
+| step3d_sidewalls_simple, level 1.41 | 20,000 | 1.6e-6 | 1.4e-10 | yes | 3.68 | yes |
+| step3d_p_tol | 3,000 | 7.2e-6 | 3.6e-9 | - | 3.06 | yes |
+
+C4: SIMPLE and SIMPLEC agree on the recovery to 1.2e-6 and 6.6e-7 on the two levels (limit 3.7e-5), on Xr/H to
+0.013 % and on Cf(20 H) to 0.006 % (limit 0.1 %).
+
+With `converged` and `continuity` replaced by C1-C4, each run's remaining checks decide its status:
+- **step3d_sidewalls: verified** (both levels; every other point check and both refinement checks passed). This is
+  the run the page's verdicts rest on: REQ-S1, S2 and S3 pass, now verified.
+- **step3d_sidewalls_simple (rerun): verified** (both levels; every other check passed).
+- **step3d_sidewall_start: verified** (one point; every other check passed): the thin side of the inflow bracket.
+- **step3d_symmetry: still FAILS `uz_zero`** (a spanwise velocity of 1.3e-3 U_ref where the symmetry limit needs
+  zero, in the near-stagnant corner): a different check, not changed here. Its comparison with the 2D model (recovery
+  to 2e-5, Xr/H to 8e-5) stands as before, with that check stated.
+- **step3d_p_tol: run-level FAIL** on the refinement check, as designed (one spanwise level); its point is converged.
+
+The original `verification.json` and `report.md` in each run folder still show the residual-target verdicts; this
+file supersedes them on iterative convergence only.

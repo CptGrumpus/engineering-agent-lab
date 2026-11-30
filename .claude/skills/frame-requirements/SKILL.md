@@ -124,7 +124,16 @@ model to achieve:
   theory): looser, and labelled as model form, with the reason (e.g. "correlation
   assumes a uniform entry profile; guards against gross errors only").
 - Mesh convergence: GCI limit on each requirement metric.
-- Iterative convergence: on the quantity of interest, not only residuals.
+- Iterative convergence: on the quantity of interest, not on a residual number (user, 2026-11-29: "not just
+  picking a number arbitrary and rerunning forever"). Gate on (1) each reported output settled over the last
+  10 % of iterations, to a tenth of what would matter against its limit; (2) that movement under a tenth of the
+  mesh study's change in the same output (the iteration error well under the discretisation error: Roache, ASME
+  V&V 20); (3) the conservation balance. Report the residuals and their fall as diagnostics. A normalised residual
+  depends on the solver, mesh and normalisation, so a target reached in one set-up says nothing about another:
+  study 19 carried part 2's 2D p target (1e-6) into 3D, where p levelled at 1.1-2.9e-5 in 0.5 % of the cells
+  while the recovery held to 3e-7; four reruns chased it before the criterion was replaced
+  (`validation/step_driver_seegmiller/part3/CONVERGENCE.md`). A residual gate needs a stated reason tied to
+  the outputs, or it is a diagnostic.
 
 ### 6. Write predictions before confirmation runs
 

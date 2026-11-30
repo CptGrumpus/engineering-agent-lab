@@ -75,9 +75,12 @@ and to what both models leave out. Study 7: ElmerFEM matched the FEMM motor mode
 the 18 % back-EMF excess is not a solver artefact. Its first attempt meshed the steel twice over
 the bore and read 10x low while its own mesh study converged; only the area balance caught it.
 Predict convergence on the reported quantity, not the solver's residual norm (Elmer's stalled at
-1.4e-3 while the flux linkage was stable to 1e-9 Wb). A stable output does not turn a failed residual check into a
-pass: the 3D step with side walls held its recovery to 1e-6 over the last 2,000 iterations while p stalled at 17x
-its target (study 19 part 3, 2026-11-28). Report it as measured and unverified, and say what would locate the stall.
+1.4e-3 while the flux linkage was stable to 1e-9 Wb). Judge iterative convergence by the outputs and the iteration
+error against the mesh error, not by a residual target that was never tied to them (frame-requirements 5). When a
+case gated on such a target and missed it, do not rerun to chase it and do not quietly loosen it: write the
+replacement criterion and its reason first, commit it, then apply it to every run of that configuration and keep
+the runs' own verification files as they are (study 19 part 3, 2026-11-29: four reruns chased a p floor at 17x
+its 2D-derived target while the recovery held to 3e-7; `validation/step_driver_seegmiller/part3/CONVERGENCE.md`).
 
 ## Rules
 
