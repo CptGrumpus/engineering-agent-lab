@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Answer** | Yes. Peak contact pressure 609 MPa against a 650 MPa limit, and maximum shear below the surface 184 MPa against 200 MPa. **Part 2, with the roller's ends:** a straight roller fails. Square ends, or a 1 mm edge break, load the ends at 2,700-3,000 MPa and more, against 650. **With a logarithmic crown it passes at 617 MPa** on the half-space model (A = 1.8 µm, crown drop 3.7 µm at 1 mm from the end). The 3D FE model also puts the peak at mid-length, at 635-647 MPa over nine meshes: under the limit by only 0.4-2.4 %, and unverified. The crown works from about 3 to 7 µm of drop, so it needs a grinding tolerance of about ±2 µm. |
+| **Answer** | Yes. Peak contact pressure 609 MPa against a 650 MPa limit, and maximum shear below the surface 184 MPa against 200 MPa. **Part 2, with the roller's ends:** a straight roller fails. Square ends, or a 1 mm edge break, load the ends at 2,700-3,000 MPa and more, against 650. **With a logarithmic crown it passes at 617 MPa** on the half-space model (A = 1.8 µm, crown drop 3.7 µm at 1 mm from the end). The 3D FE model also puts the peak at mid-length, at 635-647 MPa over nine meshes: under the limit by only 0.4-2.4 %, and unverified. A later run traced most of that model's error, and the zigzag at its ends, to the contact's penalty stiffness: at a fifth of it the coarsest mesh reads 634.5 MPa, smooth to the end, with its own checks nearly met. The crown works from about 3 to 7 µm of drop, so it needs a grinding tolerance of about ±2 µm. |
 | **Discipline** | Structures and vibration |
 | **Tools** | Gmsh 4.15, CalculiX 2.22 (surface-to-surface contact) |
 | **Methods** | Nonlinear contact FEA (penalty, frictionless), plane strain, displacement control, Hertz line contact as the exact reference, mesh refinement; part 2: 3D contact along the roller by half-space influence coefficients (Boussinesq, Love), checked against Hertz line and elliptical contact, with crowning profiles; a 3D CalculiX contact model of the crowned roller as a cross-check |
@@ -106,7 +106,7 @@ reached:
 
 Both models say the gentle crown fails at the ends. But the FE reads 5 % higher at mid-length at every load. A
 closer look at the FE explains most of it: its nodal contact pressures integrate to 10-12 % more than the reaction
-(the coarse mesh smears the contact's edge), and corrected for that, its mid-length section carries about 514 N/mm
+(I put it down to the coarse mesh smearing the contact's edge; a later run traced most of it to the penalty stiffness, below), and corrected for that, its mid-length section carries about 514 N/mm
 at the 451 N/mm mean load, against the half-space's 458, with a mid-length pressure that matches Hertz for 514 within
 1 %. The FE puts more of the load in the middle. That is what the half-space's known limit predicts: it continues past
 the roller's end face, so it makes the ends too stiff and draws load to them. For the crowned design, whose peak is
@@ -148,8 +148,8 @@ The interpolated profile reads 589 MPa at that spot and peaks at 647.0 at mid-le
 **Where the FE's ends are settled, its peak is at mid-length, as on the half-space model.** Mid-length reads
 634.5-647.1 MPa across all six meshes: under the 650 limit by 0.4-2.4 %. That is 3-5 % above the half-space's 617,
 the end effect the coarse check found. The FE's own checks are not all met: its nodal contact pressures add up to
-6-11 % more than the load, because the contact mesh smears the edge of the patch. So every FE verdict stays
-unverified.
+6-11 % more than the load, which I put down to the contact mesh smearing the edge of the patch (the penalty run below
+shows it is mostly the penalty stiffness). So every FE verdict stays unverified.
 
 **So the crowned design passes on both models, but the FE's margin is too thin to count as independent
 confirmation.** The design number is the half-space's 617 MPa, which meets all of that model's exact checks. The 3D FE
@@ -173,7 +173,7 @@ at three load steps, with the predictions committed first (cases `roller_fe_fine
   0.83-0.90 of it at 0.6 mm from the end. Then the last two loaded layers before the contact's edge zigzag: on the
   finest mesh's first step, 516 MPa and then 635 MPa on layers 0.13 mm apart. Which of the two reads high changes
   with the mesh and the load step. A smooth crown gives no such zigzag. It comes from the penalty contact at the edge
-  of the patch.
+  of the patch, as the penalty run below confirmed.
 - **The step check passed on the finest mesh by coincidence.** There the high layer happens to be the same one at all
   three steps, so the end follows the load and the check passes (1.9 % against 3 %). But the profile shows the same
   zigzag as the coarser meshes. I had bet 2 to 1 that the end would stay unsettled there. The check said it settled,
@@ -185,6 +185,33 @@ So the FE cross-check stands as stated above. Its peak is at mid-length on every
 limit by 0.4-2.4 %, and unverified. On these three meshes its last loaded layers at the end can't be read. On two
 earlier ones (end layers of 0.1 and 0.025 mm growing 1.2 times per layer, two load steps each) the profile falls
 smoothly to the contact's edge, with no peak there; what decides it is not established. The design number stays the
+half-space's 617 MPa.
+
+**What makes the end zigzag: the penalty stiffness.** The layer growth looked likely at first (1.4 on the zigzagging
+meshes, 1.2 on the smooth ones), but the 0.05 mm end layer zigzags at 1.2 too. So one more run (case
+`roller_fe_penalty`) took the strongest zigzag, the 0.08 mm mesh above, and changed one thing: the stiffness of the
+penalty springs that keep the surfaces from passing through each other, at 10, 50 (every run so far) and 250 times
+E / h. I bet 2 to 1 it wouldn't matter: at 50 E / h the springs compress 0.005 µm, a thousandth of how much the crown
+changes from one layer to the next. I was wrong:
+
+| Penalty | Mid-length | Last loaded layers at step 2, against mid-length | Pressures' sum against the load | Hertz at mid-length |
+|---|---|---|---|---|
+| 10 E / h | 634.5 MPa | 0.85, 0.81, 0.74, 0.71, 0.07 (smooth) | +3.2 % | 1.05 % (passes) |
+| 50 E / h | 647.1 MPa | 0.86, 0.83, 1.14, 0.91, 0.10 | +10.5 % | 3.7 % |
+| 250 E / h | 768.0 MPa | 1.18, 1.00, 2.30, 1.52, 1.63 | +49 % | 24 % |
+
+- **The 50 row repeats the earlier run exactly,** to 0.0 MPa at every layer of every step, so the comparison is clean.
+- **The force doesn't change; the pressure reading does.** The reactions agree to 0.1 % at all three. What grows with
+  the stiffness is the oscillation of the nodal contact pressures, so their sum overshoots the load.
+- **At 50 E / h the load itself is smooth.** Integrated across the patch, layer by layer, it falls steadily towards
+  the end (0.68, 0.63, 0.46 of mid-length's) right where the peak reading spikes to 1.14.
+- **At 10 E / h the end reads cleanly:** the peak sits at mid-length (634.7 MPa), the load-step check passes (0.002),
+  and the Hertz check at mid-length passes. The pressures' sum is 3.2 % over the load against a 3 % limit, so it is
+  still unverified, narrowly.
+
+So the "edge smearing" I had blamed for the FE's 6-11 % excess is mostly this oscillation. Every FE run above used
+50 E / h, so their scatter at mid-length (634.5-647.1 MPa) carries it too. Still to show: that 10 E / h is soft enough
+(a softer point should read the same) and what the three contact meshes read at it. The design number stays the
 half-space's 617 MPa.
 
 ### What the checks caught
@@ -208,6 +235,9 @@ half-space's 617 MPa.
   followed the load. The profile along the roller showed that the same two layers still zigzag as on the coarser
   meshes. The high one had simply landed on the same layer at every step. Agreement between load steps is necessary
   for a settled end, but it isn't sufficient.
+- **A prediction I got wrong, on purpose to test.** I bet the penalty stiffness wouldn't matter, from how little the
+  springs compress. A fifth of the stiffness removed the zigzag and cut the pressures' excess from 10.5 % to 3.2 %;
+  five times it made both far worse. The compression was never the mechanism: the oscillating pressure reading was.
 
 ### The roller as built
 
@@ -222,8 +252,9 @@ synthetic.
 
 - Both bodies are half-spaces: the roller's end face and the plate's edges are left out. That overstates a sharp end's
   peak somewhat, but the failing profiles fail by 3 to 4 times, and the crowned design's peak is at mid-length.
-- The 3D FE cross-check is unverified. Its nodal contact pressures add up to 6-11 % more than the load. On the three
-  meshes refined at the end, its last two loaded layers zigzag, so there it can't read the very end of the contact.
+- The 3D FE cross-check is unverified. At the penalty stiffness used for its nine meshes (50 E / h) its nodal contact
+  pressures add up to 6-11 % more than the load and its last loaded layers zigzag. At 10 E / h, on one mesh, the
+  excess is 3.2 % and the end is smooth; a softer check point and the other meshes at that stiffness are not run.
   Its mid-length margin (0.4-2.4 %) is thinner than that uncertainty.
 - No misalignment. A tilted roller loads one end; a crown's tolerance to tilt is a separate check.
 - Contact pressure only; the subsurface shear (part 1's second requirement) is not computed along the roller.
@@ -247,3 +278,5 @@ synthetic.
   0.045 mm point was stopped to free the machine and [rerun alone](../runs/20261128-215602_roller_fe_fine_045/report.md);
   scored in `cases/roller_fe_fine.toml` and `cases/roller_fe_fine_045.toml`); the load-step check
   `scripts/roller_step_consistency.py`; study `studies/roller_3d.py` (tests `tests/test_roller_3d.py`)
+- Part 2, the penalty stiffness: [10 / 50 / 250 E / h on the 0.08 mm mesh](../runs/20261204-224738_roller_fe_penalty/report.md)
+  (VERIFICATION FAIL on the contact integral at all three, narrowly at 10; scored in `cases/roller_fe_penalty.toml`)

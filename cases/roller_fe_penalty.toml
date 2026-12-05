@@ -40,7 +40,36 @@
 #   P6 Time: the three points at once, about one core each. The control took 4 h 03 min (82 Newton iterations) beside two
 #      finer points; a stiffer penalty takes more iterations, a softer fewer: 10 in 2-4 h, 50 in 3-4.5 h, 250 in 3-8 h.
 #      Started about 23:00 at below-normal priority: done by about 07:00 on 2026-12-05.
-# Results: to come, after the run.
+# Results (run 20261204-224738_roller_fe_penalty, 22:47 to 01:45 on 2026-12-05; written 01:50): completed, VERIFICATION
+# FAIL (contact_integral at all three; hertz_mid_pressure and end_consistency at 50 and 250). The penalty stiffness
+# decides the zigzag: P4 failed, and its other branch is met exactly.
+#   P1 FAILED in part. Equilibrium, the load bracket and the elastic check pass at all three. contact_integral fails at
+#      all three but at 3.2 / 10.45 / 49.2 % (predicted 9-12 % at all); hertz_mid_pressure PASSES at 10 (1.05 %) and
+#      fails at 50 (3.70 %) and 250 (24.2 %) (predicted 3-4.5 % at all).
+#   P2 HELD exactly: the control repeats roller_fe_fine's 0.08 mm point to 0.0 MPa at every layer of every step
+#      (mid-length 647.1, peak 716.2 MPa at the target load).
+#   P3 FAILED: mid-length at the target load 634.5 MPa at 10 (-1.9 %) and 768.0 at 250 (+18.7 %), against within
+#      0.5 % of 647.1. The reactions are the same at all three to 0.1 % (3,649-3,653 N at step 1).
+#   P4 FAILED as written; the "if instead" branch is met. At 10 E / h the profile falls smoothly to the edge at all
+#      three steps (step 2: 0.85, 0.81, 0.74, 0.71, then 0.07 x mid-length at z 14.140 to 14.822), the peak is at
+#      mid-length (634.7 against 634.5 MPa) and end_consistency passes at 0.0023. At 250 the zigzag is stronger than
+#      the control's and reaches mid-length: step 2 reads 1.00, 2.30, 1.52, 1.63 x mid-length over the last loaded
+#      layers (control 0.83, 1.14, 0.91, 0.10), end_consistency 0.34.
+#   P5 HELD: the outermost loaded node moves inward or stays, layer by layer, at every point and step (0.47, 0.40,
+#      0.32, 0.16 mm at 50, step 1). At 50 the half line load also falls smoothly where the peak spikes (step 2: 0.68,
+#      0.63, 0.46 x mid-length's at z 14.404 / 14.592 / 14.726 while the peak reads 0.83, 1.14, 0.91): the load is
+#      distributed smoothly and the spike is in the nodal pressure across the patch. At 250 the line load zigzags too.
+#   P6 HELD in part: 70 / 82 / 107 Newton iterations; 2 h 04 / 2 h 24 / 2 h 58 min (predicted 2-4 / 3-4.5 / 3-8 h);
+#      done 01:45, not about 07:00.
+# What it shows: my reasoning from the overclosure (0.005 um at 50 E / h, a thousandth of the crown's change between
+# layers) was wrong; the penalty works through the nodal contact pressures, which oscillate more as the penalty
+# stiffens while the reactions do not move. The integral of the nodal pressures over the patch exceeds the reaction by
+# 3.2 / 10.45 / 49.2 %, so the "edge smearing, about h / b" that every FE point of study 10 was said to show is mostly
+# this oscillation: at 10 E / h the coarsest in-plane mesh nearly passes (3.2 % against 3 %) and the Hertz check at
+# mid-length passes at 1.05 %. Every earlier 3D roller run used 50 E / h, so their mid-length scatter over the in-plane
+# meshes (634.5 / 640.5 / 647.1 MPa) and their end readings carry it too. Not shown yet: whether 10 E / h is soft enough
+# (a softer point, e.g. 3 E / h, overcloses 0.08 um, 0.5 % of the 15.5 um approach) and how the three in-plane meshes
+# read at it. The half-space model's verified 617 MPa stays the design number.
 
 [case]
 name = "roller_fe_penalty"

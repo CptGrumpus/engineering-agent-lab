@@ -86,6 +86,16 @@ Part of build-model's tool notes (surface-to-surface penalty contact (roller, bo
   real edge peak rises over several layers, a zigzag alternates. Not every fine end zigzags: roller_fe_end's 0.1 and
   0.025 mm end layers (growing 1.2 per layer) fell smoothly to the edge, its 0.05 mm one zigzagged; what decides it
   is not established, so state the scope of the meshes that show it.
+- **Sweep the penalty stiffness before reading nodal contact pressures; the overclosure does not bound the error.**
+  roller_fe_penalty (2026-12-05) repeated the zigzagging 0.08 mm roller point at 10 / 50 / 250 E / h: reactions equal
+  to 0.1 %, but the nodal CSTR pressures oscillate more as the penalty stiffens. Their integral over the patch exceeded
+  the reaction by 3.2 / 10.5 / 49 %, mid-length read 634.5 / 647.1 / 768.0 MPa, and the end zigzag vanished at 10 and
+  grew at 250. I had predicted no effect because the overclosure (0.005 um at 50 E / h) was a thousandth of the
+  geometry's change between layers: wrong mechanism. So the "edge smearing about h / b" blamed for every roller FE
+  point's contact-integral excess was mostly the penalty. Rules: (1) the pressure integral against the reaction is the
+  check that exposes it; (2) choose the penalty by a sweep (the softest whose overclosure stays negligible, then one
+  softer point that must read the same), not by a fixed 50 E / h; (3) the layer-by-layer line load can be smooth where
+  the nodal peak spikes.
 - One contact solve can stall on a particular mesh: the 0.7 mm joint hit a 4 h timeout while
   0.5 mm took 22 min. Swap the level (0.75 mm) rather than raise the timeout.
 - **Modes of a preloaded bolted joint (study 4 part 2, 2026-11-28; `models/fea/bracket_bolted.py`).** What worked,
