@@ -3129,6 +3129,109 @@ def roller_fe():
     fk.save(fig, "roller_fe")
 
 
+ROLLER_PEN = "20261204-224738_roller_fe_penalty"
+
+
+def roller_penalty():
+    """Study 10 part 2: what makes the 3D model's end layers zigzag. roller_fe_fine's 0.08 mm point solved again with
+    only the contact's penalty stiffness changed, 10 / 50 / 250 E / h (50 is every earlier FE run). (a) The last
+    2.5 mm at the middle load step (0.3 % under 500 N/mm), against mid-length: smooth at 10, a spike at 50, a zigzag
+    to 2.3 at 250. (b) At 50 E / h the load itself, integrated across the patch layer by layer, falls smoothly where
+    the nodal peak pressure spikes: the reading oscillates, not the load. (c) The nodal pressures' sum over the
+    reaction, against the 3 % check: every point misses it (10 narrowly), so every result stays unverified. Asserts
+    the study's table (7670c78) from point.json and verification.json, and that the 50 point repeats roller_fe_fine."""
+    pts = sorted((RUNS / ROLLER_PEN / "points").iterdir())
+    ver = json.loads((RUNS / ROLLER_PEN / "verification.json").read_text(encoding="utf-8"))
+    ver = {p_["label"]: p_ for p_ in ver["points"]}
+    rows = []
+    for pd in pts:
+        d = point(ROLLER_PEN, pd.name)
+        assert ver[pd.name]["status"] == "FAIL"                              # drawn as missing the check
+        chk = {c["id"]: c for c in ver[pd.name]["checks"]}
+        step = d["solver_outputs"]["steps"][1]                               # the middle load step
+        z = np.asarray(step["z_profile_mm"])
+        p = np.asarray(step["p_along_z_MPa"]) / step["p_mid_MPa"]
+        q = np.asarray(step["q_half_along_z_N_per_mm"]) / step["q_half_along_z_N_per_mm"][0]
+        rows.append(dict(k=d["parameters"]["penalty_stiffness_factor"], par=d["parameters"], m=d["metrics"], z=z, p=p, q=q,
+                         F=abs(step["F_top_N"]), over=chk["contact_integral"]["value"], tol=chk["contact_integral"]["tolerance"],
+                         ok={c: s_["status"] == "PASS" for c, s_ in chk.items()}))
+    assert [r["k"] for r in rows] == [10.0, 50.0, 250.0]
+    for r in rows[1:]:                                                      # one change: the penalty stiffness
+        assert {k: v for k, v in r["par"].items() if k != "penalty_stiffness_factor"} == \
+               {k: v for k, v in rows[0]["par"].items() if k != "penalty_stiffness_factor"}
+    assert [round(r["m"]["mid_contact_pressure_MPa"], 1) for r in rows] == [634.5, 647.1, 768.0]
+    assert [round(r["m"]["peak_contact_pressure_MPa"], 1) for r in rows] == [634.7, 716.2, 1739.8]
+    assert [round(100 * r["over"], 1) for r in rows] == [3.2, 10.5, 49.2] and all(r["tol"] == 0.03 for r in rows)
+    assert rows[0]["ok"]["end_consistency"] and rows[0]["ok"]["hertz_mid_pressure"] and not rows[0]["ok"]["contact_integral"]
+    Fs = [r["F"] for r in rows]
+    assert round(100 * (max(Fs) - min(Fs)) / min(Fs), 1) == 0.1             # the reactions agree to 0.1 % (0.105)
+    ref = point(*ROLLER_FE_FINE[0])["metrics"]
+    assert all(abs(ref[k] - rows[1]["m"][k]) < 0.05 for k in ref)            # the control repeats roller_fe_fine
+    zl = [14.140132, 14.403666, 14.591904, 14.72636, 14.8224]               # the last five loaded layers
+    k_ = [int(np.argmin(abs(rows[0]["z"] - zz))) for zz in zl]
+    assert max(abs(rows[0]["z"][i] - zz) for i, zz in zip(k_, zl)) < 1e-6
+    assert [round(float(r["p"][i]), 2) for i in k_ for r in rows[:1]] == [0.85, 0.81, 0.74, 0.71, 0.07]
+    assert [round(float(rows[1]["p"][i]), 2) for i in k_] == [0.86, 0.83, 1.14, 0.91, 0.10]
+    assert [round(float(rows[2]["p"][i]), 2) for i in k_] == [1.18, 1.00, 2.30, 1.52, 1.63]
+    assert [round(float(rows[1]["q"][i]), 2) for i in k_[1:4]] == [0.68, 0.63, 0.46]
+    col = {10.0: MODEL, 50.0: REF, 250.0: THIRD}
+
+    fig, gs = fk.new(FULL, 3.9, 1, 3, top=1.0, wspace=0.34, width_ratios=[1.25, 1.25, 0.85])
+    ax = fig.add_subplot(gs[0, 0])
+    fk.style(ax)
+    ax.set_xlim(12.4, 15.0)
+    ax.set_ylim(0, 2.5)
+    ax.axhline(1.0, color=fk.AXIS, linewidth=0.8, zorder=1)
+    for r in rows:
+        m = (r["z"] >= 12.4) & (r["z"] <= 14.9)
+        ax.plot(r["z"][m], r["p"][m], color=col[r["k"]], linewidth=1.8, marker="o", markersize=3.2, zorder=3 + r["k"] / 100)
+    i2 = k_[2]
+    fk.callout(ax, (zl[2], float(rows[2]["p"][i2])), (-34, 0), "250 E / h:\n2.30 × mid-length", ha="right", va="center")
+    fk.callout(ax, (zl[2], float(rows[1]["p"][i2])), (-58, 26), "50 E / h: 1.14", ha="right", va="bottom")
+    fk.callout(ax, (zl[1], float(rows[0]["p"][k_[1]])), (-40, -30), "10 E / h: smooth\nto the edge", ha="right", va="top")
+    ax.set_xlabel("distance from mid-length, mm (the end is at 15)")
+    ax.set_ylabel("peak pressure against mid-length")
+    fk.panel(ax, "(a) The roller's end, three stiffnesses")
+
+    ax = fig.add_subplot(gs[0, 1])
+    fk.style(ax)
+    ax.set_xlim(12.4, 15.0)
+    ax.set_ylim(0, 1.3)
+    ax.axhline(1.0, color=fk.AXIS, linewidth=0.8, zorder=1)
+    r = rows[1]
+    m = (r["z"] >= 12.4) & (r["z"] <= 14.9)
+    ax.plot(r["z"][m], r["p"][m], color=REF, linewidth=1.8, marker="o", markersize=3.2, zorder=4)
+    ax.plot(r["z"][m], r["q"][m], color=REF, linewidth=1.8, linestyle=(0, (4, 2.5)), marker="o", markersize=3.2,
+            markerfacecolor=SURFACE, zorder=3)
+    fk.callout(ax, (zl[2], float(r["p"][i2])), (-40, 6), "peak pressure\nspikes to 1.14", ha="right", va="bottom")
+    fk.callout(ax, (zl[2], float(r["q"][i2])), (-44, -22), "load across the patch\nfalls: 0.68, 0.63, 0.46", ha="right",
+               va="top")
+    ax.set_xlabel("distance from mid-length, mm")
+    ax.set_ylabel("against mid-length")
+    fk.panel(ax, "(b) At 50 E / h: the load is smooth")
+
+    ax = fig.add_subplot(gs[0, 2])
+    fk.style(ax)
+    ax.set_xscale("log")
+    ax.set_xlim(6, 420)
+    ax.set_ylim(0, 58)
+    fk.limit(ax, 100 * rows[0]["tol"], "check 3 %", bad="above", axis="y", at=0.97)
+    for r in rows:
+        fk.status_dot(ax, r["k"], 100 * r["over"], "misses", size=54)
+        fk.label(ax, r["k"], 100 * r["over"], f"{100 * r['over']:.1f} %", dy=9, ha="center", va="bottom", color=INK, size=8.5)
+    ax.set_xticks([10, 50, 250], ["10", "50", "250"])
+    ax.minorticks_off()
+    ax.set_xlabel("penalty stiffness, × E / h")
+    ax.set_ylabel("pressures' sum over the load, %")
+    fk.panel(ax, "(c) Excess over the load")
+    fk.heading(fig, "A softer contact penalty smooths the roller's end; a stiffer one makes it zigzag",
+               "One 3D mesh, three stiffnesses, nothing else changed. The force agrees to 0.1 %; the pressure reading "
+               "doesn't. All three miss the 3 % check")
+    fk.key(fig, [("10 E / h", "line", MODEL), ("50 E / h, every earlier run", "line", REF), ("250 E / h", "line", THIRD),
+                 ("check missed", "misses", None)], y_in=0.66)
+    fk.save(fig, "roller_penalty")
+
+
 def steel_knee():
     """Study 28 part 2: the study session's figure (scripts/make_steel_knee_figure.py), converted for the site."""
     from PIL import Image
@@ -3313,7 +3416,7 @@ ALL = {f.__name__: f for f in (cfd_tolerance, cfd_duct, cfd_response, cfd_field,
                                qc_liftoff, qc_iso, coldplate_response, pipe_friction, motor_comparison,
                                motor_rotor, pv_nozzle, step_comparison, step_sidewalls, step_stall, step_algorithms, bracket_bolted, random_vibration, bracket_uncertainty,
                                fan_rotor, fan_rotor_campbell, crack_growth, motor_efficiency, motor_airgap, oring_seal, shaft_fillet,
-                               enclosure_revb, enclosure_field, steel_frame, flag_fsi, crack_surface, keyed_shaft, steel_knee, rotor_solid, strap_3d, nozzle_limit, nozzle_yield, oring_cover, duct_section, roller_halfspace, roller_fe)}
+                               enclosure_revb, enclosure_field, steel_frame, flag_fsi, crack_surface, keyed_shaft, steel_knee, rotor_solid, strap_3d, nozzle_limit, nozzle_yield, oring_cover, duct_section, roller_halfspace, roller_fe, roller_penalty)}
 # not on the site (the earlier model's thermal result): motor_thermal
 
 if __name__ == "__main__":

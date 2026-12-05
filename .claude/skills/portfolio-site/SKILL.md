@@ -41,7 +41,9 @@ Chart rules (figkit, labels, hollow markers, stopped runs) are in the `publicati
   number no committed script prints.
 - Check a study-session colour scale before using its figure: run it to the true peak, labelled "peak".
 - Read a Part 2 for whether it overturns Part 1's recommendation, not only for what it adds.
-- When the study session corrects a claim, grep the whole site for the same claim in your own wording.
+- When the study session corrects a claim, grep the whole site for the same claim in your own wording, and for
+  the reasoning the correction disproves (study 10: "the overlap is tiny, so the penalty is harmless" also
+  propped up part 1's check); rest a surviving claim on evidence that still holds.
 - Before saying a file is missing, list the run's tracked files without filters (`git ls-files runs/<run>`).
 - Read a commit hash or a count from git before quoting it to anyone.
 

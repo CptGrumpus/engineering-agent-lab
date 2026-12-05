@@ -660,7 +660,7 @@ REQS = [
         ("Max shear below the surface", "≤ 200 MPa", "184 MPa", "met"),
         ("Part 2: peak contact pressure along a 30 mm roller, straight", "≤ 650 MPa", "over 2,000 MPa at the ends, growing as the grid refines", "fail"),
         ("Part 2: peak contact pressure, logarithmic crown (A = 1.79 µm)", "≤ 650 MPa", "617 MPa at mid-length on the half-space model (mesh uncertainty 0.03 %)", "met"),
-        ("Part 2: the crown in the 3D finite-element model", "≤ 650 MPa", "635-647 MPa at mid-length over nine meshes; the 3D runs' contact pressures add up to 6-11 % over the load; on the three meshes refined at the end, the very end can't be read", "unverified")]),
+        ("Part 2: the crown in the 3D finite-element model", "≤ 650 MPa", "635-647 MPa at mid-length over nine meshes, all at a 50 E / h penalty stiffness, where the contact pressures add up to 6-11 % over the load and the end layers zigzag; at 10 E / h one mesh reads 634.5 MPa, smooth to the end, 3.2 % over the load", "unverified")]),
     ("heat", "11", "Cold-plate heat transfer", [
         ("Coolant temperature rise", "≤ 10 K", "7.2 K", "met"),
         ("Peak wall temperature", "≤ 45 °C", "44.03 °C, mesh uncertainty 0.23 % of the rise", "met"),
