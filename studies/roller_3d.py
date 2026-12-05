@@ -111,18 +111,24 @@ def read_steps(W, params, work: Path, approaches) -> list[dict]:
         # the contact pressure integrated over the quarter patch (trapezoid across x on each layer, then along z):
         # against the reaction it measures how far the nodal pressures smear the contact edge (12 % on the 0.08 mm
         # trial mesh), and it corrects the mid-length line load for the Hertz check
-        lines = []
+        lines, widths = [], []
         for z in zs:
             Q = P[np.abs(P[:, 1] - z) < 1e-6]
             Q = Q[np.argsort(Q[:, 0])]
             lines.append(float(np.trapezoid(Q[:, 2], Q[:, 0])))
+            loaded = Q[Q[:, 2] > 0, 0]
+            widths.append(float(np.abs(loaded).max()) if loaded.size else 0.0)
         integral = float(np.trapezoid(lines, zs))
         steps.append({"approach_mm": float(a), "F_top_N": float(tops[-1]["rows"][0][1]),
                       "F_bottom_N": float(bots[-1]["rows"][0][1]), "p_peak_MPa": float(P[kmax, 2]),
                       "p_peak_z_mm": float(P[kmax, 1]), "p_mid_MPa": float(mid[:, 2].max()),
                       "q_mid_N_per_mm": q0, "contact_integral_N": integral, "tau_max_MPa": tau,
                       "tau_max_xyz_mm": [float(v) for v in coord[tau_node]], "z_profile_mm": zs,
-                      "p_along_z_MPa": [float(P[np.abs(P[:, 1] - z) < 1e-6, 2].max()) for z in zs]})
+                      "p_along_z_MPa": [float(P[np.abs(P[:, 1] - z) < 1e-6, 2].max()) for z in zs],
+                      # per layer, the quarter model's half of the line load (N/mm, across x >= 0) and the outermost
+                      # loaded node's |x| (mm): added 2026-12-04 for roller_fe_penalty, to tell a peak that zigzags
+                      # alone from a load that does
+                      "q_half_along_z_N_per_mm": lines, "loaded_x_along_z_mm": widths})
     return steps
 
 
