@@ -27,18 +27,20 @@ plans) is in [history/backlog-to-2026-11-29.md](history/backlog-to-2026-11-29.md
 whole. Git has every earlier version. Each session keeps one `## Session handoff: <workstream>` block here and
 replaces it (CLAUDE.md, "Write handoff notes often"); the dashboard session keeps its own in DASHBOARD.md.
 
-## Session handoff: studies (2026-11-29, 17:45)
+## Session handoff: studies (2026-12-04, 22:50)
 
-**Running:** nothing.
+**Running:** `cases/roller_fe_penalty.toml` (study 10 part 2, committed af7cf65 before the run), run
+20261204-224738_roller_fe_penalty, started 22:47 through a detached .cmd (PID 37356, below-normal priority; the
+harness log is roller_fe_penalty.log in the study session's scratchpad). Three CalculiX points at once, about one core
+each (3 of 12 cores); predicted done by about 07:00 on 2026-12-05, 18 h limit. When it lands: score P1-P6 into the
+case's Results, scrub and commit the run, update page 10 and the build-model contact note, send the dashboard the
+numbers.
 
-**Since 17:45:** the user (18:50): "the more accurate convergence target you explain should be what we follow, not just picking a number arbitrary and rerunning forever". Study 19's convergence criterion replaced (14157a4 before applying, c66c509 results): the part 3 verdicts are verified; page 19, PORTFOLIO and both comparison files updated; skills frame-requirements 5 and verify-against-reference; memory convergence-on-outputs. The three-wall corner is not needed. Also: tests/test_case_inputs.py removed as a duplicate of tests/test_case_records.py.
-
-**Just finished:** `cases/step3d_p_tol.toml` (study 19 part 3), run 20261129-155921, 15:59-17:34, scored: the floor
-is not the pressure solver's tolerance (p 1.080e-5 against step3d_face_layer's 1.084e-5 at iteration 3,000;
-continuity 4.5e-7, passes); the recovery identical to 1e-5. Found while scoring: the recovery probes read the cell
-containing each station, so step3d_face_layer's -0.0005 was mostly the probe changing cells; on the field reading
-about -0.0002 (dated note in that case; lesson in build-model `tools/openfoam.md`). Page 19 updated (this session);
-the dashboard session has the numbers for its site page.
+**Since 2026-11-29 17:45:** the user (18:50) replaced study 19's convergence criterion (14157a4, c66c509): part 3's
+verdicts verified. 2026-12-04 21:18: "ok yes push" (pushed f859816..42a18a7 at 21:35 EST; tests and Pages green) and
+"run any 1 study": the study 10 zigzag test. Re-reading every FE point's profile first ruled out the layer growth as
+the sole cause (growth 1.2 zigzags at roller_fe_end's 0.05 mm end layer), so the run varies the penalty stiffness
+alone (10 / 50 / 250 x E / h, the 50 point repeating roller_fe_fine's 0.08 mm point).
 
 **Decisions the user made (2026-11-29):** 13:00, the face-layer stop rule. 15:45, the pressure-tolerance test and
 "push everything and coordinate updates with the dashboard chat" (pushed 0b79561..a6383eb at 15:51). 16:10, this
@@ -46,9 +48,8 @@ BACKLOG trim and the skill slimming (done: 556b253, 98bc1be). 17:00, the repo au
 status at the top of REPO_AUDIT.md).
 
 **Open for the user**
-- Push: every commit since a6383eb (both sessions).
-- Study 10: what makes the last loaded layers zigzag on some meshes (layer growth 1.4 against 1.2 likely); one
-  CalculiX run of several hours; no verdict changes. Offered 16:10, not chosen.
+- Study 19 part 2: the output-based convergence check on step_mesh's finest point (unconverged on the old residual
+  target); existing data, no run. Offered 2026-12-04.
 - Local data: 11 untracked run folders (about 107 MB) and 5 solver temp folders in `%TEMP%` (about 370 MB). Delete only
   on the user's OK. Offered, not chosen.
 - The repo audit's six questions (REPO_AUDIT.md, "Questions for the user"); offered 17:00, not chosen.
@@ -61,13 +62,13 @@ status at the top of REPO_AUDIT.md).
 **Stated limits, no work planned:** study 6, FSI2 amplitudes not mesh-converged; study 7, closed with open items
 (the 18 % flux excess: magnetisation level, settled by a fluxmeter test; client questions in
 `validation/motor_ornl/CLIENT_QUESTIONS.md`; ORNL's Fig. 13 check left for now, user 2026-11-23); study 10, the FE end
-not readable on roller_fe_fine's three meshes (the half-space's verified 617 MPa is the design number); study 19, the
-verdicts unverified on the residual floor.
+not readable on roller_fe_fine's three meshes (the half-space's verified 617 MPa is the design number); study 19 part 3
+verified under the output-based criterion (the original residual target not reached).
 
 **Uncommitted files:** none of this session's.
 
-**Next, in order:** 1. the push (ask); 2. other studies whose verification gated on a residual target they missed
-(a survey, offered); 3. anything from "Open for the user".
+**Next, in order:** 1. score roller_fe_penalty when it lands; 2. other studies whose verification gated on a residual
+target they missed (a survey, offered); 3. anything from "Open for the user".
 
 **Rules for this clone, beyond CLAUDE.md**
 - The dashboard session owns `site/`, `docs/`, `DASHBOARD.md`; in `scripts/`: `figkit.py`, `make_figures.py`,
