@@ -145,6 +145,13 @@ def contact_diameter(r, p):
     return 2 * float(r[k] + (r[k + 1] - r[k]) * p[k] / (p[k] - p[k + 1]))
 
 
+def contact_force(r, p):
+    """Axial force carried by the interface: 2 pi times the integral of p r dr (trapezoidal over the nodal
+    pressures, linear between nodes as the elements are), for the axisymmetric clamp state."""
+    ok = np.isfinite(p)
+    return 2 * np.pi * float(np.trapezoid(p[ok] * r[ok], r[ok]))
+
+
 class BoltedJointStudy(Study):
     name = "bolted_joint"
     models = {"ccx_bolted_joint": CalculiXBoltedJoint}
@@ -221,6 +228,14 @@ class BoltedJointStudy(Study):
             check("contact_diameter_reference", "|interface contact diameter FE - VDI cone limit D_A,Gr| / D_A,Gr "
                   "(model form)", abs(m["contact_diameter_mm"] - d["cone_limit_diameter_mm"])
                   / d["cone_limit_diameter_mm"], tol["contact_diameter_rel_tol"]),
+        ]
+        if "integral_rel_tol" in tol:     # added 2026-12-06 (bolted_joint_penalty); earlier cases re-verify unchanged
+            checks.append(check("contact_integral", "|2 pi * integral of the interface pressure r dr (theta = 0 line, end "
+                                "of the preload step) / F_V - 1| (penalty contact's nodal pressures)",
+                                abs(contact_force(np.asarray(series["r_mm"], float),
+                                                  np.asarray(series["contact_pressure_MPa"], float)) / FV - 1),
+                                tol["integral_rel_tol"]))
+        checks += [
             check("cone_fits", "VDI cone limit diameter / plate diameter (cone formula valid at or below 1)",
                   d["cone_limit_diameter_mm"] / _p(p, "plate_outer_diameter_mm"), 1.0, kind="validity"),
             check("no_bolt_bearing", "slip displacement / hole clearance (the bolt shank is not modelled: it must not "

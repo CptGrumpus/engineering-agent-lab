@@ -1,0 +1,117 @@
+# Study 1 (bolted joint), a penalty check: does the contact penalty move the contact diameter and the interface
+# pressure's integral? bolted_joint_mesh_r1's 0.5 mm point with the normal penalty swept 10 / 50 / 250 x E / h.
+# (user, 2026-12-06 15:05: "Run all studies besides the 10hr one"; offered in the 2026-12-05 handoff; written 15:20,
+# before any run.)
+#
+# Why: study 10 part 2 (roller_fe_penalty, run 20261204-224738) showed that the penalty stiffness, not the mesh, made
+# most of the 3D roller's contact-integral excess (+3.2 / 10.45 / 49.2 % at 10 / 50 / 250 E / h), through the nodal
+# pressures, while the reactions did not move. The 2026-12-05 survey (build-model calculix-contact.md) found the bolted
+# joint reads its contact diameter (the outermost loaded radius) at 50 E / h with no integral check, and that diameter
+# drifts with the mesh: 22.8 / 22.0 / 21.1 mm at 1.0 / 0.75 / 0.5 mm (cone limit 19.1). Integrating the published run's
+# clamp-state pressure line (2 pi int p r dr, 2026-12-06 15:00, scratch script on run 20261121-110554) gives
+# 16.28 / 16.11 / 16.07 kN against the 15 kN preload: +8.6 / 7.4 / 7.1 %, the same signature. studies/bolted_joint.py
+# now has that check (contact_integral, scored when the case sets integral_rel_tol; 3 % as study 10).
+# One change from the published 0.5 mm point: contact_stiffness_factor. The stick slope stays at 50 E / h, so the
+# friction law is unchanged; the 100 E rigid-limit companion keeps the factor (its penalty scales with E as before).
+# Sanity figure: at the mean clamp pressure (about 52 MPa over 9 to 21 mm) a 10 E / h spring overcloses 0.012 um,
+# 0.15 % of the 8.0 um washer approach; at 250 E / h, 0.0005 um.
+# The headline verdicts do not rest on this: the slip load is exact Coulomb (rigid-limit check 1e-7) and the contact
+# diameter feeds no verdict.
+#
+# Predictions, written BEFORE the run:
+#   P1 The control (50) repeats the published 0.5 mm point: slip 2995.83 N, design slip 2390.33 N, opening 13.082 kN,
+#      contact diameter 21.15 mm, integral +7.13 %, to the last printed digit (same deck; CalculiX deterministic).
+#   P2 The slip load and the design slip load within 0.05 % of the control at 10 and 250 (the slip plateau is mu times
+#      the clamp force, set by equilibrium; the plate compliance moves about 0.15 % at 10, and the plates are about 15 %
+#      of the joint compliance). slip_rigid_limit passes at all three (under 1e-5). REQ-J1 fails at all three (about
+#      2390 N against 2500 N), REQ-J2 passes (about 13.08 kN).
+#   P3 (the test) The integral excess grows with the penalty, as on the roller: under 5 % at 10 and over 10 % at 250
+#      (control 7.13 %). About 3 to 2 for: unlike the roller's, the bolted excess barely moves with the mesh (8.6 / 7.4 /
+#      7.1 %), which would fit a cause that is not the penalty (the trapezoidal read of a pressure that peaks at the
+#      washer edge, or the hole's free edge). If the excess stays within 1 point of 7.13 % at both, the penalty is ruled
+#      out and the cause is the read-out: then the check needs the element-surface integral, not the nodal line.
+#   P4 The contact diameter moves less than one element (0.5 mm) over the sweep: 20.65-21.65 mm at 10 and 250. About
+#      2 to 1 for. If it moves more, part of the published drift with the mesh is the penalty.
+#   P5 Every other point check passes at all three (gross slip, the balances, the compliance and diameter model-form
+#      checks, validity). contact_integral fails at 50 and 250 at least. The study's run-level GCI check runs only on an
+#      element-size sweep, so none here: VERIFICATION FAIL on contact_integral alone.
+#   P6 Time: the published run took 72 min for its three meshes one after another, the 0.5 mm one about 35 min plus as
+#      long for its companion. Three points at once, about one core each: 10 in 45-75 min, 250 in 60-120 min (a stiffer
+#      penalty, more contact iterations). Started about 15:30 at below-normal priority: done by about 17:30.
+
+[case]
+name = "bolted_joint_penalty"
+model = "ccx_bolted_joint"
+description = "Two 6 mm steel plates clamped by an M8 8.8 bolt at 15 kN, friction 0.2: CalculiX half model with penalty friction contact at 0.5 mm elements (bolted_joint_mesh_r1's finest point), the normal contact penalty swept 10 / 50 / 250 x E / h (stick slope fixed at 50), to test whether the penalty moves the contact diameter and the interface pressure's integral."
+assumptions = [
+  "The bolt acts through its clamp force: uniform pressure on the washer annuli (head and nut bearing areas); its shank is not modelled and must not touch the hole (checked: slip displacement below the 0.5 mm clearance).",
+  "Coulomb friction, mu = 0.2 at the plate interface (dry machined steel): synthetic.",
+  "Clamped region represented by circular plates of 40 mm diameter (the VDI substitute body; checked: the pressure cone fits inside).",
+  "Embedding (settling) 9.5 um: VDI 2230 Table 5 for Rz < 10 um, axial load (thread 3, head 2.5, nut 2.5, one interface 1.5): synthetic surface finish.",
+  "Axial load introduced at mid-thickness of the plates (load introduction factor n = 0.5): synthetic.",
+  "Linear elastic steel, small displacement.",
+  "Normal contact penalty 10 / 50 / 250 x E / h; the stick slope 50 x E / h throughout.",
+]
+limitations = [
+  "One mesh (0.5 mm): shows the penalty's effect at that mesh, not mesh convergence (bolted_joint_mesh_r1 has that).",
+  "The contact integral is read from the nodal pressures on one radial line at the end of the preload step (the clamp state is axisymmetric).",
+  "No tightening torque scatter, cyclic loading, fretting or self-loosening; no physical test data.",
+]
+
+[parameters]
+plate_outer_diameter_mm = 40.0
+hole_diameter_mm = 9.0
+washer_diameter_mm = 13.0
+top_thickness_mm = 6.0
+bottom_thickness_mm = 6.0
+youngs_modulus_MPa = 210000.0
+poisson_ratio = 0.3
+preload_N = 15000.0
+friction_coefficient = 0.2
+element_size_mm = 0.5
+contact_stiffness_factor = 50.0      # swept
+stick_slope_factor = 50.0            # stick slope = 50 E / h, unchanged
+slip_displacement_mm = 0.012
+slip_increments = 6
+bolt_thread = "M8"
+bolt_shank_length_mm = 8.0
+bolt_free_thread_length_mm = 4.0
+bolt_proof_stress_MPa = 600.0
+embedding_um = 9.5
+load_introduction_factor = 0.5
+
+[sweep]
+parameter = "contact_stiffness_factor"
+values = [10.0, 50.0, 250.0]
+
+[numerics]
+rigid_limit_stiffness_factor = 100.0
+solver = "CalculiX 2.22 static, C3D8I, surface-to-surface penalty contact with Coulomb friction"
+parallel_points = 3
+
+[verification]
+slip_rigid_rel_tol = 1e-5
+slip_rel_tol = 5e-3
+plateau_rel_tol = 1e-4
+equilibrium_rel_tol = 1e-6
+plate_compliance_rel_tol = 0.25
+contact_diameter_rel_tol = 0.2
+integral_rel_tol = 0.03              # new (2026-12-06): as study 10's contact_integral
+bolt_utilisation_max = 0.9
+gci_max = 0.01
+
+[[requirements]]
+id = "REQ-J1"
+text = "After settling, the joint shall carry 2.5 kN of side load by friction before slipping (2 kN service load, safety 1.25 against slip)."
+metric = "design_slip_load_N"
+operator = ">="
+limit = 2500.0
+units = "N"
+
+[[requirements]]
+id = "REQ-J2"
+text = "After settling, the joint shall not open under a 10 kN axial separating load."
+metric = "opening_load_N"
+operator = ">="
+limit = 10000.0
+units = "N"

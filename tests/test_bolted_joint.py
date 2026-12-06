@@ -68,6 +68,15 @@ def test_contact_diameter_interpolates_the_zero_crossing():
     assert contact_diameter(r, p2) == pytest.approx(2 * 12.0)
 
 
+def test_contact_force_integrates_an_annulus_exactly():
+    from studies.bolted_joint import contact_force
+
+    r = np.linspace(4.5, 10.0, 12)
+    assert contact_force(r, np.full_like(r, 100.0)) == pytest.approx(100.0 * np.pi * (10.0**2 - 4.5**2), rel=1e-12)
+    p = np.where(r <= 8.0, 50.0, np.nan)                       # unread nodes are skipped
+    assert contact_force(r, p) == pytest.approx(50.0 * np.pi * (r[r <= 8.0][-1] ** 2 - 4.5**2), rel=1e-12)
+
+
 def test_rigid_limit_slip_extrapolation_recovers_coulomb():
     """Measured plateaus (1.0 mm half model x 2): 2996.062 N at E, 2999.960 N at 100 E, mu F_V = 3000 N."""
     from studies.bolted_joint import rigid_limit_slip
