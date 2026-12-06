@@ -27,9 +27,21 @@ plans) is in [history/backlog-to-2026-11-29.md](history/backlog-to-2026-11-29.md
 whole. Git has every earlier version. Each session keeps one `## Session handoff: <workstream>` block here and
 replaces it (CLAUDE.md, "Write handoff notes often"); the dashboard session keeps its own in DASHBOARD.md.
 
-## Session handoff: studies (2026-12-05, 22:35)
+## Session handoff: studies (2026-12-06, 15:20)
 
-**Running:** nothing.
+**Running (both started 15:17 through WMI, below normal; logs in this session's scratchpad,
+`%TEMP%\claude\cb67dd1e648f8970\db1970d5-0013-41da-af8e-50b7ee4d4202\scratchpad\<case>.log`, ending `EXIT <code>`):**
+- `cases/roller_fe_soft.toml` (aa6206b): run `runs/20261206-151734_roller_fe_soft`, cmd.exe PID 80824, one point, done
+  about 17:00-18:00. Alive while `tasklist /fi "imagename eq ccx*"` shows a ccx. Rerun: `harness pipeline` on the case.
+- `cases/bolted_joint_penalty.toml` (aa6206b): run `runs/20261206-151734_bolted_joint_penalty`, cmd.exe PID 20224,
+  three points at once, done about 16:30-17:30.
+- When each ends: score its predictions in the case header (CLAUDE.md order), commit the run, update BACKLOG rows 1/10,
+  pages 10 and 16 (portfolio), and the skill note in build-model calculix-contact.md.
+
+**Decided 2026-12-06 15:05 (user):** pushed 62f29a4..81d284d; "Run all studies besides the 10hr one" (study 19 part
+2's step_mesh rerun is not run); start the ruff fixes.
+
+**Done 2026-12-05 (previous handoff):**
 
 **Done today (user, 2026-12-05: "ok yes push"; "absorb CMUs studies/skills ... start pruning and organizing our skills
 ... then work through the action items"; "i agree with all of this including commits"):**
@@ -49,12 +61,10 @@ replaces it (CLAUDE.md, "Write handoff notes often"); the dashboard session keep
   output-based check needs a rerun (about 10 h on one core).
 
 **Open for the user**
-- Study 10: a softer penalty point (about 3 E / h), then the three contact meshes at 10 E / h (CPU share and end time
-  to state when launching).
-- Study 19 part 2: rerun step_mesh's finest point (mesh_level 1.4142) keeping the output history, to apply the
-  output-based criterion (about 10 h, one core).
-- Bolted joint: a contact-integral check, or a penalty sweep at one mesh, for the contact diameter (low stakes: the
-  headline slip load is exact Coulomb).
+- Study 10: the softer point is running; then the three contact meshes at 10 E / h if it shows 10 is soft enough.
+  Asked 15:20: their 0.045 mm point is itself a long solve (15 h 38 min at 50 E / h beside other runs; about 9-13 h
+  alone), so run 0.08 / 0.06 only, or all three?
+- Study 19 part 2: rerun step_mesh's finest point (about 10 h, one core): not now (user, 15:05).
 - Local data: 11 untracked run folders (about 107 MB) and 5 solver temp folders in `%TEMP%` (about 370 MB). Delete only
   on the user's OK.
 - The repo audit's six questions (REPO_AUDIT.md, "Questions for the user").
