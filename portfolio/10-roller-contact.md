@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Answer** | Yes. Peak contact pressure 609 MPa against a 650 MPa limit, and maximum shear below the surface 184 MPa against 200 MPa. **Part 2, with the roller's ends:** a straight roller fails. Square ends, or a 1 mm edge break, load the ends at 2,700-3,000 MPa and more, against 650. **With a logarithmic crown it passes at 617 MPa** on the half-space model (A = 1.8 µm, crown drop 3.7 µm at 1 mm from the end). The 3D FE model also puts the peak at mid-length, at 635-647 MPa over nine meshes: under the limit by only 0.4-2.4 %, and unverified. A later run traced most of that model's error, and the zigzag at its ends, to the contact's penalty stiffness: at a fifth of it the coarsest mesh reads 634.5 MPa, smooth to the end, with its own checks nearly met. The crown works from about 3 to 7 µm of drop, so it needs a grinding tolerance of about ±2 µm. |
+| **Answer** | Yes. Peak contact pressure 609 MPa against a 650 MPa limit, and maximum shear below the surface 184 MPa against 200 MPa. **Part 2, with the roller's ends:** a straight roller fails. Square ends, or a 1 mm edge break, load the ends at 2,700-3,000 MPa and more, against 650. **With a logarithmic crown it passes at 617 MPa** on the half-space model (A = 1.8 µm, crown drop 3.7 µm at 1 mm from the end). The 3D FE model also puts the peak at mid-length, at 635-647 MPa over nine meshes: under the limit by only 0.4-2.4 %, and unverified. A later run traced most of that model's error, and the zigzag at its ends, to the contact's penalty stiffness: at a fifth of it the coarsest mesh reads 634.5 MPa, smooth to the end, with its own checks nearly met, and at about a seventeenth 631.2 MPa with every check met (one mesh so far). The crown works from about 3 to 7 µm of drop, so it needs a grinding tolerance of about ±2 µm. |
 | **Discipline** | Structures and vibration |
 | **Tools** | Gmsh 4.15, CalculiX 2.22 (surface-to-surface contact) |
 | **Methods** | Nonlinear contact FEA (penalty, frictionless), plane strain, displacement control, Hertz line contact as the exact reference, mesh refinement; part 2: 3D contact along the roller by half-space influence coefficients (Boussinesq, Love), checked against Hertz line and elliptical contact, with crowning profiles; a 3D CalculiX contact model of the crowned roller as a cross-check |
@@ -196,6 +196,7 @@ changes from one layer to the next. I was wrong:
 
 | Penalty | Mid-length | Last loaded layers at step 2, against mid-length | Pressures' sum against the load | Hertz at mid-length |
 |---|---|---|---|---|
+| 3 E / h (a later run) | 631.2 MPa | 0.84, 0.80, 0.73, 0.63, 0.03 (smooth) | +1.4 % (passes) | 0.24 % (passes) |
 | 10 E / h | 634.5 MPa | 0.85, 0.81, 0.74, 0.71, 0.07 (smooth) | +3.2 % | 1.05 % (passes) |
 | 50 E / h | 647.1 MPa | 0.86, 0.83, 1.14, 0.91, 0.10 | +10.5 % | 3.7 % |
 | 250 E / h | 768.0 MPa | 1.18, 1.00, 2.30, 1.52, 1.63 | +49 % | 24 % |
@@ -210,9 +211,15 @@ changes from one layer to the next. I was wrong:
   still unverified, narrowly.
 
 So the "edge smearing" I had blamed for the FE's 6-11 % excess is mostly this oscillation. Every FE run above used
-50 E / h, so their scatter at mid-length (634.5-647.1 MPa) carries it too. Still to show: that 10 E / h is soft enough
-(a softer point should read the same) and what the three contact meshes read at it. The design number stays the
-half-space's 617 MPa.
+50 E / h, so their scatter at mid-length (634.5-647.1 MPa) carries it too.
+
+**Is 10 E / h soft enough? Nearly.** A softer point (case `roller_fe_soft`, 3 E / h, the same mesh) reads 631.2 MPa
+at mid-length, 0.5 % under 10 E / h's; I had predicted within 0.5 % and missed by 0.15 MPa. Across the four
+stiffnesses mid-length moves 121, then 12.6, then 3.4 MPa, about a quarter each time, so a softer point still would
+move it about 1 MPa. At 3 E / h every check passes for the first time: the pressures' sum is 1.4 % over the load, the
+Hertz check at mid-length agrees to 0.24 %, the end falls smoothly at every load step, and the peak is at mid-length.
+The springs then compress 0.08 µm, 0.5 % of the approach, which the load control takes up. So the remaining step is the
+finer contact meshes at this stiffness. Until they run, the design number stays the half-space's 617 MPa.
 
 ### What the checks caught
 
@@ -253,9 +260,9 @@ synthetic.
 - Both bodies are half-spaces: the roller's end face and the plate's edges are left out. That overstates a sharp end's
   peak somewhat, but the failing profiles fail by 3 to 4 times, and the crowned design's peak is at mid-length.
 - The 3D FE cross-check is unverified. At the penalty stiffness used for its nine meshes (50 E / h) its nodal contact
-  pressures add up to 6-11 % more than the load and its last loaded layers zigzag. At 10 E / h, on one mesh, the
-  excess is 3.2 % and the end is smooth; a softer check point and the other meshes at that stiffness are not run.
-  Its mid-length margin (0.4-2.4 %) is thinner than that uncertainty.
+  pressures add up to 6-11 % more than the load and its last loaded layers zigzag. At 3 E / h, on the coarsest mesh,
+  every check passes (631.2 MPa at mid-length), but the finer meshes at that stiffness are not run, so there is no
+  mesh check yet. The nine meshes' mid-length margin (0.4-2.4 %) is thinner than the penalty's effect on them.
 - No misalignment. A tilted roller loads one end; a crown's tolerance to tilt is a separate check.
 - Contact pressure only; the subsurface shear (part 1's second requirement) is not computed along the roller.
 - The roller's length (30 mm) and the crown are a design input, marked synthetic.
@@ -279,4 +286,6 @@ synthetic.
   scored in `cases/roller_fe_fine.toml` and `cases/roller_fe_fine_045.toml`); the load-step check
   `scripts/roller_step_consistency.py`; study `studies/roller_3d.py` (tests `tests/test_roller_3d.py`)
 - Part 2, the penalty stiffness: [10 / 50 / 250 E / h on the 0.08 mm mesh](../runs/20261204-224738_roller_fe_penalty/report.md)
-  (VERIFICATION FAIL on the contact integral at all three, narrowly at 10; scored in `cases/roller_fe_penalty.toml`)
+  (VERIFICATION FAIL on the contact integral at all three, narrowly at 10; scored in `cases/roller_fe_penalty.toml`);
+  [3 E / h on the same mesh](../runs/20261206-151734_roller_fe_soft/report.md) (VERIFICATION PASS on every point check,
+  one mesh; scored in `cases/roller_fe_soft.toml`)
