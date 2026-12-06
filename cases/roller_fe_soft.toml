@@ -27,6 +27,32 @@
 #   P5 Time: 60-70 Newton iterations (10 took 70, 50 took 82, 250 took 107); 1.5-2.5 h alone at four threads (10 took
 #      2 h 04 beside the other two), beside bolted_joint_penalty's three short points for its first hour or so. Started
 #      about 15:30 at below-normal priority: done by about 18:00.
+# Results (run 20261206-151734_roller_fe_soft, 15:17 to 16:52 on 2026-12-06; written 17:05): completed, VERIFICATION
+# PASS, every point check passing. Mid-length 631.2 MPa at the target load, 0.53 % under 10 E / h's 634.5: just outside
+# P2's band, so 10 E / h is not quite converged in the penalty at mid-length; 3 E / h passes every check.
+#   P1 PARTLY. Equilibrium (0.0), the load bracket and the elastic check (0.32) pass; contact_integral PASSES at 1.36 %
+#      (predicted 1-2.5 %) and hertz_mid_pressure at 0.24 % (predicted under 1.05 %). Wrong on the run level: a single
+#      penalty point has no run-level check at all (roller_fe_penalty's FAIL came from its points' contact_integral, not
+#      from a missing mesh check, which I misread), so the run PASSES on its point checks. One mesh is still all it shows.
+#   P2 MISSED narrowly: 631.15 MPa against 631.3-637.7 (-0.53 % against 0.5 %); the direction held (lower, towards
+#      Hertz), the size did not (3.4 MPa against 1-2). The sequence 768.0 / 647.1 / 634.5 / 631.2 MPa at 250 / 50 / 10 /
+#      3 E / h moves 121 / 12.6 / 3.4 MPa per step, falling about four times per step, so a softer point would move it
+#      by about 1 MPa (0.15 %). The Hertz check for the local line load now agrees to 0.24 % (1.05 % at 10), and the line
+#      load at mid-length is the same to 0.3 % (552.4 against 553.8 N/mm): the change is in the nodal pressure, not in
+#      how the load is shared along the roller.
+#   P3 HELD. The end falls smoothly at every step (step 2: 0.81, 0.74, 0.64, then 0.09 x mid-length at z 14.404 to
+#      14.822; at 10 the 14.726 layer read 0.69-0.72), end_consistency 0.0022, the peak at mid-length at every step, so
+#      REQ-C1-3D reads 631.2 MPa: PASS (predicted about 633).
+#   P4 HELD: the outermost loaded node moves inward or stays layer by layer at every step (step 2: 0.554, 0.474, 0.474,
+#      0.474, 0.395, 0.316 mm from z 13.771). The patch is one node wider at z 13.771 than at 10 E / h (0.554 against
+#      0.474 mm): the softer spring lets one more node take load.
+#   P5 PARTLY. 58 Newton iterations (predicted 60-70; 10 took 70); 1 h 35 min (predicted 1.5-2.5 h) beside
+#      bolted_joint_penalty's three points; done 16:52 (predicted by about 18:00).
+# What it shows: at this in-plane mesh the penalty's effect on the mid-length pressure has fallen to about 0.5 % between
+# 10 and 3 E / h and is falling about four times per step, and 3 E / h is the first point to pass every check. So the
+# mesh runs are better made at 3 E / h than at 10: the 0.08 mm point is this run; 0.06 and 0.045 mm would complete it.
+# The overclosure at 3 E / h (0.08 um, 0.5 % of the approach) is taken up in the approach, and the results are read at
+# the target load. The half-space model's verified 617 MPa stays the design number until the FE mesh study converges.
 
 [case]
 name = "roller_fe_soft"
