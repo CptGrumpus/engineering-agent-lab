@@ -13,7 +13,6 @@ Run-level: GCI on the requirement metrics when the sweep is mesh_level.
 from __future__ import annotations
 
 import importlib.util
-import math
 import subprocess
 import tempfile
 from pathlib import Path

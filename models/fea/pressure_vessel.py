@@ -137,7 +137,6 @@ def write_deck(p, mesh_inp: Path, deck: Path) -> dict:
     row = {int(n): k for k, n in enumerate(ids)}
     conn = np.vectorize(row.get)(elems)
     tol = 1e-4 * d["Ro"]
-    rxy, ryz = np.hypot(xyz[:, 0], xyz[:, 1]), np.hypot(xyz[:, 1], xyz[:, 2])
     surf = {
         "shell_bore": lambda X: np.abs(np.hypot(X[:, 0], X[:, 1]) - d["Ri"]) < tol,
         "nozzle_bore": lambda X: (np.abs(np.hypot(X[:, 1], X[:, 2]) - d["rni"]) < tol) & (X[:, 0] > 0),

@@ -24,7 +24,7 @@ from harness.backend_base import Backend, failed
 from harness.checks import check
 from harness.study import Study
 from validation import aisc360 as A
-from validation.aisc_frame import portal, tau_b
+from validation.aisc_frame import portal
 from validation.frame2d import Frame
 
 PARAMS = ("frame_height_m", "bay_span_m", "column_shape", "beam_shape", "youngs_modulus_MPa", "yield_strength_MPa",
@@ -103,7 +103,8 @@ def _b1b2(col, beam, E, H, L, w, H_lat, base, springs=None):
         f.member(b, c, Es, beam["A"], beam["Ix"], w=-w if hold else 0.0, spring_i=springs[0] if springs else None,
                  spring_j=springs[1] if springs else None)
         f.member(d, c, Es, col["A"], col["Ix"])
-        f.support(a, rz=base != "pinned"); f.support(d, rz=base != "pinned")
+        f.support(a, rz=base != "pinned")
+        f.support(d, rz=base != "pinned")
         if hold:
             f.support(b, ux=True, uy=False, rz=False)
         return f, b, c
@@ -222,9 +223,13 @@ def _kleinlogel_check(params):
                                (0.0, Hl, Hl * H * (3 * k + 1) / (2 * (6 * k + 1)), lambda e: e[0][2])):
         f = Frame()
         a, b, c, d = f.node(0, 0), f.node(0, H), f.node(L, H), f.node(L, 0)
-        f.member(a, b, E, col["A"] * 1e6, col["Ix"]); f.member(b, c, E, beam["A"] * 1e6, beam["Ix"], w=-ww)
+        f.member(a, b, E, col["A"] * 1e6, col["Ix"])
+        f.member(b, c, E, beam["A"] * 1e6, beam["Ix"], w=-ww)
         f.member(d, c, E, col["A"] * 1e6, col["Ix"])
-        f.support(a); f.support(d); f.load(b, fx=hh); f.solve()
+        f.support(a)
+        f.support(d)
+        f.load(b, fx=hh)
+        f.solve()
         errs.append(abs(abs(pick(f.end_forces)) - want) / want)
     return max(errs)
 

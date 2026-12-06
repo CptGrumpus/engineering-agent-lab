@@ -119,7 +119,9 @@ def read_mesh(mesh_inp: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 
 def seat_nodes(geom, ids, xy):
     x0, y0, x1, y1 = (float(v) for v in geom["seat_half"])
-    d = np.array([x1 - x0, y1 - y0]); Ls = float(np.hypot(*d)); u = d / Ls
+    d = np.array([x1 - x0, y1 - y0])
+    Ls = float(np.hypot(*d))
+    u = d / Ls
     rel = xy - [x0, y0]
     s = rel @ u
     off = np.abs(rel @ np.array([-u[1], u[0]]))
@@ -157,7 +159,9 @@ def write_deck(geom: dict, params: dict, mesh_inp: Path, deck: Path, with_pocket
         f = np.zeros((len(sn), 2))
         for k in range(0, len(sn) - 2, 2):
             seg = s[k + 2] - s[k]
-            f[k] += q * seg / 6; f[k + 1] += q * seg * 4 / 6; f[k + 2] += q * seg / 6
+            f[k] += q * seg / 6
+            f[k + 1] += q * seg * 4 / 6
+            f[k + 2] += q * seg / 6
         # 13 significant digits: CalculiX rejected 22-character numbers in *CLOAD (17 digits plus an exponent)
         cload = "*CLOAD\n" + "".join(f"{int(n)}, 1, {float(fx):.12e}\n{int(n)}, 2, {float(fy):.12e}\n"
                                      for n, (fx, fy) in zip(sn, f))
@@ -188,7 +192,9 @@ def write_deck(geom: dict, params: dict, mesh_inp: Path, deck: Path, with_pocket
             q = p[list(tri)]
             ar = 0.5 * ((q[1, 0] - q[0, 0]) * (q[2, 1] - q[0, 1]) - (q[2, 0] - q[0, 0]) * (q[1, 1] - q[0, 1]))
             cx, cy = q.mean(axis=0)
-            A += ar; Sx += ar * cx; Sy += ar * cy
+            A += ar
+            Sx += ar * cx
+            Sy += ar * cy
     F_body = rho * w ** 2 * L * np.array([Sx, Sy])
     return {"nodes": int(len(ids)), "elements": int(len(elems)), "xsym_nodes": int(len(xsym)),
             "sym2_nodes": int(len(sym2)), "seat_nodes": int(nseat), "analysis_thickness_mm": ta,

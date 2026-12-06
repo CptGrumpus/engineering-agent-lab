@@ -167,7 +167,7 @@ class StrapHoleStudy(Study):
         tol = case["verification"]
         p, d, m, out = (point["parameters"], point["derived"], point["metrics"],
                         point["solver_outputs"])
-        F, t, W2 = _p(p, "axial_load_N"), _p(p, "thickness_mm"), _p(p, "width_mm") / 2
+        F, t = _p(p, "axial_load_N"), _p(p, "thickness_mm")
         half = F / 2
         rf = out.get("reaction_totals_N", {}).get("XSYM")
         # the deck analyses a thin layer with scaled forces (true plane stress);

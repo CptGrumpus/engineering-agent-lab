@@ -16,7 +16,6 @@ converted to Pa.
 from __future__ import annotations
 
 import importlib.util
-import shutil
 import subprocess
 import tempfile
 from pathlib import Path

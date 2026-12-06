@@ -12,7 +12,6 @@ and re-imports the STEP file to prove the exchange file matches the model.
 from __future__ import annotations
 
 import math
-import shutil
 import tempfile
 from pathlib import Path
 

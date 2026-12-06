@@ -65,7 +65,9 @@ def bridge_scls(geom, xy, stress_xyz, n_lines, n_pts, linearize):
         stt = sxx * sn * sn + syy * c * c - 2 * sxy * c * sn
         srt = (syy - sxx) * c * sn + sxy * (c * c - sn * sn)
         m, mb = linearize(s, srr, stt, srt)
-        th_out.append(math.degrees(th)); m_out.append(m); mb_out.append(mb)
+        th_out.append(math.degrees(th))
+        m_out.append(m)
+        mb_out.append(mb)
     return np.array(th_out), np.array(m_out), np.array(mb_out)
 
 

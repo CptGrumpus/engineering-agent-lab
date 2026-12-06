@@ -161,7 +161,7 @@ def write_deck(p: dict, mesh_inp: Path, deck: Path, load: str, *, box=None, glob
     ids, xyz, eids, elems = read_mesh(mesh_inp)
     tol = 1e-6 * g["D"]
     on_sym = np.abs(xyz[:, 1]) < tol
-    parts = [f"*NODE"] + [f"{int(n)}, {g14(x)}, {g14(y)}, {g14(z)}" for n, (x, y, z) in zip(ids, xyz)]
+    parts = ["*NODE"] + [f"{int(n)}, {g14(x)}, {g14(y)}, {g14(z)}" for n, (x, y, z) in zip(ids, xyz)]
     parts.append("*ELEMENT, TYPE=C3D10, ELSET=SHAFT")
     parts += [f"{e}, " + ", ".join(str(v) for v in c) for e, c in zip(eids, elems)]
     out = {"nodes": int(len(ids)), "elements": int(len(eids))}

@@ -167,7 +167,7 @@ def write_deck(p: dict, variant: str, deck: Path, applied_preload_N: float | Non
     sets the post-processing reads."""
     G = geometry(p)
     m, info = build_mesh(p, variant)
-    L, w2, t, tc = G["free_length_mm"], G["width_mm"] / 2, G["thickness_mm"], G["clamp_thickness_mm"]
+    L, t, tc = G["free_length_mm"], G["thickness_mm"], G["clamp_thickness_mm"]
     E, nu, rho = G["youngs_modulus_MPa"], G["poisson_ratio"], G["density_t_per_mm3"]
     nmodes = int(p["n_modes"])
     ov = info["overlap"]
@@ -226,7 +226,6 @@ def write_deck(p: dict, variant: str, deck: Path, applied_preload_N: float | Non
                       f"*RIGID BODY, NSET=THR{b}, REF NODE={extra[f'RR{b}']}, ROT NODE={extra[f'RQ{b}']}"]
         nset("BOLTN", [extra[f"{k}{b}"] for b in range(2) for k in ("H", "R")])
         nset("ROTN", [extra[f"{k}{b}"] for b in range(2) for k in ("HQ", "RQ")])
-        lc = G["lc"]
         surf = {"PADTOP": m.faces("PAD", "S2", lambda cx, z0, z1: abs(z1) < 1e-6),
                 "BARBOT": m.faces("BAR", "S1", lambda cx, z0, z1: abs(z0 + ov) < 1e-6 and cx < 0),
                 "BARTOP": m.faces("BAR", "S2", lambda cx, z0, z1: abs(z1 - t + ov) < 1e-6 and cx < 0),

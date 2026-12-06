@@ -19,8 +19,6 @@ from __future__ import annotations
 import math
 
 import numpy as np
-from scipy.linalg import cho_factor, solve_triangular
-from scipy.optimize import nnls
 
 
 def _love(a, b):
@@ -43,8 +41,10 @@ def influence_matrix(xf, yf, E_star):
     xc, yc = 0.5 * (xf[1:] + xf[:-1]), 0.5 * (yf[1:] + yf[:-1])
     X, Y = np.meshgrid(xc, yc, indexing="ij")
     px, py = X.ravel(), Y.ravel()
-    x1 = np.repeat(xf[:-1], len(yc)); x2 = np.repeat(xf[1:], len(yc))
-    y1 = np.tile(yf[:-1], len(xc)); y2 = np.tile(yf[1:], len(xc))
+    x1 = np.repeat(xf[:-1], len(yc))
+    x2 = np.repeat(xf[1:], len(yc))
+    y1 = np.tile(yf[:-1], len(xc))
+    y2 = np.tile(yf[1:], len(xc))
     K = np.zeros((len(px), len(px)))
     for sx in (1, -1):
         for sy in (1, -1):
@@ -95,7 +95,9 @@ def solve(p: dict, *, nx: int = 24, x_max: float | None = None, y_fine: float = 
     def faces(length, fine_end):
         hs, tot, h = [], 0.0, y_fine
         while tot + h < length:
-            hs.append(h); tot += h; h = min(h * y_growth, y_max_cell)
+            hs.append(h)
+            tot += h
+            h = min(h * y_growth, y_max_cell)
         hs.append(length - tot)
         if len(hs) > 1 and hs[-1] < 0.5 * hs[-2]:
             hs[-2] += hs.pop()
@@ -115,10 +117,10 @@ def solve(p: dict, *, nx: int = 24, x_max: float | None = None, y_fine: float = 
         return q, float(q @ area)
 
     d1, d2 = 0.5 * a0 * a0 / R, 1.5 * a0 * a0 / R                 # bracket the approach, then secant on the load
-    (q1, F1), (q2, F2) = at(d1), at(d2)
+    (_, F1), (q2, F2) = at(d1), at(d2)
     for _ in range(60):
         d = d2 + (W4 - F2) * (d2 - d1) / (F2 - F1) if F2 != F1 else 1.1 * d2
-        d1, q1, F1 = d2, q2, F2
+        d1, F1 = d2, F2
         d2 = max(d, 1e-9)
         q2, F2 = at(d2)
         if abs(F2 / W4 - 1) < load_tol:

@@ -109,7 +109,7 @@ def write_deck(params: dict, mesh_inp: Path, deck: Path) -> dict:
     lines += [", ".join(str(int(i)) for i in root[s:s + 12]) for s in range(0, len(root), 12)]
     lines += ["*NSET, NSET=TIP"]
     lines += [", ".join(str(int(i)) for i in tip[s:s + 12]) for s in range(0, len(tip), 12)]
-    lines += [f"*MATERIAL, NAME=STEEL", "*ELASTIC", f"{E!r}, {nu!r}", "*DENSITY", f"{rho!r}",
+    lines += ["*MATERIAL, NAME=STEEL", "*ELASTIC", f"{E!r}, {nu!r}", "*DENSITY", f"{rho!r}",
               "*SOLID SECTION, ELSET=BRACKET, MATERIAL=STEEL",
               "*BOUNDARY", "ROOT, 1, 3, 0.", "*STEP", "*STATIC", "*CLOAD"]
     lines += [f"{n}, 3, {float(f)!r}" for n, f in sorted(loads.items())]

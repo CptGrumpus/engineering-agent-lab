@@ -148,7 +148,7 @@ class Strap3DStudy(Study):
     def verify_point(self, case, point, pdir, series, backend):
         tol = case["verification"]
         p, d, m, out = point["parameters"], point["derived"], point["metrics"], point["solver_outputs"]
-        F, t = float(p["axial_load_N"]), float(p["thickness_mm"])
+        F = float(p["axial_load_N"])
         q = F / 4
         rf = out["reaction_totals_N"].get("XSYM")
         s = np.asarray(out["profile_sxx_MPa"])

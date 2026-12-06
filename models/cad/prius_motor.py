@@ -553,7 +553,7 @@ def export(design: str, path: str | Path) -> dict:
     winding, the first pole pair's end turns at each end, pole 0's two magnets, placed by rotation), which keeps the
     file small. The end turns sit in one sub-assembly per phase (end_windings_A / _B / _C), named
     end_turn_<end a +z | b -z>_<phase><pole pair>_<outer | inner>."""
-    D, sec = DESIGNS[design], section()
+    sec = section()
     parts = build(design)
     asm = cq.Assembly(name=f"prius_motor_{design}")
     asm.add(parts["stator"], name="stator_core", color=cq.Color(0.55, 0.57, 0.6))

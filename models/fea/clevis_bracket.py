@@ -158,8 +158,10 @@ def write_deck(p: dict, mesh_inp: Path, deck: Path) -> dict:
         raise RuntimeError(f"base nodes {len(base)}, hole nodes {len(hole)}")
     ref = int(ids.max()) + 1
     E, nu, rho = _f(p, "youngs_modulus_MPa"), _f(p, "poisson_ratio"), _f(p, "density_t_per_mm3")
-    rows = lambda a: [", ".join(str(int(v)) for v in a[s:s + 12]) for s in range(0, len(a), 12)]
-    lines = [f"*INCLUDE, INPUT={Path(mesh_inp).name}", f"*NODE, NSET=NREF", f"{ref}, 0., 0., {H!r}",
+    def rows(a):
+        return [", ".join(str(int(v)) for v in a[s:s + 12]) for s in range(0, len(a), 12)]
+
+    lines = [f"*INCLUDE, INPUT={Path(mesh_inp).name}", "*NODE, NSET=NREF", f"{ref}, 0., 0., {H!r}",
              "*NSET, NSET=NBASE"] + rows(base) + ["*NSET, NSET=NHOLE"] + rows(hole)
     lines += ["*MATERIAL, NAME=AL6061", "*ELASTIC", f"{E!r}, {nu!r}", "*DENSITY", f"{rho!r}",
               "*SOLID SECTION, ELSET=BRACKET, MATERIAL=AL6061",

@@ -21,7 +21,6 @@ Goodier, Theory of Elasticity, section 98). Equilibrium: the reaction on x = 0 a
 
 from __future__ import annotations
 
-import math
 from pathlib import Path
 
 import numpy as np
@@ -118,7 +117,7 @@ def write_deck(params: dict, mesh_inp: Path, deck: Path) -> dict:
     lines = [f"*INCLUDE, INPUT={Path(mesh_inp).name}"]
     for k, v in sets.items():
         lines += [f"*NSET, NSET={k}"] + rows(v)
-    lines += [f"*MATERIAL, NAME=AL", "*ELASTIC", f"{E!r}, {nu!r}", "*SOLID SECTION, ELSET=PLATE, MATERIAL=AL",
+    lines += ["*MATERIAL, NAME=AL", "*ELASTIC", f"{E!r}, {nu!r}", "*SOLID SECTION, ELSET=PLATE, MATERIAL=AL",
               "*BOUNDARY", "XSYM, 1, 1, 0.", "YSYM, 2, 2, 0.", "ZSYM, 3, 3, 0.", "*STEP", "*STATIC", "*DLOAD"]
     lines += [f"{e}, P{f}, {-sigma!r}" for e, f in faces]
     lines += ["*NODE FILE", "U", "*EL FILE", "S", "*NODE PRINT, NSET=XSYM, TOTALS=ONLY", "RF", "*END STEP"]

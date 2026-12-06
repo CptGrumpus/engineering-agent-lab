@@ -246,7 +246,7 @@ def _face_interp(xy: np.ndarray, vals: np.ndarray, pts: np.ndarray) -> np.ndarra
 
 
 def random_response(params: dict, numerics: dict, dat: Path, frd_path: Path, info: dict) -> tuple[dict, dict]:
-    L, b, h = _p(params, "length_mm"), _p(params, "width_mm"), _p(params, "thickness_mm")
+    b, h = _p(params, "width_mm"), _p(params, "thickness_mm")
     zeta, S0 = _p(params, "damping_ratio"), _p(params, "psd_g2_per_Hz") * G ** 2
     f_lo, f_hi, T, dsc = _p(params, "f_low_Hz"), _p(params, "f_high_Hz"), _p(params, "duration_per_axis_s"), \
         _p(params, "detail_category_MPa")

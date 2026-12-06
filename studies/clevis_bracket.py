@@ -165,7 +165,9 @@ def section_check(series, p):
     F = load_vector(p)
     A, Ixx, Iyy = 2 * R * tl, 2 * R * tl**3 / 12, tl * (2 * R) ** 3 / 12
     arm = H - z0
-    beam = lambda x, y: F[2] / A - F[0] * arm * x / Iyy - F[1] * arm * y / Ixx
+    def beam(x, y):
+        return F[2] / A - F[0] * arm * x / Iyy - F[1] * arm * y / Ixx
+
     x, y, z = series["x_mm"], series["y_mm"], series["z_mm"]
     sel = (np.abs(z - z0) < 1.0) & (np.abs(np.abs(x) - R) < 1e-3) & (np.abs(np.abs(y) - tl / 2) < 1e-3)
     if sel.sum() < 4:
@@ -286,7 +288,7 @@ def clevis_figure(path, series, p, m, *, title):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    from harness.plotting import GRID, SURFACE, TEXT, TEXT_2
+    from harness.plotting import SURFACE, TEXT, TEXT_2
 
     vm = von_mises(series)
     a = assessed(series, p)

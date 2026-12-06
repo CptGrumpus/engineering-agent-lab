@@ -64,10 +64,26 @@ def write_geo(g: dict, h: float, path: Path) -> None:
     def ref(a, b):
         return lines[(a, b)] if (a, b) in lines else -lines[(b, a)]
 
-    seg("B0", "B3"); seg("B3", "B4"); arc("B4", "C", "B5"); seg("B5", "B0")                    # winding
-    seg("B3", "A3"); seg("A3", "A4"); arc("A4", "C", "A5"); seg("A5", "B5")                    # liner (+ B3-B4, B4-B5)
-    seg("A1", "A2"); seg("A2", "A3"); arc("A5", "O", "TS"); seg("TS", "TB"); arc("TB", "O", "A1")  # teeth
-    seg("A5", "Y0"); arc("Y0", "O", "TO"); seg("TO", "TS")                                   # yoke
+    # winding
+    seg("B0", "B3")
+    seg("B3", "B4")
+    arc("B4", "C", "B5")
+    seg("B5", "B0")
+    # liner (+ B3-B4, B4-B5)
+    seg("B3", "A3")
+    seg("A3", "A4")
+    arc("A4", "C", "A5")
+    seg("A5", "B5")
+    # teeth
+    seg("A1", "A2")
+    seg("A2", "A3")
+    arc("A5", "O", "TS")
+    seg("TS", "TB")
+    arc("TB", "O", "A1")
+    # yoke
+    seg("A5", "Y0")
+    arc("Y0", "O", "TO")
+    seg("TO", "TS")
     loops = {
         "WIND": [("B0", "B3"), ("B3", "B4"), ("B4", "B5"), ("B5", "B0")],
         "LINER": [("B3", "A3"), ("A3", "A4"), ("A4", "A5"), ("A5", "B5"), ("B5", "B4"), ("B4", "B3")],

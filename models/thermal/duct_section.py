@@ -60,7 +60,9 @@ def _laplacian(yf, zf, dirichlet: dict):
                 ii = i + di
                 if 0 <= ii < ny:
                     c = 1.0 / (dy[i] * abs(yc[ii] - yc[i]))
-                    rows.append(k); cols.append(idx(ii, j)); vals.append(c)
+                    rows.append(k)
+                    cols.append(idx(ii, j))
+                    vals.append(c)
                     diag -= c
                 elif di == 1 and dirichlet.get("top"):
                     diag -= 1.0 / (dy[i] * (yf[-1] - yc[i]))       # theta = 0 at the wall face
@@ -68,11 +70,15 @@ def _laplacian(yf, zf, dirichlet: dict):
                 jj = j + dj
                 if 0 <= jj < nz:
                     c = 1.0 / (dz[j] * abs(zc[jj] - zc[j]))
-                    rows.append(k); cols.append(idx(i, jj)); vals.append(c)
+                    rows.append(k)
+                    cols.append(idx(i, jj))
+                    vals.append(c)
                     diag -= c
                 elif dj == 1 and dirichlet.get("side"):
                     diag -= 1.0 / (dz[j] * (zf[-1] - zc[j]))
-            rows.append(k); cols.append(k); vals.append(diag)
+            rows.append(k)
+            cols.append(k)
+            vals.append(diag)
     A = sp.csr_matrix((vals, (rows, cols)), shape=(ny * nz, ny * nz))
     return A, yc, zc, dy, dz
 
@@ -128,15 +134,21 @@ def solve(H: float, W: float, *, bc: str = "H2", side: str = "wall", ny: int = 4
         Grel = float(plate_conductance_rel)
         rows, cols, vals = [], [], []
         for j, r in enumerate(top_rows):          # fluid top cells: + cw (Tw_j - theta)
-            rows += [r, r]; cols += [r, n + j]; vals += [-cw, cw]
+            rows += [r, r]
+            cols += [r, n + j]
+            vals += [-cw, cw]
         for j in range(nz):                       # sheet: G (d2Tw/dz2) / dz + q / k - (Tw - theta_top) / dhalf = 0
             diag = -1.0 / dhalf
             for jj in (j - 1, j + 1):
                 if 0 <= jj < nz:
                     c = Grel / (dz[j] * abs(zc[jj] - zc[j]))
-                    rows.append(n + j); cols.append(n + jj); vals.append(c)
+                    rows.append(n + j)
+                    cols.append(n + jj)
+                    vals.append(c)
                     diag -= c
-            rows += [n + j, n + j]; cols += [n + j, top_rows[j]]; vals += [diag, 1.0 / dhalf]
+            rows += [n + j, n + j]
+            cols += [n + j, top_rows[j]]
+            vals += [diag, 1.0 / dhalf]
         C = sp.csr_matrix((vals, (rows, cols)), shape=(n + nz, n + nz))
         Lx = sp.bmat([[L, None], [None, sp.csr_matrix((nz, nz))]]).tocsr() + C
         b = np.concatenate([S, -q / k * np.ones(nz)])

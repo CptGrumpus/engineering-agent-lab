@@ -632,7 +632,6 @@ def cold_plate_figure(path, p, d, m, out, iface, ref_w, xs, ys, g, T_ser, ref, *
     a2.plot(x, tw, ".", ms=2, color=SERIES_1, label="wall, OpenFOAM")
     a2.plot(xs, g["T_C"][:, -1], color=TEXT, lw=1.4, label="plate outer face (component side), CalculiX")
     a2.plot(xs, T_ser[:, -1], color=SERIES_2, lw=0.8, ls=":", label="outer face, exact series")
-    req = 45.0
     a2.set_ylabel("temperature (°C)")
     a2.set_title("Temperatures through the chain", color=TEXT, loc="left", fontsize=10)
 

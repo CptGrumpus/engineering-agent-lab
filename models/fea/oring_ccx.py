@@ -210,7 +210,7 @@ def write_deck(mesh: dict, params: dict, deck: Path) -> dict:
         + "".join(f"*SOLID SECTION, ELSET={k}, MATERIAL=STEEL\n" for k in wall_faces)
         + "*CONTACT PAIR, INTERACTION=SI1, TYPE=NODE TO SURFACE\nSRING, SCOVER\n"
         + "".join(f"*CONTACT PAIR, INTERACTION=SI1, TYPE=NODE TO SURFACE\nSRING, S{k}\n" for k in wall_faces)
-        + f"*SURFACE INTERACTION, NAME=SI1\n*SURFACE BEHAVIOR, PRESSURE-OVERCLOSURE=LINEAR\n"
+        + "*SURFACE INTERACTION, NAME=SI1\n*SURFACE BEHAVIOR, PRESSURE-OVERCLOSURE=LINEAR\n"
         + f"{k_pen!r}, {float(params.get('contact_tension_MPa', 0.01))!r}\n"
         + "*BOUNDARY\nSYM, 2, 2, 0.\nCTOP, 1, 1, 0.\n" + ("NWALL, 1, 2, 0.\n" if wall_nodes else "")
         + f"*STEP, NLGEOM, INC={int(params.get('max_increments', 2000))}\n*STATIC\n"
