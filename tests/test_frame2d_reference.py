@@ -2,7 +2,6 @@
 
 import math
 
-import numpy as np
 import pytest
 
 from validation.frame2d import Frame
@@ -17,7 +16,8 @@ def test_fixed_fixed_beam_uniform_load():
     a, m, b = f.node(0, 0), f.node(L / 2, 0), f.node(L, 0)
     f.member(a, m, E, A, I, w=-w)
     f.member(m, b, E, A, I, w=-w)
-    f.support(a); f.support(b)
+    f.support(a)
+    f.support(b)
     U = f.solve()
     assert U[3 * m + 1] == pytest.approx(-w * L ** 4 / (384 * E * I), rel=1e-10)
     assert abs(f.end_forces[0][2]) == pytest.approx(w * L * L / 12, rel=1e-10)
@@ -69,7 +69,8 @@ def test_portal_frame_equilibrium_and_symmetry():
     f.member(n0, n1, E, A, I)
     f.member(n1, n2, E, A, I, w=-w)
     f.member(n2, n3, E, A, I)
-    f.support(n0); f.support(n3)
+    f.support(n0)
+    f.support(n3)
     f.load(n1, fx=Hx)
     for second in (False, True):
         f.solve(second_order=second)
@@ -105,7 +106,8 @@ def test_beam_with_end_springs_exact(ratio):
     f = Frame()
     a, b = f.node(0, 0), f.node(L, 0)
     f.member(a, b, E, A, I, w=-w, spring_i=k, spring_j=k)
-    f.support(a); f.support(b)
+    f.support(a)
+    f.support(b)
     f.solve()
     assert abs(f.end_forces[0][2]) == pytest.approx(w * L * L / 12 / (1 + 2 / ratio), rel=1e-10)
     assert abs(f.end_forces[0][5]) == pytest.approx(w * L * L / 12 / (1 + 2 / ratio), rel=1e-10)
@@ -122,7 +124,8 @@ def test_springs_tend_to_rigid_and_to_hinge_also_second_order():
         f.member(n0, n1, E, A, I)
         f.member(n1, n2, E, A, I, w=-w, **ends)
         f.member(n2, n3, E, A, I)
-        f.support(n0); f.support(n3)
+        f.support(n0)
+        f.support(n3)
         f.load(n1, fx=Hx)
         return f.solve(second_order=True)
 
@@ -151,7 +154,8 @@ def test_spring_with_slip_offset_exact():
     a, b = f.node(0, 0), f.node(L, 0)
     # hogging at both ends: the member-end moment is counterclockwise at i (positive) and clockwise at j (negative)
     f.member(a, b, E, A, I, w=-w, spring_i=(k, delta), spring_j=(k, -delta))
-    f.support(a); f.support(b)
+    f.support(a)
+    f.support(b)
     f.solve()
     want = (w * L ** 3 / (24 * E * I) - delta) / (1 / k + L / (2 * E * I))
     assert f.end_forces[0][2] == pytest.approx(want, rel=1e-10)

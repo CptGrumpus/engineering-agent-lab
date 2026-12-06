@@ -89,7 +89,7 @@ def optimize_case(case_path: str | Path, runs_root: str | Path = "runs") -> Path
     study, backend = resolve(case["case"]["model"])
     manifest["study"] = study.name
     try:
-        if not opt.get("objective") in study.metrics:
+        if opt.get("objective") not in study.metrics:
             raise CaseError(f"objective {opt.get('objective')!r} is not a metric of {study.name}")
         for rel in backend.sources:
             dst = inputs / Path(rel).name

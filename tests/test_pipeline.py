@@ -3,7 +3,6 @@ checks catch a wrong model and that bad inputs are rejected."""
 
 from pathlib import Path
 
-import numpy as np
 import pytest
 
 from harness.__main__ import main

@@ -15,8 +15,9 @@ pythonpath = ["."]
 testpaths = ["tests"]
 
 [tool.ruff]
-# Check only (repo audit 2026-11-25, phase 0): `python -m ruff check .`. Not run in CI and no formatter until the
-# findings are triaged; never reformat the repo in one commit while two sessions work in it.
+# Check only, no formatter: never reformat the repo in one commit while two sessions work in it (repo audit
+# 2026-11-25). CI runs `ruff check` on the folders already clean (.github/workflows/tests.yml, from 2026-12-05);
+# add a folder to that list once its findings are fixed (studies, models and scripts still have some).
 line-length = 120
 target-version = "py314"
 extend-exclude = ["runs", "build", "docs", "history", "references"]
@@ -24,4 +25,7 @@ extend-exclude = ["runs", "build", "docs", "history", "references"]
 [tool.ruff.lint]
 # The long-standing core set (pyflakes, pycodestyle errors), pinned so a ruff upgrade does not widen it.
 select = ["E4", "E7", "E9", "F"]
+# E741 (ambiguous names I, l, O): I is a second moment of area and l a length throughout; renaming them would
+# make the engineering formulas harder to check against their sources.
+ignore = ["E741"]
 

@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
-from harness.backend_base import REPO, sha256_file
+from harness.backend_base import sha256_file
 from harness.case import expand_points, load_case
 from harness.registry import resolve
 from harness.runio import close_logger, environment, get_logger, write_json, write_series

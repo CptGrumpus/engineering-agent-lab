@@ -77,7 +77,7 @@ def _portal_once(*, H, L, E, col, beam, w, P_tops, H_left, base, stiffness_facto
                  n_beam, springs) -> dict:
     f = Frame()
     Es = E * stiffness_factor
-    bl, tl = f.node(0, 0), None
+    bl = f.node(0, 0)
     left = [bl] + [f.node(0, H * k / n_col) for k in range(1, n_col + 1)]
     beam_nodes = [left[-1]] + [f.node(L * k / n_beam, H) for k in range(1, n_beam)]
     right_top = f.node(L, H)

@@ -118,7 +118,8 @@ def test_hex8_extrapolation_is_exact_for_linear_fields():
     gp = np.array([(sx, sy, sz) for sz in (-1, 1) for sy in (-1, 1) for sx in (-1, 1)]) / np.sqrt(3)
     nodes = np.array([(-1, -1, -1), (1, -1, -1), (1, 1, -1), (-1, 1, -1),
                       (-1, -1, 1), (1, -1, 1), (1, 1, 1), (-1, 1, 1)], float)
-    f = lambda p: 3 + 2 * p[:, 0] - p[:, 1] + 0.5 * p[:, 2]
+    def f(p):
+        return 3 + 2 * p[:, 0] - p[:, 1] + 0.5 * p[:, 2]
     assert np.allclose(HEX8_EXTRAPOLATION @ f(gp), f(nodes), atol=1e-12)
 
 

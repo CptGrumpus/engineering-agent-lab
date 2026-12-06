@@ -1,5 +1,4 @@
 """A failed point keeps the end of every solver log the study did not copy, before its work dir is deleted."""
-from pathlib import Path
 
 from harness.run import TAIL_LINES, keep_failure_tails
 

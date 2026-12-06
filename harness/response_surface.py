@@ -41,7 +41,7 @@ def design_inside_limit(X, constraint, limit: float, n_sd: float, order) -> dict
     X = np.asarray(X, dtype=float)
     fit = fit_linear(X, constraint)
     target = limit - n_sd * fit["residual_sd"]
-    lo, hi = X.min(axis=0), X.max(axis=0)
+    hi = X.max(axis=0)  # the variables only grow (the constraint falls as they rise), so only the top edge binds
     x = X.mean(axis=0)
     for i in order:
         value, _ = predict(fit, x)

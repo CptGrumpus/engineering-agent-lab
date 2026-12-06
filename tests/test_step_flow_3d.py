@@ -78,7 +78,7 @@ def test_written_case(tmp_path, side_wall, start):
         assert "frontAndBack" not in txt and "midPlane" in txt and "sideWall" in txt
     nblocks = bm.count("hex (")
     assert nblocks == (4 if g["split"] else 3)
-    assert f"numberOfSubdomains 1;" in (tmp_path / "system/decomposeParDict").read_text(encoding="utf-8")
+    assert "numberOfSubdomains 1;" in (tmp_path / "system/decomposeParDict").read_text(encoding="utf-8")
 
 
 def test_initial_field_is_copied_to_every_layer(tmp_path):

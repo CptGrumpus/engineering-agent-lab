@@ -234,7 +234,7 @@ def cantilever_figure(path, s, p, d, m, *, title):
 
     L, b, h = float(p["length_mm"]), float(p["width_mm"]), float(p["height_mm"])
     E, nu, F = float(p["youngs_modulus_MPa"]), float(p["poisson_ratio"]), float(p["tip_load_N"])
-    x, y, z = s["x_mm"], s["y_mm"], s["z_mm"]
+    x, z = s["x_mm"], s["z_mm"]
     xs = np.linspace(0, L, 200)
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8, 6.8), sharex=True, facecolor=SURFACE)
 
@@ -403,7 +403,7 @@ def duct_figure(path, s, p, d, m, u_exact, *, title):
     at mid-width and near the side wall, CFD vs the exact series solution."""
     from validation import channel_flow as ref
 
-    H, W = float(p["gap_mm"]), float(p["width_mm"])
+    H = float(p["gap_mm"])
     U = float(p["mean_velocity_m_per_s"])
     x0 = s["x_mm"].min()
     sl = np.isclose(s["x_mm"], x0, rtol=0, atol=1e-9)  # one periodic slice

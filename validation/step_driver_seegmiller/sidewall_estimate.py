@@ -21,7 +21,6 @@ floor-side-wall interaction are left out.
 from __future__ import annotations
 
 import json
-import math
 import sys
 from pathlib import Path
 

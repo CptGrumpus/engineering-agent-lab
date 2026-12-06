@@ -163,7 +163,7 @@ def test_transfer_per_window_ignores_inertia(tmp_path):
 
 
 def test_precice_config_has_watch_integrals(tmp_path):
-    info = W.write_case(FSI1, {}, tmp_path / "case")
+    W.write_case(FSI1, {}, tmp_path / "case")
     xml = (tmp_path / "case" / "precice-config.xml").read_text(encoding="utf-8")
     assert '<watch-integral mesh="Fluid-Mesh" name="Wet" scale-with-connectivity="false" />' in xml
     assert '<watch-integral mesh="Solid-Mesh" name="Wet" scale-with-connectivity="false" />' in xml

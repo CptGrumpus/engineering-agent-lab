@@ -52,15 +52,16 @@ def thermal_entry(x, *, H, U, rho, cp, k, q, T_in, n_cells=400):
     g = k / dy
     for i in range(n):
         if i > 0:
-            A[i, i - 1] += g; A[i, i] -= g
+            A[i, i - 1] += g
+            A[i, i] -= g
         if i < n - 1:
-            A[i, i + 1] += g; A[i, i] -= g
+            A[i, i + 1] += g
+            A[i, i] -= g
         A[i, :] /= cap[i]
     A[0, n] = q / cap[0]
     A[n - 1, n] = q / cap[n - 1]
     y0 = np.zeros(n + 1)
     y0[n] = 1.0
-    T_wall, T_bulk = [], []
     order = np.argsort(x)
     xs = x[order]
     state, x_prev = y0, 0.0
@@ -102,10 +103,13 @@ def thermal_entry_profile(x_edges, q_segments, *, H, U, rho, cp, k, T_in, n_cell
     g = k / dy
     K = np.zeros((n, n))
     for i in range(n - 1):
-        K[i, i] -= g; K[i + 1, i + 1] -= g
-        K[i, i + 1] += g; K[i + 1, i] += g
+        K[i, i] -= g
+        K[i + 1, i + 1] -= g
+        K[i, i + 1] += g
+        K[i + 1, i] += g
     f = np.zeros(n)
-    f[0] += 1.0; f[-1] += 1.0                      # unit flux into both wall cells
+    f[0] += 1.0                                    # unit flux into both wall cells
+    f[-1] += 1.0
     cm12 = 1.0 / np.sqrt(cap)
     lam, V = np.linalg.eigh(cm12[:, None] * K * cm12[None, :])
     lam = np.minimum(lam, 0.0)                     # K is negative semi-definite; clip round-off
