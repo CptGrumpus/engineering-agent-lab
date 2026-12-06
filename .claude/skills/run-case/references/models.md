@@ -62,7 +62,7 @@ every new model), then how the harness finds each tool.
 | `ccx_shaft_fillet` | stepped shaft's shoulder fillet (machine-elements study): half model revolved by 180 degrees, bending (symmetry) and torsion (antisymmetry) as two linear decks on one mesh, exact beam tractions as consistent nodal forces on the loaded end, large end clamped; Kt from nodal stresses on the fillet in y = 0 | Gmsh (OCC revolve, C3D10) + CalculiX | `models/fea/shaft_fillet_ccx.py` |
 | `ccx_keyed_shaft` | keyed gear seat on the part 1 shaft: keyway and fillet Kt, fatigue and overload safety (study 26 part 2) | CadQuery half shaft with a DIN 6885 end-milled keyway (STEP) -> Gmsh C3D10 -> CalculiX; a coarse global model drives three fine submodels (keyway end with fillet, far end, middle) | `models/fea/keyed_shaft.py`, `studies/keyed_shaft.py` |
 | `aisc_portal_frame` | single-bay steel portal to AISC 360-22 LRFD by the Direct Analysis Method (steel frame study): H1-1 per member with Cb from the moment diagrams, shear, live deflection, service drift | Python only: the verified plane-frame solver (exact second order by stability functions, member end releases) and the AISC member checks; runs in under a second | `validation/frame2d.py`, `validation/aisc_frame.py`, `validation/aisc360.py`, `validation/aisc_shapes_subset.json`, `studies/steel_frame.py` (optional knee springs, bolt slip and the flange-plated connection's Chapter J checks: `validation/flange_plated.py`) |
-| `ccx_knee` | the same portal's knee (bolted flange-plated moment connection) as a 3D solid: rotational stiffness as k L/EI for the frame's centreline model and as AISC Commentary B3.4b's Ks L/EI (study 28 part 2) | CadQuery half solid (W-shape stubs with root fillets, flange plates, shear tab, continuity plates; bonded) -> Gmsh C3D10 -> CalculiX; tip load, section rotations against beam theory; about 1-3 min a point; keep meshes under about 350 k nodes (399 k crashed CalculiX) | `models/fea/moment_connection.py`, `studies/steel_knee.py` |
+| `ccx_knee` | the same portal's knee (bolted flange-plated moment connection) as a 3D solid: rotational stiffness as k L/EI for the frame's centreline model and as AISC Commentary B3.4b's Ks L/EI (study 28 part 2) | CadQuery half solid (W-shape stubs with root fillets, flange plates, shear tab, continuity plates; bonded) -> Gmsh C3D10 -> CalculiX; tip load, section rotations against beam theory; about 1-3 min a point; CalculiX's node limit applies (build-model tools/calculix.md, 'Plan meshes under about 350 k nodes') | `models/fea/moment_connection.py`, `studies/steel_knee.py` |
 
 ## How the harness finds each tool
 
@@ -75,8 +75,8 @@ every new model), then how the harness finds each tool.
 - For `ccx_fin`, the harness runs `ccx` directly (found via `CCX` or the FreeCAD install
   folder); no FreeCAD session. The deck, `.dat`, `.sta`, `.frd` and log are kept in
   `points/<label>/solver/`. About 15 s per point at 0.25 mm elements. The tip-face
-  temperatures are read from the `.dat` (7 digits; the `.frd` has 6). CalculiX's base
-  RFL total excludes the film load lumped on the base nodes; the study adds it back.
+  temperatures are read from the `.dat`, and the study adds back the film load the base RFL total leaves out
+  (build-model tools/calculix.md, 'Output precision' and 'RF is the internal nodal force').
 - For `openfoam_channel`, OpenFOAM runs inside WSL. The harness finds the newest
   `/opt/openfoam*/etc/bashrc` (override with `OPENFOAM_BASHRC`; pick a distro with
   `OPENFOAM_WSL_DISTRO`). The Python writer generates the case dictionaries and
@@ -88,16 +88,10 @@ every new model), then how the harness finds each tool.
   velocity at the channel entry (singular inlet corners). If OpenFOAM is missing, stop:
   installing it needs `sudo apt` in WSL, which only the user can do.
 - `openfoam_duct` runs a fixed number of iterations (`[numerics] iterations`), not a
-  residual target: its p, Uy, and Uz fields are exactly uniform or zero, so their
-  normalised residuals never fall. The finest mesh of `duct_side_walls` takes about
-  7 minutes. Velocity relaxation above about 0.99 diverges.
+  residual target: its p, Uy, and Uz fields are exactly uniform or zero, so their normalised residuals never fall
+  (why, and the relaxation limit: build-model convergence-diagnosis.md). The finest mesh of `duct_side_walls` takes
+  about 7 minutes.
 - For the Modelica models, the harness finds `omc` via `OPENMODELICAHOME` or
-  `C:/Program Files/OpenModelica*/bin`. It compiles the model once per run, then runs
-  the executable for each point. Model parameters are passed with `-override`; stop
-  time, step size, tolerance, and solver are passed as their own flags
-  (`-stopTime`, `-stepSize`, `-tolerance`, `-s`), because OpenModelica 1.26 silently
-  ignores them inside `-override`. The harness rejects any output that is not on the
-  requested time grid.
-- If MSL is missing, omc's build log (`<run_dir>/build/omc_build.log`) will say
-  `Failed to load package Modelica`. Install it with an omc script containing
-  `installPackage(Modelica);`, and tell the user.
+  `C:/Program Files/OpenModelica*/bin`, compiles once per run and runs the executable per point with
+  `-overrideFile`; how it passes settings and what to do when MSL is missing: build-model
+  tools/cad-and-python.md, 'OpenModelica'.

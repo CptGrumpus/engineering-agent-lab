@@ -74,13 +74,24 @@ for the whole part, `tests/test_intermediate_shaft.py`).
 - Repeated parts in a STEP assembly: add one shape several times with a rotated `cq.Location`; the writer instances
   it. 48 windings and 16 magnets as instances cut the motor from 4.3 to 2.8 MB. Test the round trip: solid count,
   total volume, and the instances' centres against the built parts.
-- **Undimensioned features from a client's PDF drawing:** measure the vector paths (PyMuPDF `get_drawings`). Scale by
-  a dimensioned circle with an ellipse fit (pages are scaled unevenly, 1.1 % on the motor drawing), then check against
-  a second dimensioned circle and the dimensioned features. Dimension and extension lines land in the measurement
-  windows: plot each feature locally before trusting a number (`scripts/motor_drawing_stator.py`). Check each view's
-  registration against the model frame: the drawing's slots sat half a pitch from the model's, so features placed by
-  angle alone would have landed on slots instead of teeth. Read the drawing, not an audit's summary of it (an audit
-  recorded four hub keys; the drawing shows two).
+- **Undimensioned features from a client's PDF drawing** (PyMuPDF, study 7): report figures are often vector
+  drawings, so `page.get_text("words")` gives the dimension labels exactly and `page.get_drawings()` the outline as
+  line segments you can measure.
+  - Scale by a dimensioned circle with an ellipse fit, since pages are scaled unevenly: ORNL/TM-2005/33 Fig. 21 was
+    stretched 1.1 % in x, which showed as one pole's OD reading 0.7 mm larger than the next. Correct x and y
+    separately before measuring positions (widths and thicknesses suffer less), then check against a second
+    dimensioned circle and the dimensioned features.
+  - Labels govern; the outline confirms and fills gaps. Measure every repeat of a feature (8 poles, 48 slots) and
+    report the spread: a small spread is the evidence that the reading is right.
+  - A dimension arrow placed loosely on a tapered feature is ambiguous: measure the outline at the parameter's own
+    definition point (slot width at the shoulder, not where the arrow happens to sit).
+  - Dimension and extension lines land in the measurement windows: plot each feature locally before trusting a
+    number (`scripts/motor_drawing_stator.py`).
+  - Check each view's registration against the model frame: the drawing's slots sat half a pitch from the model's,
+    so features placed by angle alone would have landed on slots instead of teeth.
+  - Overlay the model you built on the drawing's outline: that overlay is the check (it found Pyleecan's slot 50 %
+    too large, and a pocket thickened on the wrong side). Read the drawing, not an audit's summary of it (an audit
+    recorded four hub keys; the drawing shows two).
 - Weigh the part against the client's bill of materials. The motor core was 0.9 % light without the drawing's ears and
   notches and 0.02 % off with them: the check confirms the features and the density together.
 - **Take every overall dimension from the client's data, not a tool's default.** The motor's first end winding was a
@@ -103,25 +114,21 @@ for the whole part, `tests/test_intermediate_shaft.py`).
 
 - Gmsh imports the STEP (`occ.importShapes`). Find feature faces by bounding box (a fillet face has an extent of
   r in one direction), not by tag: tags change with the CAD.
-- Size by distance to the feature faces (`Distance` field, `SurfacesList`) plus a growth rate; Gmsh's MathEval
-  has no `Atan2` and rejects `*-1`, so write angular bands as distances outside a wedge, coefficients in parentheses.
+- Size by distance to the feature faces (`Distance` field, `SurfacesList`) plus a growth rate; MathEval traps
+  (no `Atan2`, rejects `*-1`): build-model tools/cad-and-python.md.
 - Quadratic tetrahedra invert where one element spans a small arc: size every small radius at no more than 0.75 r,
-  also in a coarse global model, run `optimize("HighOrderElastic")` and check the minimum scaled Jacobian. A rare
-  inversion can still occur (1 in 54 k elements on the keyed shaft): keep the mesh-quality check on every point.
+  also in a coarse global model, and keep the mesh-quality check on every point (build-model tools/calculix.md,
+  'Quadratic tetrahedra invert').
 - Thin walls (a W-shape's half web is 3.4 mm in a half model) and fillets: let Gmsh size by curvature
   (`Mesh.MeshSizeFromCurvature` 10 per circle) and keep the far size near 4 x the wall; 25 mm elements on the knee's
-  3.4 mm half web inverted 23-45 elements.
-- CalculiX's SPOOLES (the FreeCAD build) stalls past about 350 k nodes (a 540 k-node solve gave nothing in 25 min; a
-  399 k-node knee crashed with a segmentation fault after 2 min). Plan mesh studies to finish under about 300 k.
-  Past that, submodel: a coarse global model, then the part cut by a box around each feature, meshed finely, its cut
-  faces driven by the global displacements (`*SUBMODEL, TYPE=NODE, INPUT=global.frd`, `*BOUNDARY, SUBMODEL, STEP=1`).
-  - Scan the global model's peak along each feature before drawing the box: a neighbouring feature moves it (the
-    keyway moved the shoulder fillet's torsion peak to the far side of the shaft).
-  - Read no peak within about 1 mm of a driven face.
-  - Check the path with a case the idealised model already answered (the keyless shaft, within 0.4 %), and compare
-    the global and submodel peaks where the global mesh resolves the feature; check separately that the global
-    peak lies inside a submodel box (a small Kt gap does not prove it: r0's near box missed the peak at 1 %).
-- Decks: at most 20 characters per field; write numbers with `f"{v:.14g}"`.
+  3.4 mm half web inverted 23-45 elements. But a curvature count does not scale with the global size, so a mesh
+  study must scale it too or the curved regions never refine (build-model tools/cad-and-python.md and
+  convergence-diagnosis.md, the `MeshSizeFromCurvature` rows).
+- Mesh size limit and submodels: CalculiX's SPOOLES (the FreeCAD build) fails past about 350 k nodes; plan under
+  it, and past it submodel (scan the global peak along each feature before drawing a box, read no peak within
+  about 1 mm of a driven face, check the global peak lies inside a box): build-model tools/calculix.md, 'Plan meshes
+  under about 350 k nodes' and the two bullets after it.
+- Deck number formats: build-model tools/calculix.md, 'Input fields are at most 20 characters'.
 
 ## Deliver
 

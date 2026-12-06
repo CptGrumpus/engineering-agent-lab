@@ -5,10 +5,9 @@ numbers, in the skill's order. Add a new lesson here and its one-line rule to th
 
 ## Resources
 
-- Before a mesh study, run the coarsest point (or a scratch prototype) and look at its peak memory and output sizes;
-  scale them by the node count to the finest mesh. Study C's finest mesh wrote a 16.5 GB result file and its reader
-  took 38 of 64 GB of RAM (CalculiX output requests carried into later steps); the coarse mesh's 40 MB file would have
-  shown it (x 12 nodes).
+- Before a mesh study, run the coarsest point (or a scratch prototype), look at its peak memory and output sizes and
+  scale them by node count to the finest mesh: study C's coarse 40 MB .frd would have shown the finest mesh's 16.5 GB
+  (x 12 nodes; the cause is in build-model tools/calculix.md, '*NODE FILE / *EL FILE requests carry over').
 - While long runs go, check free RAM and the processes now and then (`Get-Process`, `Win32_OperatingSystem`), not only
   the log: a run can be "progressing" while the machine pages.
 - To stop a run of your own, stop its background task (TaskStop), not by killing processes. Then fix the cause, note
@@ -43,8 +42,9 @@ numbers, in the skill's order. Add a new lesson here and its one-line rule to th
   a cheaper discretisation against the exact one before the run (end layers growing 1.4 instead of 1.2: 29 % fewer
   layers, the drawn crown within 0.1 % / 0.8 %; scripts/roller_crown_layers.py). Say in the case header that the
   estimate was wrong and what changed.
-- CalculiX contact solves use about one core whatever `threads` says (roller runs, 2026-11-27/28), so several
-  roller points can run beside a 12-rank OpenFOAM job on the 12-core machine.
+- CalculiX solves use about one core whatever `threads` says (its SPOOLES solver: build-model tools/calculix.md;
+  contact solves too, roller runs 2026-11-27/28), so several roller points can run beside a 12-rank OpenFOAM job on
+  the 12-core machine.
 - In a coupled (preCICE) run the slower participant sets the pace: a fluid mesh study on a fixed solid mesh does not
   speed up below the solid's cost. Study 6's 3.54 mm FSI2 level took 8.75 h, as long as the 2.5 mm level (8.9 h),
   against a prediction of 3 h; the solid ran at about 90 % of a core throughout. FSI3 repeated it the next night
@@ -64,9 +64,14 @@ numbers, in the skill's order. Add a new lesson here and its one-line rule to th
   to use is the user's call, case by case: say the CPU share and the end time when launching (2026-11-28: the step
   run was stopped after 3 h 20 min because the user needed the PC that evening; other days full use is wanted).
   A single scratch solve at below normal: PowerShell `Start-Process -PassThru -NoNewWindow
-  -RedirectStandardOutput ...`, then `$p.PriorityClass = 'BelowNormal'` and `$p.WaitForExit()`. Not
-  `cmd //c 'start "" /belownormal /wait /b ...'` from Git Bash: the quotes reach cmd escaped (`\"\"`) and it sits
-  there without starting anything (2026-11-28, lost 2 min before a check of the process list showed no ccx).
+  -RedirectStandardOutput ...`, then `$p.PriorityClass = 'BelowNormal'` and `$p.WaitForExit()`.
+- **A long solve: no `timeout` inside the command.** The Bash tool moves a long command to the background at its
+  own limit, but a `timeout 1800` inside the command still kills it, solver and all, at 30 minutes (the 3D roller
+  trial, 2026-11-27, lost at 47 %). Run long solves with run_in_background and no inner timeout.
+- **Git Bash `timeout` does not stop a Windows grandchild**: `timeout 900 python script.py` killed nothing when
+  the script's ccx.exe ran on; scratch solves kept running for an hour beside the evidence runs. Stop scratch runs
+  by process tree (PowerShell `Get-CimInstance Win32_Process`, by parent id), never by image name: the evidence
+  runs' ccx.exe have the same name.
 - **Keep long solver logs thinned, not dropped.** The step backends keep files under 5 MB; a 3D foamRun log is
   about 1 KB per iteration, so the first 3D symmetry run lost its stage-2 log. `studies/step_flow_3d.py`
   `thin_log` keeps the header, every 50th iteration and the last ones.
@@ -98,18 +103,16 @@ numbers, in the skill's order. Add a new lesson here and its one-line rule to th
   Sweep a numeric parameter that selects the case instead (study 11 part 2: the plate's conductivity, 0 and 1e9, for
   the two bounds).
 - **Every failed run gets a row in `FAILURES.md` in the same session** (software and version, what happened, cause
-  or "not diagnosed", status), and its lesson goes into the matching skill. `tests/test_failures_ledger.py` fails
-  when a committed run with a failed point is missing; `python scripts/list_failures.py --all` lists every failed
-  point, uncommitted ones too. Before diagnosing a new crash, read the ledger: the same software may have failed
-  the same way before (the FSI solid's crash chain took four runs to see because each was treated alone).
+  or "not diagnosed", status), and its lesson goes into the matching skill (enforced for committed runs:
+  tests/test_failures_ledger.py; `python scripts/list_failures.py --all` lists uncommitted failures too). Read the
+  ledger before diagnosing a new crash: the same software may have failed the same way before (the FSI solid's crash
+  chain took four runs to see because each was treated alone).
 - **Track the solver's effort over the run, not only its end.** A solver whose Newton iterations per step creep
   upward (CalculiX's `.sta`, column ITRS; 2 for most of the run, then 3, 4, 7, 14) is heading for a failure long
   before it fails; finished runs stay flat. Look at what all failed attempts SHARE, settings never changed
   included: the FSI attempts all kept `solid_alpha = 0`, the undamped integrator that had already broken CSM3.
-  Start long dynamic or coupled solids damped (HHT alpha -0.05, the FSI model's default since 2026-11-26: no creep
-  in any of six full-length damped runs, FSI2 a / b / c to 15 s and FSI3 dt_a / b / c to 8 s, 2 Newton iterations in
-  all of about 750,000 solid attempts; results within 0.06 % of the undamped runs, 0.004 % at the finest step;
-  build-model `references/tool-notes.md`).
+  Start long dynamic or coupled solids damped (HHT alpha -0.05, the FSI model's default since 2026-11-26; the
+  measurements are in build-model tools/calculix.md, 'Long NLGEOM dynamics and long coupled runs').
 - **A coupled run can die without ending.** `ccx_preCICE` (adapter 2.20.2) crashed twice on 2026-11-24 with heap
   corruption ("corrupted double-linked list") at 6.9 s and 14.0 s, while a sibling ran 15 s cleanly. It is NOT
   random: the unchanged rerun of FSI3 dt_a died again at 6.902 s, so a plain rerun repeats it (do not spend hours on
@@ -127,12 +130,11 @@ numbers, in the skill's order. Add a new lesson here and its one-line rule to th
   fail within a few steps of the same physical time, with different symptoms, and the records agree to 0.1 % up to
   there, the numerics you are changing are not the cause. Look at what all the attempts share, settings never
   changed included (here first read as the coarse step; it was the undamped solid integrator, alpha 0, shared by
-  every attempt: alpha -0.05 alone cured it, 2026-11-26, Newton at 2 in all 44,948 attempts, metrics within
-  0.06 %), and test that one shared thing alone, or cut and score the record and state the limit. The dead solver process:
-  its abort handler never exits, so the dead process holds a core and the harness waits forever. **Fixed
-  2026-11-25:** the handler is Open MPI's (`opal_signal` 6,7,8,11; preCICE links Open MPI 4.1.2), which prints a
-  backtrace from the corrupted heap and spins. `export OMPI_MCA_opal_signal=""` before launching a participant
-  (`models/fsi/run_turek_hron_fsi.sh`) makes it exit at once (code 134) and the run fail cleanly. A crash is
+  every attempt: alpha -0.05 alone cured it, 2026-11-26; numbers in build-model tools/calculix.md), and test that
+  one shared thing alone, or cut and score the record and state the limit. A dead solver used to hang the harness:
+  Open MPI's abort handler (`opal_signal` 6,7,8,11; preCICE links Open MPI 4.1.2) prints a backtrace from the
+  corrupted heap and spins, holding a core (enforced since 2026-11-25: `export OMPI_MCA_opal_signal=""` in
+  `models/fsi/run_turek_hron_fsi.sh` makes it exit at once, code 134, and the run fail cleanly). A crash is
   reproducible in seconds with `numerics.solid_iteration_limit = 1` and `ramp_time_s = 0` (the solid's first
   increment cannot converge): use that to test anything on the crash path, not a 4-hour run. Check long coupled
   runs by the age of their solver logs, not only the newest time directory: a log untouched for longer than a few
@@ -167,10 +169,8 @@ numbers, in the skill's order. Add a new lesson here and its one-line rule to th
   of about 534 s against 242 s at 0.9 (radiation carried 22 % of the heat instead of 75 %), so a 2,400 s run sized from
   one prototype corner left them unsettled (0.62 K over the last tenth against 0.3). Size the run length from the
   slowest corner: a short pilot at each extreme, or about 7 time constants of the slowest.
-- **A settled check on one temperature can pass in a run that has not settled.** The redesign runs (shell and bridge)
-  all passed "component change over the last tenth under 0.3 K" while heat out was still 1-4 % off the input: a slow
-  mode of the whole box (time constant about 1,200 s) moves the component only a few tenths of a kelvin per tenth of
-  the run. Judge settling by the heat balance (computed with real face areas) as well, and when a run stops short,
+- **A settled check on one temperature can pass in a run that has not settled** (study 11's redesign runs: a slow
+  whole-box mode; build-model tools/openfoam.md, 'A wall as a boundary condition'). Judge settling by the heat balance (computed with real face areas) as well, and when a run stops short,
   estimate the settled values (Aitken over the last three equally spaced samples) and say how far each verdict sits
   from them, rather than reporting the end values as settled. Tested 2026-11-25: Aitken over the last three 3,600 s
   writes predicted all ten 9,000 s redesign runs (seven time constants, heat balance under 0.05 %) to within 0.02 K

@@ -4,10 +4,6 @@ Detail for `frame-requirements` step 6a: the rules for keeping test data sealed 
 and for using it after a blind comparison. Each rule names the study that taught it (mostly study 7, the
 Prius motor against ORNL's measurements). Moved here unchanged from SKILL.md on 2026-12-05.
 
-
-When test data exists for the comparison (study 7: ORNL's Prius measurements), keep it sealed until every
-prediction is written into a case file.
-
 - Read reports that mix design data and test data by **whitelist**: print only lines matching design terms, with
   numbers masked unless they are what you need. A blacklist of performance words leaks: table values sit on their
   own lines and labels are abbreviations (study 7 saw ORNL model results this way, and recorded it).

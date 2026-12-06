@@ -72,31 +72,29 @@ solve right? Make it differ in everything but the inputs (mesher, element order,
 interface treatment, nonlinear method), verify it on its own closed form first, and check that
 its regions tile the domain exactly once. Agreement then moves the search to the shared inputs
 and to what both models leave out. Study 7: ElmerFEM matched the FEMM motor model to 0.1 %, so
-the 18 % back-EMF excess is not a solver artefact. Its first attempt meshed the steel twice over
-the bore and read 10x low while its own mesh study converged; only the area balance caught it.
-Predict convergence on the reported quantity, not the solver's residual norm (Elmer's stalled at
-1.4e-3 while the flux linkage was stable to 1e-9 Wb). Judge iterative convergence by the outputs and the iteration
-error against the mesh error, not by a residual target that was never tied to them (frame-requirements 5). When a
-case gated on such a target and missed it, do not rerun to chase it and do not quietly loosen it: write the
-replacement criterion and its reason first, commit it, then apply it to every run of that configuration and keep
-the runs' own verification files as they are (study 19 part 3, 2026-11-29: four reruns chased a p floor at 17x
-its 2D-derived target while the recovery held to 3e-7; `validation/step_driver_seegmiller/part3/CONVERGENCE.md`).
+the 18 % back-EMF excess is not a solver artefact (Elmer's own traps, a first mesh 10x low while its mesh study
+converged and a residual that stalled while the output was stable: build-model tools/motor.md, 'ElmerFEM').
+
+Judge iterative convergence by the outputs, not a residual target (frame-requirements step 5). When a case gated
+on such a target and missed it, do not rerun to chase it or quietly loosen it: write the replacement criterion and
+its reason first, commit it, then apply it to every run of that configuration, keeping the runs' own verification
+files (study 19 part 3: `validation/step_driver_seegmiller/part3/CONVERGENCE.md`).
 
 ## Rules
 
 - A solver success message or a plausible plot is not verification.
 - Never loosen a tolerance to turn a FAIL into a PASS. Changing a tolerance needs a written
   reason, an edited case file, and a new run.
-- If `verify` raises "no longer matches the hash", the saved inputs were edited after the run.
-  Report this. Do not re-hash.
+- If `verify` raises "no longer matches the hash" (enforced in `harness/verify.py`), the saved inputs were edited
+  after the run. Report this. Do not re-hash.
 - These checks establish **numerical verification** only. Say so. Physical validation needs test
   data, and none exists for synthetic cases.
 - When test data does exist, compare against it once, blind, after the predictions are written
   (`frame-requirements`, "Blind validation against test data").
-- **A scoring script outside the harness must carry the point's verification status.** The step's `compare.py`
-  printed PASS against the measurements for a point whose run had failed `converged` and `continuity`. It now reads
-  the point's `checks.json` and marks every verdict "(unverified)" when a check failed, as the harness report does
-  (2026-11-28). Part 2's finest point had also failed `converged`; its page had reported that.
+- **A scoring script outside the harness must carry the point's verification status**: the step's `compare.py` once
+  printed PASS against the measurements for a point that had failed `converged` and `continuity` (enforced since
+  2026-11-28: `validation/step_driver_seegmiller/compare.py` reads `checks.json` and marks "(unverified)"). Part 2's
+  finest point had also failed `converged`; its page had reported that.
 - **Code checks are verified against the code body's own worked examples** (steel frame study, 2026-11-25: AISC 360
   member checks against nine v16.0 Design Examples; the frame analysis against Example C.1A, which also gives a
   Direct Analysis Method benchmark with published drifts, moments and reactions). Match to the printed precision
@@ -147,15 +145,16 @@ its 2D-derived target while the recovery held to 3e-7; `validation/step_driver_s
 - **Check that a local value follows the load between the steps before reading it.** The 3D roller's end layer
   read 751 / 771 / 697 / 816 MPa over four evenly rising loads, and 466 -> 692 MPa for 4.9 % more load on another
   mesh, while mid-length rose smoothly. A peak that appears at one mesh of three and one step of two is not
-  settled, and it is no evidence of a peak there or of its absence. No geometric or physical cause (a drawn crown,
-  a free end face) comes and goes like that. Tabulate every step's local maximum against a smooth reference value
-  (`scripts/roller_step_consistency.py`), and make it a check (`end_consistency`: the end/mid ratio within 0.03
-  between the bracketing steps). It failed exactly the three readings over the limit and passed the other three.
-- **Interpolate the field, then take its maximum, never the other way round.** The roller study blended each load
-  step's own maximum (640 MPa at mid-length, 692 MPa 14.6 mm away at the end) into 668.1 MPa at the end, a
-  pressure the model computed nowhere: the interpolated profile read 589 there. When two steps' maxima can sit in
-  different places, the interpolated maximum and its location must come from the interpolated field
-  (`studies/roller_3d.py` interpolate_to_target, tested).
+  settled, and it is no evidence of a peak there or of its absence; no geometric or physical cause (a drawn crown,
+  a free end face) comes and goes like that. The roller's `end_consistency` check (end/mid ratio within 0.03
+  between the bracketing steps; enforced: tests/test_roller_3d.py) failed exactly the three readings over the limit
+  and passed the other three; give a new study's local peaks the same check (`scripts/roller_step_consistency.py`
+  tabulates them). Passing it is necessary, not sufficient (build-model tools/calculix-contact.md, 'The last loaded
+  layers').
+- **Interpolate the field, then take its maximum, never the other way round.** The roller study once blended each
+  load step's own maximum (640 MPa at mid-length, 692 MPa 14.6 mm away at the end) into 668.1 MPa at the end, a
+  pressure the model computed nowhere: the interpolated profile read 589 there (enforced: `studies/roller_3d.py`
+  `interpolate_to_target`, tests/test_roller_3d.py).
 - **Predict where a full case's numerical trouble sits from where its limit case's failed check sat.** The 3D step's
   symmetry case had located its spanwise-velocity failure in the first cell column behind the step face. When the
   side-wall runs stalled, I predicted the stall at the side wall, where the largest symptom was (|Uz| 8 % of U_ref).

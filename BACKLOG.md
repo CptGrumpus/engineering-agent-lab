@@ -27,34 +27,37 @@ plans) is in [history/backlog-to-2026-11-29.md](history/backlog-to-2026-11-29.md
 whole. Git has every earlier version. Each session keeps one `## Session handoff: <workstream>` block here and
 replaces it (CLAUDE.md, "Write handoff notes often"); the dashboard session keeps its own in DASHBOARD.md.
 
-## Session handoff: studies (2026-12-05, 02:00)
+## Session handoff: studies (2026-12-05, 22:35)
 
 **Running:** nothing.
 
-**Just finished:** `cases/roller_fe_penalty.toml` (study 10 part 2), run 20261204-224738, 22:47-01:45, scored:
-P4 failed, its other branch met: the penalty stiffness makes the end zigzag and most of the contact-integral excess
-(10 / 50 / 250 E / h: 3.2 / 10.5 / 49 %; mid-length 634.5 / 647.1 / 768.0 MPa; smooth end at 10). Page 10, the
-build-model contact note and the study table updated; the dashboard has the numbers. Offered next: one softer point
-(about 3 E / h) to show 10 is soft enough, then the three contact meshes at 10 E / h (the 0.045 mm point took 15.6 h
-at 50; fewer Newton iterations when softer).
-
-**Since 2026-11-29 17:45:** the user (18:50) replaced study 19's convergence criterion (14157a4, c66c509): part 3's
-verdicts verified. 2026-12-04 21:18: "ok yes push" (pushed f859816..42a18a7 at 21:35 EST; tests and Pages green) and
-"run any 1 study": the study 10 zigzag test. Re-reading every FE point's profile first ruled out the layer growth as
-the sole cause (growth 1.2 zigzags at roller_fe_end's 0.05 mm end layer), so the run varies the penalty stiffness
-alone (10 / 50 / 250 x E / h, the 50 point repeating roller_fe_fine's 0.08 mm point).
-
-**Decisions the user made (2026-11-29):** 13:00, the face-layer stop rule. 15:45, the pressure-tolerance test and
-"push everything and coordinate updates with the dashboard chat" (pushed 0b79561..a6383eb at 15:51). 16:10, this
-BACKLOG trim and the skill slimming (done: 556b253, 98bc1be). 17:00, the repo audit's phase 0 (done: a59850e;
-status at the top of REPO_AUDIT.md).
+**Done today (user, 2026-12-05: "ok yes push"; "absorb CMUs studies/skills ... start pruning and organizing our skills
+... then work through the action items"; "i agree with all of this including commits"):**
+- Pushed 42a18a7..62f29a4 (af7cf65, e6351c4, 7670c78 and the dashboard's page 10); tests and Pages green.
+- 2333546: `quick-calcs` and `design-review` skills from CMU BaratiLab's MIT library, a tested `calcs/` package (51
+  tests against fetched sources), requirements-report's hand-calculation format, frame-requirements slimmed (6a moved
+  to references/blind-validation.md), THIRD_PARTY_NOTICES.md, the approved CLAUDE.md line.
+- 4dc2802: ruff in CI on the clean folders (calcs, harness, validation, tests, excitation, tasks, local_llm); 182
+  findings left in studies, models and scripts (scripts: coordinate with the dashboard first).
+- Skill pruning (this commit): duplicates merged into one home each, contradictions settled (penalty by sweep; number
+  fields at most 20 characters; node limit 350 k; -overrideFile; crash reruns), notes the code enforces shortened.
+- Penalty survey of the other contact studies (in build-model calculix-contact.md): study 10 part 1's 2D roller shows
+  the same signature, but its published 0.02 mm point passes; the bolted joint's contact diameter (outermost loaded
+  radius, 50 E / h, no integral check) mixes mesh and penalty over its meshes; the O-ring checks its integral; the
+  bracket swept its penalty. Residual survey: heated_channel and cold_plate's failing runs are superseded by passing
+  revisions; study 19 part 2's step_mesh finest point kept only 500 iterations of log and no output history, so the
+  output-based check needs a rerun (about 10 h on one core).
 
 **Open for the user**
-- Study 19 part 2: the output-based convergence check on step_mesh's finest point (unconverged on the old residual
-  target); existing data, no run. Offered 2026-12-04.
+- Study 10: a softer penalty point (about 3 E / h), then the three contact meshes at 10 E / h (CPU share and end time
+  to state when launching).
+- Study 19 part 2: rerun step_mesh's finest point (mesh_level 1.4142) keeping the output history, to apply the
+  output-based criterion (about 10 h, one core).
+- Bolted joint: a contact-integral check, or a penalty sweep at one mesh, for the contact diameter (low stakes: the
+  headline slip load is exact Coulomb).
 - Local data: 11 untracked run folders (about 107 MB) and 5 solver temp folders in `%TEMP%` (about 370 MB). Delete only
-  on the user's OK. Offered, not chosen.
-- The repo audit's six questions (REPO_AUDIT.md, "Questions for the user"); offered 17:00, not chosen.
+  on the user's OK.
+- The repo audit's six questions (REPO_AUDIT.md, "Questions for the user").
 
 **Blocked on the user**
 - Study 28 part 3: AISC 358 into `references/aisc/a358/` (still empty).
@@ -67,10 +70,10 @@ status at the top of REPO_AUDIT.md).
 not readable on roller_fe_fine's three meshes (the half-space's verified 617 MPa is the design number); study 19 part 3
 verified under the output-based criterion (the original residual target not reached).
 
-**Uncommitted files:** none of this session's.
+**Uncommitted files:** none of this session's. Local commits 2333546, 4dc2802 and the pruning commit are not pushed.
 
-**Next, in order:** 1. the user's call on study 10's softer penalty point and meshes; 2. other studies whose verification gated on a residual
-target they missed (a survey, offered); 3. anything from "Open for the user".
+**Next, in order:** 1. push (needs the user's OK); 2. the user's calls above; 3. ruff findings in studies and models
+(then scripts, with the dashboard); 4. use design-review on a study's own drawings (a test of the new skill).
 
 **Rules for this clone, beyond CLAUDE.md**
 - The dashboard session owns `site/`, `docs/`, `DASHBOARD.md`; in `scripts/`: `figkit.py`, `make_figures.py`,

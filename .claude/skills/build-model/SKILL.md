@@ -83,7 +83,10 @@ per problem type:
    comparable to the margin, verify with a fuller model before the verdict stands: 3D, the real detail, or
    a different method (limit load for an elastic line placement). Add one detail at a time against the
    simple model, so a disagreement points at its cause. Study 23's beam model got the hub's effect
-   backwards (+1.1 % against the solid's -1.6 %), harmless at a 23 % margin, a wrong verdict near 15 %.
+   backwards (+1.1 % against the solid's -1.6 %), harmless at a 23 % margin, a wrong verdict near 15 %: as a shaft
+   section of the hub's diameter a hub over-stiffens the beam (+2.0 to +3.2 % on f1 for a 130 x 100 mm hub on a
+   65 mm shaft), as mass only it under-stiffens (-5.9 to -8.8 %), and the 3D solid sits between (study 23 part 2):
+   check a hub's effect with a solid before trusting either.
    Where the margin is wide, say so on the page with the estimate; no fuller model needed. Plan the fuller
    check in the case's "Why" and its predictions, not after the result. When the fullest model is too slow for a
    mesh study (3D contact FE: an hour per solve), use the discipline's standard reduced 3D method if one exists
@@ -96,16 +99,13 @@ per problem type:
    model exists: known textbook values (square-duct fRe = 14.227), limits (wide
    duct → parallel plates), self-consistency (the exact field integrates back to
    the mean velocity). A wrong reference makes every check meaningless.
-2. **Model source.** Write the model or case writer. Generated text must not
-   contain numpy reprs: cast to `float` before formatting (`np.float64(0.5)`
-   breaks OpenFOAM dictionaries, and CalculiX decks: iterating a numpy array of
-   coordinates yields numpy scalars, so `f"{x!r}"` wrote `np.float64(...)` into
-   the shaft model's `*NODE` and `*CLOAD` cards).
+2. **Model source.** Write the model or case writer. Format generated numbers per
+   references/tools/cad-and-python.md 'Python model sources' (no numpy reprs) and references/tools/calculix.md
+   'Input fields are at most 20 characters'.
 3. **Audit the model against the drawing, part by part, before any run that matters.** Make a table: every
    dimension and material value the model uses, its value in the model, its value in each design source, and
-   where they differ. Templates impose simplifications silently: Pyleecan's V-pocket template (HoleM50) makes the
-   magnet as thick as its pocket, so study 7's magnet filled a 6.80 mm pocket where the drawing has a 5.31 mm magnet
-   and 1.5 mm of air. That one difference was most of a 24 % blind error, found two days later. Each difference
+   where they differ. Templates impose simplifications silently: Pyleecan's V-pocket template filled study 7's
+   pocket with magnet, most of a 24 % blind error, found two days later (references/tools/motor.md, 'HoleM50'). Each difference
    gets a run or a hand estimate of what EXACTLY changes (study 7's dismissal estimate thinned the pocket with the
    magnet, -0.4 %; the real change leaves air in series, -23 to -28 %). A difference the template cannot represent
    is an assumption in the case file with its estimated effect, not a silent default.
@@ -153,14 +153,10 @@ per problem type:
 11. **Tests:** `.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider`.
 12. **Docs:** add the model to the tables in `run-case` and
     `verify-against-reference`, the README studies table, and PORTFOLIO if it is a
-    portfolio piece. `tests/test_skill_harness.py` enforces the two skill tables,
-    `tests/test_case_records.py` the README table (five models were missing on 2026-11-25):
-    run it before committing a new model (studies 11 and 12 skipped this step
-    and the test stayed red until the shaft study's commit).
-13. **Commit curated evidence** with `git add -f`, leaving out bulky result CSVs,
-    long solver logs, and `__pycache__`. Always keep `manifest.json`, even over the
-    size limit (a 13-point dq table's is 2-3.5 MB): `harness rerun` and `verify`
-    need it. Check it for local paths first.
+    portfolio piece (enforced: `tests/test_skill_harness.py` for the two skill tables,
+    `tests/test_case_records.py` for the README; run both before committing a new model).
+13. **Commit curated evidence** as run-case's Artifacts section says (scrub paths, `git add -f` without the bulky
+    files, privacy test; always keep `manifest.json`).
 
 ## Human judgment needed
 

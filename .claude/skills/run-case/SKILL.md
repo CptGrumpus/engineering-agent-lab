@@ -70,14 +70,12 @@ One-line rules; the incident and numbers behind each are in [references/lessons.
   parallel point by its working directory (`scripts/proc_cwd.py`).
 - **Price a refined run from the earlier runs' node counts and solve times, not by feel** (roller contact grew about
   as nodes^2.75).
-- CalculiX contact solves use about one core whatever `threads` says.
+- CalculiX solves use about one core whatever `threads` says.
 - A coupled (preCICE) run goes at the slower participant's pace: time one window per participant before predicting.
-- **Runs that outlive the session: a `.cmd` started through WMI**, not a background Bash task (stopping that stops
-  the WSL ranks too): `Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine =
-  'cmd.exe /c "<path>.cmd"'; CurrentDirectory = '<repo>'; ProcessStartupInformation = (New-CimInstance -ClassName
-  Win32_ProcessStartup -ClientOnly -Property @{ShowWindow = [uint16]0; PriorityClass = [uint32]16384})}` (below
-  normal for daytime runs; WSL's MPI ranks do not inherit it). Note the PID and log in the BACKLOG handoff; say the
-  CPU share and the end time when launching: the share is the user's call, case by case.
+- **Runs that outlive the session: a `.cmd` started through WMI** (command in lessons.md), not a background Bash
+  task (stopping that stops the WSL ranks too); below normal priority for daytime runs. Note the PID and log in the
+  BACKLOG handoff; say the CPU share and the end time when launching: the share is the user's call, case by case.
+- No `timeout` inside a long solve's command; stop scratch solves by process tree, never by image name.
 - **Keep long solver logs thinned, not dropped** (`thin_log` in `studies/step_flow_3d.py`).
 - **Keep what would locate a residual stall**: for a new 3D CFD configuration, write one point's final fields, or use
   the step's stall diagnostics.
@@ -96,14 +94,15 @@ One-line rules; the incident and numbers behind each are in [references/lessons.
 `build/{build.mos, omc_build.log}`. See `runs/README.md`.
 
 Committing a run (runs/ is gitignored): `scripts/scrub_paths.py runs/<run_id>` first (solver logs print the home
-path: OpenFOAM's `Case :` line, Gmsh, FreeCAD), then `git add -f` without `*.inp`, `*.dat`, `__pycache__`, and
-`tests/test_privacy.py` before the commit and again before any push. A fix to a tracked file in a run folder is
-`git add -u <run dir>` (a plain `git add` refuses the ignored path and may leave other files staged). A subagent's
-3D step run went in unscrubbed (10 OpenFOAM logs, 2026-11-27); only the pre-push privacy test caught it.
+path: OpenFOAM's `Case :` line, Gmsh, FreeCAD), then `git add -f` without `*.inp`, `*.dat`, `__pycache__`, bulky
+result CSVs and long solver logs. Always keep `manifest.json`, even over the size limit (a 13-point dq table's is
+2-3.5 MB): `harness rerun` and `verify` need it. Run `tests/test_privacy.py` before the commit and again before any
+push. A fix to a tracked file in a run folder is `git add -u <run dir>` (a plain `git add` refuses the ignored path
+and may leave other files staged). A subagent's 3D step run went in unscrubbed (10 OpenFOAM logs, 2026-11-27); only
+the pre-push privacy test caught it.
 
-If a point fails with `output grid mismatch`, the executable ignored the requested time
-settings. Check the flags in `harness/backend_base.py` against `<exe> -help`. Do not relax
-the grid check.
+A point that fails with `output grid mismatch` (enforced in `harness/backend_base.py`) means the executable ignored
+the requested time settings: check its flags against `<exe> -help`; never relax the check.
 
 ## Failure handling
 
@@ -111,15 +110,16 @@ The incidents behind the bold rules are in [references/lessons.md](references/le
 
 - Never delete or overwrite a run directory, including failed ones. Failed runs are evidence.
 - **A sweep must be numeric**: sweep a numeric parameter that selects the case, not a text one.
-- **Every failed run gets a row in `FAILURES.md` in the same session**, and its lesson goes into the matching skill;
-  read the ledger before diagnosing a new crash (`scripts/list_failures.py --all`).
-- **Track the solver's effort over the run, not only its end** (Newton iterations per step creeping up); look at what
-  all failed attempts share, settings never changed included; start long dynamic or coupled solids damped (HHT alpha
-  -0.05).
+- **Every failed run gets a row in `FAILURES.md` in the same session** (enforced for committed runs:
+  `tests/test_failures_ledger.py`), and its lesson goes into the matching skill; read the ledger before diagnosing a
+  new crash (`scripts/list_failures.py --all`).
+- **Track the solver's effort over the run, not only its end**, look at what all failed attempts share, and start long
+  dynamic or coupled solids damped (HHT alpha -0.05).
 - A failed point keeps the last 400 lines of every solver log the study did not copy, in
   `points/<label>/solver/failure_tails/` (`harness/run.py`, `keep_failure_tails`). Read them before
   changing anything, then change one thing per rerun. If the tail is missing (a study that deletes its own work
-  dir), rerun unchanged first to capture the error: a serial solve repeats the same crash.
+  dir), rerun unchanged first to capture the error. A deterministic crash usually repeats (the FSI case), but rerun
+  once before diagnosing any crash: bracket_bolted's ccx access violation did not repeat.
 - Do not change the case's tolerances or requirements to make a run pass. If a change is
   justified, edit the case file, say why, and start a new run.
 - If a solver fails, report it. Changing `method`, `rtol`, or `atol` is an engineering decision

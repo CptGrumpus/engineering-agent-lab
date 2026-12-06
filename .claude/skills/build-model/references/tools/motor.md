@@ -34,11 +34,12 @@ Part of build-model's tool notes (FEMM 4.2 and Pyleecan, ElmerFEM magnetostatics
   is fine, the peak-to-peak ripple is only approximate. Use more steps when ripple is a requirement.
 - **SlotW11**: depth = H0 + H1 + H2 (H2 includes the round end); W1 is the width at the top of H1, W2 the width where
   the round starts; R1 = W2/2 gives a semicircular end.
-- **HoleM50**: H3 is the magnet thickness AND the pocket thickness (the magnet fills it), and it grows inward from the
+- **HoleM50**: H3 is the magnet thickness AND the pocket thickness: the magnet always fills the pocket (H2 only adds
+  a vertex on the pocket side). Study 7's magnet so filled a 6.80 mm pocket where the drawing has a 5.31 mm magnet and
+  1.5 mm of air: most of a 24 % blind error (build-model SKILL.md step 3, the drawing audit). H3 grows inward from the
   outer edge, whose apex sits at depth H0. The arm angle is set by H0, H1 (bridge) and W0 together, so changing H0
   alone tilts the arms: re-solve W0 to keep a measured angle (study 7 machine build).
-- **A magnet thinner than its pocket needs a user-defined hole.** HoleM50 always fills the pocket thickness (H3)
-  with magnet; H2 only adds a vertex on the pocket side. Build the pocket with HoleM50, `convert_to_UD()` (keeps the
+  **A magnet thinner than its pocket needs a user-defined hole:** build the pocket with HoleM50, `convert_to_UD()` (keeps the
   magnetization angles), then replace each magnet rectangle by the magnet plus air strips (labels containing
   `HoleMag` / `HoleVoid`; magnets are numbered in list order). `get_magnet_dict()` works on both; `hole.magnet_0`
   does not exist on HoleUD (`models/motor/build_prius_ornl.py --design-magnet`, study 7 revision 4).
@@ -56,15 +57,14 @@ Part of build-model's tool notes (FEMM 4.2 and Pyleecan, ElmerFEM magnetostatics
   bridges carry a roughly fixed leakage flux, so the loss comes out of the useful flux. Do not scale flux with Br.
 - **A 25 A dq grid does not resolve light load at high speed.** Below 30 N m above 4000 rpm the loss-optimal current
   has iq 2-5 A, inside the first grid cell; the map from the half grid differed from the full one by up to 10
-  efficiency points there (0.1 point median). Check the map itself (half table against full table), and refine the
-  table's low-iq rows (6.25 A steps) rather than the whole grid. With 6.25 A rows the map resolved to 0.9 point from
-  20 N m up (cold, verified), but the 10 N m row above 4000 rpm still switches between field-weakening branches
-  (iq 2-4 A, id jumping up to 47 A between neighbouring speeds): report that row as unresolved rather than chase it.
-  Revision 5 (2026-11-24) settled it: with rows at 3.125 and 9.375 A added the half-table check fell from 2.3 to 0.3
-  points, and the old table already matched FEMM within 0.06 % there. The failing 'row' was the HALF table lacking
-  low-iq rows, not the full table. Measure the full table at new nodes before calling a map row unresolved.
-- **An every-second-node (half-table) check must keep both grid ends:** with an even node count (a merged column at
-  -37.5 A) `[::2]` dropped id = 0 and the check extrapolated out of bounds (fixed: append the last index).
+  efficiency points there (0.1 point median). Check the map itself (half table against full table;
+  convergence-diagnosis.md, 'half-grid interpolation check'), and refine the table's low-iq rows rather than the whole
+  grid. With 6.25 A rows the map resolved to 0.9 point from 20 N m up (cold, verified). The 10 N m row above 4000 rpm,
+  which switched between field-weakening branches (iq 2-4 A, id jumping up to 47 A between neighbouring speeds) and
+  was first reported unresolved, was settled by revision 5 (2026-11-24): with rows at 3.125 and 9.375 A added the
+  half-table check fell from 2.3 to 0.3 points, and the old table already matched FEMM within 0.06 % there. The
+  failing 'row' was the HALF table lacking low-iq rows, not the full table: measure the full table at new nodes
+  before calling a map row unresolved.
 - **The dq torque equation drifts at low iq deep in field weakening:** at iq 6.25-12.5 A and id -175 to -300 A the
   mean torque is 33-70 N m with 18-27 N m of ripple, and 3 p (phi_d iq - phi_q id) from the mean fluxes missed FEMM's
   torque by up to 1 % (0.3 N m). Interpolate FEMM's torque for the map; the dq fluxes are for the voltage limit.

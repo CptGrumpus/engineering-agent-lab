@@ -29,8 +29,9 @@ Part of build-model's tool notes (surface-to-surface penalty contact (roller, bo
 - Surfaces: `*SURFACE` from element faces (C3D8 S1..S6 = 1234, 5876, 1562,
   2673, 3784, 4851); build them from the mesh by testing face nodes against
   the analytic boundary. Slave = convex/finer body.
-- `*SURFACE BEHAVIOR, PRESSURE-OVERCLOSURE=LINEAR` with K about 50 E / h;
-  check the penetration (COPEN in `*CONTACT FILE`) against the approach.
+- `*SURFACE BEHAVIOR, PRESSURE-OVERCLOSURE=LINEAR`: set K by a sweep (see 'Sweep the penalty stiffness' below;
+  50 E / h was the default of the early studies); check the penetration (COPEN in `*CONTACT FILE`) against the
+  approach.
 - Read contact pressure from `*CONTACT FILE` CPRESS, not from element stresses
   at the surface: on linear hexes the extrapolated surface stress read 3.5-6.5 %
   high while CPRESS was within 0.2 % of Hertz. The .frd CONTACT block lists all
@@ -39,8 +40,8 @@ Part of build-model's tool notes (surface-to-surface penalty contact (roller, bo
   increment of the nonlinear step is written.
 - Grade the mesh only near the contact: a size field graded over the whole
   model cost 7.6x the nodes for the same answer (0.2 %).
-- A sampled maximum (largest nodal value) is not smooth in h and can fail a
-  GCI while agreeing to 0.06 %; locate peaks between nodes (parabola) instead.
+- A sampled peak pressure fails a GCI while agreeing to 0.06 %: locate it between nodes (convergence-diagnosis.md,
+  'A maximum over discrete points').
 - **CalculiX limit load (non-convergence as collapse)**: when a *STATIC step stops on "increment size smaller
   than minimum", CalculiX writes none of that step's *NODE PRINT output to the .dat and only DISP and FORC to the
   .frd. Use one step per load factor (each step's loads ramp from the previous step's), read the history at the
@@ -50,16 +51,6 @@ Part of build-model's tool notes (surface-to-surface penalty contact (roller, bo
   NLGEOM=NO (study 18 part 2, 2026-11-27). A collapse mechanism need not stay local: the nozzle's plastic zone at
   1.5 x design ran 290 mm along the shell; save the plastic strain on the symmetry cut faces (small, and it shows
   the mechanism) rather than predicting where it sits.
-- **CalculiX's RF is a node's internal force, not only its reaction**: at a support node that also carries load
-  (a pressure face touching the support), the printed RF includes that node's share of the load, so a support's
-  RF total falls short of the applied load (0.8 % for an edge-supported plate under pressure; summed over every
-  node, RF is zero to 1e-12). Check equilibrium on supports that carry no load, or subtract the load on them
-  (study 25 part 2, 2026-11-27).
-- **A long solve: no `timeout` inside the command.** The Bash tool moves a long command to the background at its
-  own limit, but a `timeout 1800` inside the command still kills it, solver and all, at 30 minutes (the 3D roller
-  trial, 2026-11-27, lost at 47 %). Run long solves with run_in_background and no inner timeout.
-- **CalculiX 2.22 `*SPRING` (SPRING1) wants a decimal point in its stiffness**: `50000` gives "*SPRING card without data", `50000.` works (rotor solid, 2026-11-27); write it with `f"{k:.14e}"`.
-- **A hub on a beam model**: as a shaft section of the hub's diameter it over-stiffens (+2.0 to +3.2 % on f1 for a 130 x 100 mm hub on a 65 mm shaft), as mass only it under-stiffens (-5.9 to -8.8 %); the 3D solid sits between (study 23 part 2). Check a hub's effect with a solid before trusting either.
 - **Coulomb friction itself is exact in CalculiX 2.22 surface-to-surface penalty contact.** A
   block sliding on a block (C3D8I, K and stick slope 50 E / h, mu 0.2) carried mu p A to 5e-5
   under uniform pressure and to 6e-7 under a central patch load. Use that exact case to separate
@@ -123,9 +114,8 @@ Part of build-model's tool notes (surface-to-surface penalty contact (roller, bo
     reference nodes, converges in 10-11 iterations per increment. The spring takes its share of the pair (11 % here):
     scale the pair to the target clamp force from a linear (bonded) solve and report the clamp force reached.
   - A truss's stress is along its axis: for a vertical truss read szz, not sxx (I read zero preload once).
-  - A deck number field holds at most 20 characters: `repr` of a tiny float (`-1.812609019796174e-15`, a couple's
-    force on the mid-plane node) is 22 and stopped the deck after a 4-minute preload. Write `f"{v:.14g}"` (at most
-    20, with a decimal point added for `*SPRING`) and test the longest field (`tests/test_bracket_bolted.py`).
+  - Deck number fields (a repr stopped this deck after a 4-minute preload): tools/calculix.md, 'Input fields are at
+    most 20 characters'.
   - Constrain the rotation nodes of rigid bodies that cross a symmetry plane (`ROT NODE` dofs 1 and 3 for y = 0),
     and leave every rigid-body member and tie slave off the symmetry SPC ("DOF ... on the dependent side of a MPC
     and a SPC").
@@ -156,7 +146,4 @@ Part of build-model's tool notes (surface-to-surface penalty contact (roller, bo
   rerun alone passed that iteration with identical residuals and finished. Before diagnosing a crash, rerun its
   deck alone (in the scratchpad, below normal priority) to see whether it repeats; record it in FAILURES.md either
   way.
-- **Git Bash `timeout` does not stop a Windows grandchild**: `timeout 900 python script.py` killed nothing when
-  the script's ccx.exe ran on; scratch solves kept running for an hour beside the evidence runs. Stop scratch runs
-  by process tree (PowerShell `Get-CimInstance Win32_Process`, by parent id), never by image name: the evidence
-  runs' ccx.exe have the same name.
+- Timeouts and stopping solver processes: run-case lessons.md, Resources.

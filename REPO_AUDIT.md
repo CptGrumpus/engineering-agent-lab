@@ -11,8 +11,9 @@ repository and no other context should be able to act on it.
   evening. `ruff` 0.17.6 in the `dev` extra and the lock
   file, check only, with the core rules pinned (`E4`, `E7`, `E9`, `F` in `pyproject.toml`): 256 findings, 187 of them
   style that engineering code uses on purpose (`I` for a second moment of area, `a = 1; b = 2`), 30 unused
-  variables (the five in study and validation code read: leftovers, none hides a check), no undefined names. Not yet
-  in CI and no fixes applied. Open: the pytest markers and `conftest.py`, and the stale skill-length range in
+  variables (the five in study and validation code read: leftovers, none hides a check), no undefined names. Since
+  2026-12-05 (4dc2802): E741 ignored, 182 left, and CI runs `ruff check` on the folders already clean (calcs,
+  harness, validation, tests, excitation, tasks, local_llm); studies, models and scripts join once fixed. Open: the pytest markers and `conftest.py`, and the stale skill-length range in
   `CLAUDE.md` (needs the user's OK).
 - **Phase 4 partly done:** `BACKLOG.md` trimmed to the plan tables and one handoff per workstream (history in
   `history/backlog-to-2026-11-29.md`); `tool-notes.md` split by tool into `references/tools/`; the run-case and

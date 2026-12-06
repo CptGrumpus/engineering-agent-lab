@@ -4,29 +4,30 @@ Part of build-model's tool notes (CadQuery, CAD to mesh to solver, Python model 
 
 ## Python model sources
 
-- Generated text (solver dictionaries, input decks) must not contain numpy
-  reprs: numpy 2 prints `np.float64(0.5)`. Cast with `float()` first.
+- Generated text (solver dictionaries, input decks) must not contain numpy reprs: numpy 2 prints `np.float64(0.5)`,
+  which breaks OpenFOAM dictionaries and CalculiX decks. Cast with `float()` first; CalculiX number formats:
+  tools/calculix.md, 'Input fields are at most 20 characters'.
 - When writing files from a bash heredoc that contains Python, `\n` inside a
   string literal can become a real newline. Prefer the Write/Edit tools for
   source files.
-- Load model sources in `prepare()` from the run's saved `inputs/` with
-  `importlib.util.spec_from_file_location`, so reruns use the saved version.
 - Solver outputs pass through the privacy redaction before `verify_point` sees them: the home folder becomes `~`.
   A work-folder path stored in the outputs then does not exist at verify time (study 7 thermal: the FE logs were never
   copied and the temp folders were left behind). `os.path.expanduser` it, or keep the path on the backend.
 
 ## OpenModelica (omc 1.26)
 
-- Experiment settings passed through `-override` (stopTime, stepSize,
-  tolerance) are silently ignored. Use `-stopTime`, `-stepSize`, `-tolerance`,
-  `-s`. `-tol` is not a valid flag.
+- The harness finds `omc` via `OPENMODELICAHOME` or `C:/Program Files/OpenModelica*/bin`.
+- Experiment settings (stopTime, stepSize, tolerance) inside an override are silently ignored. Pass model
+  parameters with `-overrideFile`, and the settings as their own flags: `-stopTime`, `-stepSize`, `-tolerance`,
+  `-s`. `-tol` is not a valid flag. The harness rejects any output that is not on the requested time grid
+  (`output grid mismatch`, `harness/backend_base.py`).
 - Use absolute paths for `loadFile` and for the executable.
 - Compile once per run; run the executable per point with `-overrideFile`.
 - The harness calls `omc` directly rather than through OMPython: one compile per
   run, every setting as an explicit flag, and no background session. Use the
   same pattern for new Modelica models unless there is a reason not to.
-- Missing MSL shows as `Failed to load package Modelica` in the build log;
-  install with an omc script `installPackage(Modelica);`.
+- Missing MSL shows as `Failed to load package Modelica` in the build log (`<run_dir>/build/omc_build.log`);
+  install with an omc script `installPackage(Modelica);`, and tell the user.
 
 ## CAD to mesh to solver (CadQuery -> STEP -> Gmsh -> CalculiX)
 
@@ -41,6 +42,9 @@ Part of build-model's tool notes (CadQuery, CAD to mesh to solver, Python model 
   `Mesh.ElementOrder = 2` writes 6-node `CPS6` triangles that CalculiX reads
   with `*INCLUDE`. Refine at a feature with a Distance + Threshold field on
   curves picked by `Curve In BoundingBox{...}`.
+- Gmsh's MathEval parser rejects `*-1` (a negative coefficient right after an operator) and has no `Atan2`: put
+  coefficients in parentheses, write angular bands as distances outside a wedge. A parser error aborts the whole
+  Python process (C++ terminate), so the harness records nothing: test new size formulas by hand first.
 - Build the deck from the node numbers of the mesh it includes. After a
   remesh, a deck written for the previous mesh still runs and still balances
   its reactions, so equilibrium alone will not catch it.
@@ -55,49 +59,32 @@ Part of build-model's tool notes (CadQuery, CAD to mesh to solver, Python model 
   are unchanged, and reactions scale back.
 - Write `*NODE FILE, OUTPUT=2D` and `*EL FILE, OUTPUT=2D` to get results on the
   2D nodes, which `harness/calculix.py` reads.
-- **3D quadratic tets: Gmsh's second-order curving can invert an element.** The log says
-  `1 elements with jac. < 0` (only a warning) and CalculiX then stops with "nonpositive
-  jacobian" (exit 201). Remesh once with `Mesh.HighOrderOptimize = 1`: it moves the nodes of a
-  small patch (0.2 s; minimum scaled Jacobian -0.019 -> +0.086) and changes nothing where no
-  element is bad. The clevis backend does this automatically (8 of 21 candidates in one run).
+- **3D quadratic tets: Gmsh's second-order curving can invert an element** (the log's `1 elements with jac. < 0`
+  is only a warning; CalculiX then stops with "nonpositive jacobian", exit 201). Remeshing once with
+  `Mesh.HighOrderOptimize = 1` moves the nodes of a small patch (0.2 s; minimum scaled Jacobian -0.019 -> +0.086)
+  and changes nothing where no element is bad (enforced in the clevis backend, 8 of 21 candidates in one run:
+  tests/test_clevis_bracket.py). Small radii: tools/calculix.md, 'Quadratic tetrahedra invert'.
 - **`Mesh.MeshSizeFromCurvature` is a count per circle, independent of `MeshSizeMax`, and
   `MeshSizeMin` clamps it.** With a fixed count and `MeshSizeMin = h/4`, halving the global
   size barely refined a 3 mm fillet, so a global mesh study at the fillet peak was not a mesh
   study. Sweep a separate fillet element size (count = 2 pi r / h_f, minimum h_f / 2) or scale
   both with h.
-- **A fillet peak needs local refinement.** At 3 mm fillets the peak von Mises under-read by
-  6 % with 4 mm global tets (about 1.6 mm on the fillet) and settled only with fillet elements
-  of r/3 or smaller; global refinement to 2.67 mm (180 k nodes) was still short. Once resolved,
-  the peak (a nodal maximum on a tet mesh) wobbles by about +-0.5 to 0.8 % from mesh to mesh, so
-  a three-level order test reads it as oscillatory or divergent by chance (clevis c011: 96.6 /
-  97.6 / 96.8 / 96.7 MPa at 1.0 / 0.85 / 0.75 / 0.667 mm; design D: 97.36 / 97.54 / 98.33).
-  Declare the measured scatter as the study's noise floor (`verification.mesh_noise_rel`).
+- **A fillet peak needs local refinement** (fillet elements r/3 or smaller), and once resolved it jitters: declare
+  the measured scatter (`verification.mesh_noise_rel`); convergence-diagnosis.md, 'Peak at a fillet'.
 
 ## CadQuery (OpenCASCADE)
 
 - Measure every reported quantity back from the B-rep (faces, closed circular
   edges), not from the parameters.
 - Re-import the STEP export and compare volume and features.
-- **`+` on selectors (`SumSelector`) returns `list(set(...))`, and shapes hash by memory
-  address**, so the edge order changes from run to run. Fed to `.fillet()`, that changed the
-  fillet's face split (40 or 41 faces, same volume to 10 digits) and so the mesh: the same
-  parameters gave 93.97 or 94.94 MPa, or a crash. Collect the edges yourself and pass them in a
-  fixed geometric order (`models/fea/clevis_bracket.py`); test that two builds give a
-  byte-identical STEP body (`tests/test_clevis_bracket.py`).
+- **`+` on selectors (`SumSelector`) returns `list(set(...))`, and shapes hash by memory address**, so the edge
+  order changes from run to run; fed to `.fillet()` it changed the face split (40 or 41 faces, same volume to 10
+  digits) and so the mesh (93.97 or 94.94 MPa, or a crash). Pass edges in a fixed geometric order (enforced:
+  `models/fea/clevis_bracket.py`, two builds give a byte-identical STEP body in tests/test_clevis_bracket.py).
 
 ## Reading dimensions from published PDFs (PyMuPDF, study 7)
 
-- Engineering figures in reports are often vector drawings: `page.get_text("words")` gives the dimension labels
-  exactly, and `page.get_drawings()` the outline as line segments you can measure.
-- Scale from a labelled circle, then **check the aspect ratio**: fit an ellipse to a feature that must be round (a rotor
-  OD). ORNL/TM-2005/33 Fig. 21 was stretched 1.1 % in x; it showed as one pole's OD reading 0.7 mm larger than the next.
-  Correct x and y separately before measuring positions; widths and thicknesses suffer less.
-- Measure every repeat of a feature (8 poles, 48 slots) and report the spread; a small spread is the evidence that
-  the reading is right.
-- Labels govern; the outline confirms and fills gaps. Then overlay the model you built on the drawing's outline: that
-  overlay is the check (it found Pyleecan's slot 50 % too large, and a pocket thickened on the wrong side).
-- A dimension arrow placed loosely on a tapered feature is ambiguous; measure the outline at the parameter's own
-  definition point (slot width at the shoulder, not where the arrow happens to sit).
+- See cad-modeling SKILL.md, 'Undimensioned features from a client's PDF drawing'.
 
 ## Optimisation loops (harness/optimize.py)
 

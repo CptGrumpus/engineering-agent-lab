@@ -2,8 +2,8 @@
 
 Traps found while building the studies in this repo, by tool.
 
-Split by tool on 2026-11-29: read only the file for the tool in use. Add a new trap to the matching file, under
-its tool's heading; a new tool gets its own file and a row here. Git history before 2026-11-29 has the single file.
+Read only the file for the tool in use. Add a new trap to the matching file, under its tool's heading; a new tool
+gets its own file and a row here.
 
 | File | What's in it |
 |---|---|

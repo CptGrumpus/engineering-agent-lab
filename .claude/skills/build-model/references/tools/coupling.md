@@ -37,22 +37,19 @@ Part of build-model's tool notes (partitioned OpenFOAM-CalculiX coupling (cold p
   104,426 force rows for 16,001 steps, 18 MB). At dt 0.00025 s force.dat passed the harness's 20 MB keep limit and was
   lost with the work dir. The FSI study now keeps one row per time, the last (the converged iteration): the metrics
   are identical to four decimals and the file is 6x smaller.
-- **The coupled runs are deterministic.** Unchanged reruns of FSI3 dt_a and FSI2 r1 level a crashed at the same time
-  as their first runs (6.902 and 14.009 s) with byte-identical watch-point logs; a rerun is a reproducibility check,
-  never a cure for a solver crash.
+- **The coupled runs are deterministic**: unchanged reruns of FSI3 dt_a and FSI2 r1 level a crashed at the same time
+  as their first runs (6.902 and 14.009 s) with byte-identical watch-point logs. A rerun is a reproducibility check,
+  never a cure (the crash chain and its cure: run-case lessons.md, 'A coupled run can die without ending').
 - **Take the coupling numerics from the tool's own setup for the same problem, and record where each setting came
   from.** Study 6 copied the IQN-ILS block from preCICE's perpendicular-flap tutorial, a mild case (time window
   0.01 s, tolerance 5e-3): QR2 filter 1e-2, initial relaxation 0.5, 100 used iterations. preCICE ships a
   Turek-Hron FSI3 tutorial (`~/precice-tutorials/turek-hron-fsi3`) with QR2 1.2e-3, relaxation 0.1 and 60 used
-  iterations. That tutorial sat unread on disk through three days of crashes:
-  - FSI3 dt_a died at 6.902 s in the solid (CalculiX's DIRECT-mode stop);
-  - with `solid_iteration_limit` it died at 6.911 s, because the coupling's residual stalled at 0.4-1.4 in a single
-    window after 6,910 good ones.
-
+  iterations; it sat unread on disk through three days of crashes (FSI3 dt_a at 6.902 s in the solid; with
+  `solid_iteration_limit` at 6.911 s, the coupling residual stalled at 0.4-1.4 in one window after 6,910 good ones).
   The settings are now `numerics.coupling_filter_limit`, `coupling_initial_relaxation`,
   `coupling_max_used_iterations` and `coupling_time_windows_reused` (the defaults are unchanged). Revision 2 of
-  dt_a tests the tutorial's values. Before writing any solver setting, look for the tool's own example of the same
-  benchmark.
+  dt_a tested the tutorial's values and still died (6.895 s): the cause was the undamped solid (tools/calculix.md,
+  HHT). Before writing any solver setting, look for the tool's own example of the same benchmark.
 
 - The preCICE OpenFOAM adapter (v1.4.0) supports the openfoam.com line v1812 to v2606, not
   openfoam.org v14 (its newest .org branch is OpenFOAM 10). Install openfoam.com v2512 beside v14; its
@@ -76,9 +73,9 @@ Part of build-model's tool notes (partitioned OpenFOAM-CalculiX coupling (cold p
   `source` passes the script's own arguments on, and the v2512 bashrc parses them as its options: with a case
   path and a bashrc path inherited it crawled through `foamEtcFile` for minutes; cleared, it loads in 0.4 s.
   The openfoam.org v14 bashrc did not care, which is why run_heated.sh never showed it.
-- Wetted node set for `ccx_preCICE`: leave out the clamped nodes. CalculiX drops loads on constrained nodes
-  from its reaction totals, which breaks a force-transfer check (fluid force on the body + clamp reaction = 0);
-  preCICE's conservative mapping hands their share to the neighbours.
+- Wetted node set for `ccx_preCICE`: leave out the clamped nodes. Their loads are missing from CalculiX's reaction
+  totals (tools/calculix.md, 'RF is the internal nodal force'), which breaks a force-transfer check (fluid force on
+  the body + clamp reaction = 0); preCICE's conservative mapping hands their share to the neighbours.
 - Coupled start-up from rest: relative convergence on near-zero forces costs 5-8 iterations per window at
   first, falling to 2-3 once the flow builds. A ramped channel inflow puts large unsteady forces on the body
   (the whole channel accelerates): drag ran ahead of the ramp (13 N/m at half speed in FSI1).

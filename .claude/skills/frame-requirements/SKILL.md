@@ -76,7 +76,7 @@ If the definition is a judgement call, state it in the requirement text and the
 assumptions, so a reviewer can disagree with it explicitly. When the judgement could
 decide the verdict, plan a case that varies it before reporting a thin margin: study
 18's nozzle passed by 0.9 % on lines at the weld toes and failed by 24 % on a line
-through the crotch, on the same verified model.
+through the crotch, on the same verified model (build-model check-catalog.md, 'Pressure vessels').
 
 ### 3. Operating conditions and input ranges
 
@@ -180,10 +180,9 @@ range). Ask for it. If the user wants to proceed anyway, choose a value, mark it
 - Before an expensive revision, test the cheapest suspect with a scratch probe and
   put its numbers in the new header (study 6: a finer solid moved the drifting
   displacement 0.035 %, so the 6-hour revision kept the solid and changed the fluid
-  meshes). Probe the finest planned level's cost too, and change one thing at a
-  time: study 19's r1 changed the mesh family and the axial length together, and the
-  length change alone stalled the solver (the probe had shown f unchanged, but not
-  the convergence rate at the finer levels).
+  meshes). Probe the finest planned level's cost and convergence rate too, and change
+  one thing at a time (study 19's r1 changed two things and one alone stalled the solver:
+  build-model tools/openfoam.md, 'checkMesh's aspect ratio on a wedge').
 - When the coarsest level is outside the asymptotic range (an apparent order far
   from the design order), drop it and add a finer one; do not keep it for continuity.
 - If the revision needs an input that does not exist yet (a run id), commit the
