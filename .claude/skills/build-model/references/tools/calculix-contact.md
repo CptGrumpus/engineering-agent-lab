@@ -93,7 +93,10 @@ Part of build-model's tool notes (surface-to-surface penalty contact (roller, bo
   numbers are the 0.02 mm point, which passes); the O-ring computes its own pressure from the overclosure and checks
   the integral (1.4-3.1 %); the bolted joint reads its contact diameter, the outermost loaded radius, from nodal
   pressures at 50 E / h with no integral check, so its 19 to 11 % approach to the VDI cone over the meshes mixes the
-  mesh with the penalty.
+  mesh with the penalty. The softer point (roller_fe_soft, 2026-12-06, 3 E / h): mid-length 631.2 MPa, so the
+  sequence 768.0 / 647.1 / 634.5 / 631.2 at 250 / 50 / 10 / 3 falls about four times per step; 3 is the first point to
+  pass every check (integral 1.36 %, Hertz 0.24 %, end smooth), its overclosure 0.08 um (0.5 % of the approach). I
+  predicted 1-2 MPa of change from 10 and got 3.4: judge "soft enough" from the sequence of differences, not one pair.
 - One contact solve can stall on a particular mesh: the 0.7 mm joint hit a 4 h timeout while
   0.5 mm took 22 min. Swap the level (0.75 mm) rather than raise the timeout.
 - **Modes of a preloaded bolted joint (study 4 part 2, 2026-11-28; `models/fea/bracket_bolted.py`).** What worked,
