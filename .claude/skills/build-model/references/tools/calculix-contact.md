@@ -95,7 +95,14 @@ Part of build-model's tool notes (surface-to-surface penalty contact (roller, bo
   point's contact-integral excess was mostly the penalty. Rules: (1) the pressure integral against the reaction is the
   check that exposes it; (2) choose the penalty by a sweep (the softest whose overclosure stays negligible, then one
   softer point that must read the same), not by a fixed 50 E / h; (3) the layer-by-layer line load can be smooth where
-  the nodal peak spikes.
+  the nodal peak spikes; (4) a penalty set as a multiple of E / h stiffens as the mesh refines, so a mesh study at a
+  fixed factor changes two things at once: hold the penalty in N/mm^3 across the meshes (as bracket_bolted_penalty
+  did) or sweep it at one mesh. Survey of the other contact studies (2026-12-05): study 10 part 1's 2D roller at
+  50 E / h integrates to 16 / 7.6 / 2.2 % over the load at 0.08 / 0.04 / 0.02 mm (the same signature; its published
+  numbers are the 0.02 mm point, which passes); the O-ring computes its own pressure from the overclosure and checks
+  the integral (1.4-3.1 %); the bolted joint reads its contact diameter, the outermost loaded radius, from nodal
+  pressures at 50 E / h with no integral check, so its 19 to 11 % approach to the VDI cone over the meshes mixes the
+  mesh with the penalty.
 - One contact solve can stall on a particular mesh: the 0.7 mm joint hit a 4 h timeout while
   0.5 mm took 22 min. Swap the level (0.75 mm) rather than raise the timeout.
 - **Modes of a preloaded bolted joint (study 4 part 2, 2026-11-28; `models/fea/bracket_bolted.py`).** What worked,

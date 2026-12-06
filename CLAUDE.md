@@ -11,7 +11,9 @@ same commit as the work that taught it.
 
 - **Add** the lesson where the next agent will look: tool behaviour ->
   `build-model/references/tool-notes.md`; a convergence pattern -> `convergence-diagnosis.md`; a new
-  check -> `check-catalog.md`; a new model -> the tables in `run-case` and `verify-against-reference`.
+  check -> `check-catalog.md`; a new model -> the tables in `run-case` and `verify-against-reference`;
+  a hand-calculation method -> `quick-calcs` (code in `calcs/`, tested in `tests/test_calcs.py`); a drawing, DFM
+  or FMEA rule -> `design-review`.
   Give the symptom, the cause, the fix, and the study that showed it.
 - **Refine** advice a later study contradicted or narrowed, and say what changed it. Never leave
   advice the evidence has disproved.
