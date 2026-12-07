@@ -97,6 +97,21 @@ Part of build-model's tool notes (surface-to-surface penalty contact (roller, bo
   sequence 768.0 / 647.1 / 634.5 / 631.2 at 250 / 50 / 10 / 3 falls about four times per step; 3 is the first point to
   pass every check (integral 1.36 %, Hertz 0.24 %, end smooth), its overclosure 0.08 um (0.5 % of the approach). I
   predicted 1-2 MPa of change from 10 and got 3.4: judge "soft enough" from the sequence of differences, not one pair.
+  The bolted joint (bolted_joint_penalty, 2026-12-06): integral +7.1 % at 50 E / h, +12.8 % at 250, so part of its
+  excess is the penalty too.
+- **With friction, sweep the stick slope with the normal penalty; their ratio is part of the "one change".**
+  bolted_joint_penalty held the stick slope at 50 E / h and set the normal penalty to 10: the slip step's first
+  increment ran 654 Newton iterations in 3 h 48 min into the study's 4 h timeout, the force residual locked in an exact
+  8-iteration cycle with the contact elements constant (stick-slip flipping). At stick / normal 1 and 0.2 the same deck
+  converged in under an hour. Likely cause (not yet tested): stick slope above the normal penalty. Before a penalty
+  sweep with friction, scale both, or keep the stick slope at or below the normal penalty; watch `job.cvg` for a
+  repeating residual in the first slip increment and stop it, rather than waiting for the timeout.
+- **A contact edge read from nodal pressures moves in whole nodes.** Penalty contact gives the first node outside the
+  patch exactly zero pressure, so "interpolate to the zero crossing" returns that node (studies/bolted_joint.py
+  `contact_diameter`): the bolted joint's 22.8 / 22.0 / 21.1 mm "drift with the mesh" was 2 x the first unloaded node's
+  radius, and it did not move at all between 50 and 250 E / h. Extending the last loaded segment's slope to zero gave
+  19.9 / 19.7 / 19.5 mm, 2-4 % from the VDI cone's 19.1. Report an edge as the bracket between the last loaded and the
+  first unloaded node, or extrapolate the slope, and say which.
 - One contact solve can stall on a particular mesh: the 0.7 mm joint hit a 4 h timeout while
   0.5 mm took 22 min. Swap the level (0.75 mm) rather than raise the timeout.
 - **Modes of a preloaded bolted joint (study 4 part 2, 2026-11-28; `models/fea/bracket_bolted.py`).** What worked,

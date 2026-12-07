@@ -1,0 +1,45 @@
+2026-12-06 15:17:34,308 INFO [harness.20261206-151734_bolted_joint_penalty.run] run 20261206-151734_bolted_joint_penalty: case cases\bolted_joint_penalty.toml (sha256 d29b222e5572)
+2026-12-06 15:17:34,605 INFO [harness.20261206-151734_bolted_joint_penalty.run] running up to 3 points at once (numerics.parallel_points)
+2026-12-06 16:10:24,395 INFO [harness.20261206-151734_bolted_joint_penalty.run] p01_contact_stiffness_factor-50: slip_load_N 2996, plate_compliance_mm_per_N 5.334e-07, contact_diameter_mm 21.15, residual_clamp_force_N 1.197e+04, design_slip_load_N 2390, opening_load_N 1.308e+04
+2026-12-06 16:14:20,578 INFO [harness.20261206-151734_bolted_joint_penalty.run] p02_contact_stiffness_factor-250: slip_load_N 2996, plate_compliance_mm_per_N 5.332e-07, contact_diameter_mm 21.15, residual_clamp_force_N 1.197e+04, design_slip_load_N 2390, opening_load_N 1.308e+04
+2026-12-06 19:17:35,092 ERROR [harness.20261206-151734_bolted_joint_penalty.run] p00_contact_stiffness_factor-10: exception
+Traceback (most recent call last):
+  File "<repo>\harness\run.py", line 75, in execute_point
+    res = backend.solve(params, case["numerics"])
+  File "<repo>\studies\bolted_joint.py", line 81, in solve
+    r = subprocess.run([str(self.ccx), "-i", "job"], cwd=work, capture_output=True, text=True, timeout=14400)
+  File "~\AppData\Local\Programs\Python\Python314\Lib\subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~\AppData\Local\Programs\Python\Python314\Lib\subprocess.py", line 1221, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~\AppData\Local\Programs\Python\Python314\Lib\subprocess.py", line 1664, in _communicate
+    raise TimeoutExpired(self.args, orig_timeout)
+subprocess.TimeoutExpired: Command '['~\\AppData\\Local\\Programs\\FreeCAD 1.1\\bin\\ccx.exe', '-i', 'job']' timed out after 14400 seconds
+
+2026-12-06 19:17:35,096 INFO [harness.20261206-151734_bolted_joint_penalty.run] run 20261206-151734_bolted_joint_penalty: partial (2/3 points completed)
+2026-12-06 19:17:35,141 WARNING [harness.20261206-151734_bolted_joint_penalty.verify] p00_contact_stiffness_factor-10: not verified (simulation status 'failed')
+2026-12-06 19:17:35,588 INFO [harness.20261206-151734_bolted_joint_penalty.verify] p01_contact_stiffness_factor-50: slip_rigid_limit         PASS  value 1.100e-07  tol 1.0e-05
+2026-12-06 19:17:35,588 INFO [harness.20261206-151734_bolted_joint_penalty.verify] p01_contact_stiffness_factor-50: slip_deformable          PASS  value 1.389e-03  tol 5.0e-03
+2026-12-06 19:17:35,588 INFO [harness.20261206-151734_bolted_joint_penalty.verify] p01_contact_stiffness_factor-50: gross_slip_reached       PASS  value 4.006e-05  tol 1.0e-04
+2026-12-06 19:17:35,589 INFO [harness.20261206-151734_bolted_joint_penalty.verify] p01_contact_stiffness_factor-50: clamp_force_balance      PASS  value 8.854e-17  tol 1.0e-06
+2026-12-06 19:17:35,589 INFO [harness.20261206-151734_bolted_joint_penalty.verify] p01_contact_stiffness_factor-50: shear_balance            PASS  value 0.000e+00  tol 1.0e-06
+2026-12-06 19:17:35,589 INFO [harness.20261206-151734_bolted_joint_penalty.verify] p01_contact_stiffness_factor-50: plate_compliance_reference PASS  value 1.821e-01  tol 2.5e-01
+2026-12-06 19:17:35,589 INFO [harness.20261206-151734_bolted_joint_penalty.verify] p01_contact_stiffness_factor-50: contact_diameter_reference PASS  value 1.067e-01  tol 2.0e-01
+2026-12-06 19:17:35,589 INFO [harness.20261206-151734_bolted_joint_penalty.verify] p01_contact_stiffness_factor-50: contact_integral         FAIL  value 7.126e-02  tol 3.0e-02
+2026-12-06 19:17:35,589 INFO [harness.20261206-151734_bolted_joint_penalty.verify] p01_contact_stiffness_factor-50: cone_fits                PASS  value 4.778e-01  tol 1.0e+00
+2026-12-06 19:17:35,589 INFO [harness.20261206-151734_bolted_joint_penalty.verify] p01_contact_stiffness_factor-50: no_bolt_bearing          PASS  value 2.400e-02  tol 1.0e+00
+2026-12-06 19:17:35,589 INFO [harness.20261206-151734_bolted_joint_penalty.verify] p01_contact_stiffness_factor-50: bolt_within_proof        PASS  value 6.830e-01  tol 9.0e-01
+2026-12-06 19:17:35,893 INFO [harness.20261206-151734_bolted_joint_penalty.verify] p02_contact_stiffness_factor-250: slip_rigid_limit         PASS  value 2.604e-07  tol 1.0e-05
+2026-12-06 19:17:35,893 INFO [harness.20261206-151734_bolted_joint_penalty.verify] p02_contact_stiffness_factor-250: slip_deformable          PASS  value 1.381e-03  tol 5.0e-03
+2026-12-06 19:17:35,893 INFO [harness.20261206-151734_bolted_joint_penalty.verify] p02_contact_stiffness_factor-250: gross_slip_reached       PASS  value 4.606e-05  tol 1.0e-04
+2026-12-06 19:17:35,893 INFO [harness.20261206-151734_bolted_joint_penalty.verify] p02_contact_stiffness_factor-250: clamp_force_balance      PASS  value 1.624e-16  tol 1.0e-06
+2026-12-06 19:17:35,893 INFO [harness.20261206-151734_bolted_joint_penalty.verify] p02_contact_stiffness_factor-250: shear_balance            PASS  value 0.000e+00  tol 1.0e-06
+2026-12-06 19:17:35,893 INFO [harness.20261206-151734_bolted_joint_penalty.verify] p02_contact_stiffness_factor-250: plate_compliance_reference PASS  value 1.815e-01  tol 2.5e-01
+2026-12-06 19:17:35,893 INFO [harness.20261206-151734_bolted_joint_penalty.verify] p02_contact_stiffness_factor-250: contact_diameter_reference PASS  value 1.067e-01  tol 2.0e-01
+2026-12-06 19:17:35,893 INFO [harness.20261206-151734_bolted_joint_penalty.verify] p02_contact_stiffness_factor-250: contact_integral         FAIL  value 1.280e-01  tol 3.0e-02
+2026-12-06 19:17:35,893 INFO [harness.20261206-151734_bolted_joint_penalty.verify] p02_contact_stiffness_factor-250: cone_fits                PASS  value 4.778e-01  tol 1.0e+00
+2026-12-06 19:17:35,893 INFO [harness.20261206-151734_bolted_joint_penalty.verify] p02_contact_stiffness_factor-250: no_bolt_bearing          PASS  value 2.400e-02  tol 1.0e+00
+2026-12-06 19:17:35,893 INFO [harness.20261206-151734_bolted_joint_penalty.verify] p02_contact_stiffness_factor-250: bolt_within_proof        PASS  value 6.830e-01  tol 9.0e-01
+2026-12-06 19:17:35,896 INFO [harness.20261206-151734_bolted_joint_penalty.verify] verification 20261206-151734_bolted_joint_penalty: FAIL

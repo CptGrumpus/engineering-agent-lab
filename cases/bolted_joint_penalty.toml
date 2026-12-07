@@ -38,6 +38,37 @@
 #   P6 Time: the published run took 72 min for its three meshes one after another, the 0.5 mm one about 35 min plus as
 #      long for its companion. Three points at once, about one core each: 10 in 45-75 min, 250 in 60-120 min (a stiffer
 #      penalty, more contact iterations). Started about 15:30 at below-normal priority: done by about 17:30.
+# Results (run 20261206-151734_bolted_joint_penalty, 15:17 to 19:17 on 2026-12-06; written 19:40): VERIFICATION FAIL.
+# The 10 E / h point FAILED: its slip step stalled and hit the study's 4 h solver timeout (FAILURES.md). 50 and 250
+# completed and fail contact_integral only.
+#   P1 HELD exactly: the control repeats the published 0.5 mm point to every printed digit (slip 2995.8327 N, design
+#      slip 2390.3296 N, opening 13081.72 N, contact diameter 21.1496 mm, integral +7.13 %, every nodal pressure).
+#   P2 HELD at 250, not tested at 10: slip 2995.856 N (+0.0008 %), design slip 2390.298 N (-0.001 %), opening
+#      13080.96 N (-0.006 %), slip_rigid_limit 2.6e-7; REQ-J1 fails and REQ-J2 passes at 50 and 250.
+#   P3 PARTLY: at 250 the excess is 12.8 % (over 10 %, as predicted); 10 did not finish. The penalty does move the
+#      integral, less than on the roller (x 1.8 for a factor 5, against the roller's x 4.7), and the pressure at the
+#      washer edge oscillates as there (second node 178.5 MPa against 147.2 at 50, its neighbours 155.3 and 122.8).
+#   P4 HELD, for a reason I did not expect: the contact diameter is 21.1496 mm at 50 and 250 to the last digit. The
+#      metric (contact_diameter in studies/bolted_joint.py, "interpolate to the zero crossing") always returns the first
+#      unloaded node, because penalty contact gives that node exactly zero pressure, so the interpolation lands on it.
+#      It cannot move less than one node spacing (0.94 mm here). That is the published drift over the meshes too: 22.82 /
+#      21.97 / 21.15 mm are 2 x the first unloaded node's radius, 11.41 / 10.98 / 10.58 mm. Extending the last loaded
+#      segment's slope to zero reads 19.89 / 19.65 / 19.51 mm over the meshes (19.45 at 250 E / h), 2-4 % from the VDI
+#      cone limit of 19.1 mm, not 11-19 %; the edge lies between the last loaded node (19.28 mm) and the first unloaded
+#      one (21.15). The contact diameter feeds no verdict.
+#   P5 HELD at 50 and 250 (every other point check passes; contact_integral fails at both); the run's FAIL also counts
+#      the failed point.
+#   P6 MISSED: 50 in 53 min, 250 in 57 min (predicted 60-120), both with their 100 E companions; 10 stalled. The slip
+#      step's first increment ran 654 Newton iterations from 15:29 to the timeout at 19:17 without converging: from
+#      about iteration 600 the force residual repeats an 8-iteration cycle exactly (0.763e3 to 0.785e3, correction
+#      36.2 %) with the contact elements constant at 9,302, the pattern of friction nodes flipping between stick and slip.
+#      The preload step had converged in 6 increments (13, then 3 iterations each).
+# What it shows: (1) the one change was not one change: holding the stick slope at 50 E / h while the normal penalty
+# went to 10 put the stick slope at 5 x the normal penalty, against 1 and 0.2 at the points that converged. That is
+# the likely cause of the stall (not tested: a rerun with the stick slope at 10 E / h too would test it). (2) The
+# penalty moves the bolted joint's pressure integral (7.1 % to 12.8 % from 50 to 250), so part of its excess is the
+# penalty, as on the roller; whether a softer penalty brings it under 3 % is still open. (3) The contact-diameter
+# metric is a node read-out; its "drift with the mesh" is node spacing, not convergence.
 
 [case]
 name = "bolted_joint_penalty"
