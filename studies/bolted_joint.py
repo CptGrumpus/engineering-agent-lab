@@ -83,7 +83,9 @@ class CalculiXBoltedJoint(Backend):
         if r.returncode != 0 or "Job finished" not in r.stdout:
             return failed(f"CalculiX failed (exit {r.returncode}); see ccx.log") | {"files": files(), "cleanup": work}
         blocks = read_dat_blocks(work / "job.dat")
-        get = lambda s: [b for b in blocks if b["set"] == s]
+        def get(s):
+            return [b for b in blocks if b["set"] == s]
+
         ut, ub = get("NWASHTOP")[0]["rows"], get("NWASHBOT")[0]["rows"]
         zfix = get("NZFIX")[0]["rows"][0]
         top = [(b["time"], b["rows"][0]) for b in get("NRIMTOP")]
@@ -196,7 +198,7 @@ class BoltedJointStudy(Study):
     def verify_point(self, case, point, pdir: Path, series, backend):
         tol = case["verification"]
         p, d, m, out = point["parameters"], point["derived"], point["metrics"], point["solver_outputs"]
-        FV, mu = _p(p, "preload_N"), _p(p, "friction_coefficient")
+        FV = _p(p, "preload_N")
         ft = np.array(out["rim_force_top_N"])
         fb = np.array(out["rim_force_bottom_N"])
         plateau_spread = float(np.ptp(ft[-3:])) / abs(ft[-1])

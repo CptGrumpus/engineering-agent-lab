@@ -77,10 +77,13 @@ class JointMesh:
 
     def elements(self, plate):
         out = {}
+
+        def n(a, b, c):
+            return self.nid(plate, a, b, c)
+
         for k in range(self.nz(plate)):
             for j in range(self.nt):
                 for i in range(self.nr):
-                    n = lambda a, b, c: self.nid(plate, a, b, c)
                     out[self.eid(plate, i, j, k)] = [n(i, j, k), n(i + 1, j, k), n(i + 1, j + 1, k), n(i, j + 1, k),
                                                      n(i, j, k + 1), n(i + 1, j, k + 1), n(i + 1, j + 1, k + 1),
                                                      n(i, j + 1, k + 1)]
