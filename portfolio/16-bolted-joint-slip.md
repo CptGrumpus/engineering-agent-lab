@@ -29,7 +29,7 @@ The finite element model is half the joint (a symmetry plane along the load). Tw
 
 - **The friction check is exact in the limit where the reference is exact.** Each mesh level is solved twice, once at the real stiffness and once with the plates 100 times stiffer. Extrapolating the slip load to a rigid interface recovers μ × clamp force to 1 × 10⁻⁷ or better at every mesh.
 - **Equilibrium:** the clamp forces balance and the side forces on the two plates cancel, to round-off.
-- **The plate stiffness and the contact zone against VDI 2230's pressure cone.** These are model form, since the cone is an approximation: at the finest mesh, plate compliance within 18 % and contact diameter within 11 % (19 % at 1 mm: the contact edge sharpens with refinement).
+- **The plate stiffness and the contact zone against VDI 2230's pressure cone.** These are model form, since the cone is an approximation: at the finest mesh, plate compliance within 18 % and contact diameter within 11 % (19 % at 1 mm). A later check showed that diameter is read at the first node with no pressure, so it moves in whole element steps; read from the pressure's slope it is 19.5-19.9 mm over the meshes, within 2-4 % of the cone's 19.1 mm (below).
 - **Mesh refinement at 1.0, 0.75 and 0.5 mm:** GCI 0.01 % on the design slip load and 0.035 % on the opening load.
 - **Validity:** the bolt stays within its proof stress, the plates slide less than the hole clearance (the shank isn't modelled, so it must not touch), and the pressure cone fits inside the plates.
 
@@ -42,6 +42,7 @@ The finite element model is half the joint (a symmetry plane along the load). Tw
 
   The decisive test was scaling the plates' stiffness: the shortfall fell exactly in proportion to 1/E (1.3 × 10⁻³, 1.3 × 10⁻⁴, 1.3 × 10⁻⁵). CalculiX evaluates contact on the deformed surfaces, and under the side load the interface tilts by about the strain. The hand formula assumes a rigid, flat interface. So the exact check now uses the rigid-limit extrapolation, and the 0.13 % deformable value is reported as model form. Raising the tolerance would have hidden all of this.
 - **A mesh level that stalled.** The contact solve at 0.7 mm hit a four-hour timeout while 0.5 mm finished in 22 minutes. It was a convergence stall on that particular mesh, not cost; 0.75 mm replaced it.
+- **A contact edge that only moved in whole nodes (found 2026-12-06).** Testing the contact's penalty stiffness (case `bolted_joint_penalty`), the contact diameter read 21.1496 mm at two stiffnesses five times apart, to the last digit. The read-out takes the first node with zero pressure, and penalty contact gives that node exactly zero, so the "drift with the mesh" (22.8, 22.0, 21.1 mm) was the node spacing. Extending the pressure's slope to zero gives 19.9, 19.7, 19.5 mm. The same run showed the interface pressures add up to 7 % more than the clamp force at the published stiffness and 13 % more at five times it, so part of that excess is the penalty, as in the [roller study](10-roller-contact.md). Neither number feeds a verdict: the slip load is exact Coulomb, checked to 10⁻⁷. The softest point (a fifth of the stiffness) stalled in its slip step, most likely because the friction's stick stiffness was left five times above the normal one; it is not rerun yet.
 
 ## The joint as built
 
@@ -58,9 +59,11 @@ verdicts.
 - The bolt is represented by its clamp force on the washer areas; the shank and threads aren't modelled.
 - The friction coefficient (0.2) and the embedding amount (9.5 µm) are synthetic and dominate the answer: ±20 % on μ moves the slip load by the same 20 %.
 - No test data.
+- The interface pressure is read at the nodes and adds up to 7 % more than the clamp force (13 % at five times the contact stiffness); the pressure distribution and the contact diameter are indicative only. The slip and opening loads don't depend on them.
 
 ## Evidence
 
 - [mesh study with rigid-limit checks](../runs/20261121-110554_bolted_joint_mesh_r1/report.md) (verification PASS) and the [first mesh study](../runs/20261120-235041_bolted_joint_mesh/report.md) whose slip check failed
+- [contact stiffness at the 0.5 mm mesh](../runs/20261206-151734_bolted_joint_penalty/report.md) (VERIFICATION FAIL: the pressure-sum check at both completed points; the softest point stalled), scored in `cases/bolted_joint_penalty.toml`
 - case files: `cases/bolted_joint_mesh.toml` (predictions, smoke-test findings and the investigation), `cases/bolted_joint_mesh_r1.toml` (the cause and the revised checks)
 - code: `studies/bolted_joint.py`, `models/fea/bolted_joint_ccx.py`, `validation/bolted_joint.py`

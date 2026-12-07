@@ -4,7 +4,7 @@ Planned studies, not started. Each one follows the usual loop (frame requirement
 
 | # | Study | Why it's harder | Independent check | Tools | Effort | Status |
 |---|-------|-----------------|-------------------|-------|--------|--------|
-| 1 | Bolted joint: preload plus a side load, with friction contact | Contact with friction and preload: when does the joint slip or open? | VDI 2230 hand method; slip load = μ × clamp force | CalculiX | Medium | **Verified** (run 20261121-110554_bolted_joint_mesh_r1, 1.0 / 0.75 / 0.5 mm): the joint FAILS the slip requirement after settling, 2.39 kN against 2.5 kN (4.4 % short; needs about 15.5 kN preload); opening 13.1 kN passes; GCI 1e-4. The FE slip load sits 0.13 % under mu F_V because the interface tilts with the strain (shortfall linear in 1/E); a rigid-limit companion solve recovers mu F_V to 1e-7; [portfolio/16](portfolio/16-bolted-joint-slip.md) |
+| 1 | Bolted joint: preload plus a side load, with friction contact | Contact with friction and preload: when does the joint slip or open? | VDI 2230 hand method; slip load = μ × clamp force | CalculiX | Medium | **Verified** (run 20261121-110554_bolted_joint_mesh_r1, 1.0 / 0.75 / 0.5 mm): the joint FAILS the slip requirement after settling, 2.39 kN against 2.5 kN (4.4 % short; needs about 15.5 kN preload); opening 13.1 kN passes; GCI 1e-4. The FE slip load sits 0.13 % under mu F_V because the interface tilts with the strain (shortfall linear in 1/E); a rigid-limit companion solve recovers mu F_V to 1e-7; [portfolio/16](portfolio/16-bolted-joint-slip.md); penalty check 2026-12-06 (bolted_joint_penalty): the pressure integral +7.1 % at 50 E / h, +12.8 % at 250; the contact diameter is a node read-out (19.5-19.9 mm from the slope); 10 E / h stalled |
 | 2 | Cold plate, full thermal chain: coolant CFD → conduction through the aluminium plate → thermal stress | Three physics chained, each verified before passing results to the next | Fin and slab conduction theory, closed-form thermal stress, energy balance at every handoff | OpenFOAM → CalculiX | Medium-high | **Verified** (run 20261121-094235_cold_plate_mesh_r1, 40 / 60 / 80 cells): component face 40.99 C (limit 45), coolant rise 7.20 K (limit 10), thermal stress 46.8 MPa (limit 60); all requirements pass, GCI <= 3.5e-4; [portfolio/15](portfolio/15-cold-plate-thermal-chain.md) |
 | 3 | Bracket optimisation loop: the agent changes geometry, meshes, solves and checks, repeating to minimise mass under stress and stiffness limits | The agent drives a design, not just one case | Every candidate passes the existing checks; optimum spot-checked against beam theory | CadQuery · Gmsh · CalculiX | Medium | **Verified** (3D machined clevis bracket; confirmation run 20261121-115130_clevis_confirm_r2b): lightest design found 371.9 g (lug 10.17 mm, gussets 9.07 x 36.36 mm), 4.1 % under the start, peak 98.3 MPa (98.9 with mesh uncertainty) against 100. Took three optimisation runs: a 1 % margin too small for a fillet peak, a global mesh study that never refined the fillet, and an optimiser stalled in mesh noise (resolved with local fillet refinement and a local response surface); [portfolio/12](portfolio/12-bracket-optimisation.md). First version (tapered cantilever) kept as superseded evidence |
 | 4 | Notched bar with plasticity | Nonlinear material: stress beyond yield, residual stress after unloading | Neuber's rule, Glinka's method | CalculiX | Medium | **Done**: proof test at 15 kN strains the hole edge 0.58 % (limit 1 %), leaves -77 MPa residual; [portfolio/14](portfolio/14-strap-proof-plasticity.md) |
@@ -27,45 +27,40 @@ plans) is in [history/backlog-to-2026-11-29.md](history/backlog-to-2026-11-29.md
 whole. Git has every earlier version. Each session keeps one `## Session handoff: <workstream>` block here and
 replaces it (CLAUDE.md, "Write handoff notes often"); the dashboard session keeps its own in DASHBOARD.md.
 
-## Session handoff: studies (2026-12-06, 15:20)
+## Session handoff: studies (2026-12-06, 19:25)
 
-**Running (both started 15:17 through WMI, below normal; logs in this session's scratchpad,
-`%TEMP%\claude\cb67dd1e648f8970\db1970d5-0013-41da-af8e-50b7ee4d4202\scratchpad\<case>.log`, ending `EXIT <code>`):**
-- `cases/roller_fe_soft.toml` (aa6206b): run `runs/20261206-151734_roller_fe_soft`, cmd.exe PID 80824, one point, done
-  about 17:00-18:00. Alive while `tasklist /fi "imagename eq ccx*"` shows a ccx. Rerun: `harness pipeline` on the case.
-- `cases/bolted_joint_penalty.toml` (aa6206b): run `runs/20261206-151734_bolted_joint_penalty`, cmd.exe PID 20224,
-  three points at once, done about 16:30-17:30.
-- When each ends: score its predictions in the case header (CLAUDE.md order), commit the run, update BACKLOG rows 1/10,
-  pages 10 and 16 (portfolio), and the skill note in build-model calculix-contact.md.
+**Running:** nothing. Both of today's runs are scored and committed.
 
 **Decided 2026-12-06 15:05 (user):** pushed 62f29a4..81d284d; "Run all studies besides the 10hr one" (study 19 part
-2's step_mesh rerun is not run); start the ruff fixes.
+2's step_mesh rerun is not run); push now and start the ruff fixes.
 
-**Done 2026-12-05 (previous handoff):**
+**Done today:**
+- roller_fe_soft (run 20261206-151734, dab52f2, page 10 in 90d672cb): 3 E / h on the 0.08 mm point, mid-length 631.2
+  MPa, 0.53 % under 10 E / h; every point check passes (integral 1.36 %, Hertz 0.24 %, end smooth). 768.0 / 647.1 /
+  634.5 / 631.2 MPa at 250 / 50 / 10 / 3 E / h: each step about a quarter of the one before.
+- bolted_joint_penalty (run 20261206-151734, 85754804, page 16 uncommitted until this handoff's commit): 50 repeats
+  the published point exactly; 250: integral +12.8 % (50: 7.13 %), slip loads within 0.001 %. 10 E / h stalled into the
+  study's 4 h timeout (654 Newton iterations, an 8-iteration residual cycle; FAILURES.md): likely the stick slope (held
+  at 50 E / h) at 5 x the normal penalty. The contact-diameter metric returns the first unloaded node, so its drift over
+  the meshes was node spacing (slope to zero: 19.9 / 19.7 / 19.5 mm, 2-4 % from the VDI cone's 19.1).
+- Ruff: studies and models clean (fe04bf3, 8d393fae) and now linted in CI; scripts keeps 95 findings (dashboard's
+  files among them: coordinate first). studies/bolted_joint.py has a contact_integral check (aa6206b).
+- Skills: build-model calculix-contact.md (568e0f5, 85754804): judge 'soft enough' from the sequence of differences;
+  sweep the stick slope with the normal penalty; a contact edge from nodal pressures moves in whole nodes.
+- Leftover: `%TEMP%olted_myjkb2t4` (the stalled solve's work folder; its job.sta and job.cvg are in the run's
+  failure_tails), with the older temp folders below.
 
-**Done today (user, 2026-12-05: "ok yes push"; "absorb CMUs studies/skills ... start pruning and organizing our skills
-... then work through the action items"; "i agree with all of this including commits"):**
-- Pushed 42a18a7..62f29a4 (af7cf65, e6351c4, 7670c78 and the dashboard's page 10); tests and Pages green.
-- 2333546: `quick-calcs` and `design-review` skills from CMU BaratiLab's MIT library, a tested `calcs/` package (51
-  tests against fetched sources), requirements-report's hand-calculation format, frame-requirements slimmed (6a moved
-  to references/blind-validation.md), THIRD_PARTY_NOTICES.md, the approved CLAUDE.md line.
-- 4dc2802: ruff in CI on the clean folders (calcs, harness, validation, tests, excitation, tasks, local_llm); 182
-  findings left in studies, models and scripts (scripts: coordinate with the dashboard first).
-- Skill pruning (this commit): duplicates merged into one home each, contradictions settled (penalty by sweep; number
-  fields at most 20 characters; node limit 350 k; -overrideFile; crash reruns), notes the code enforces shortened.
-- Penalty survey of the other contact studies (in build-model calculix-contact.md): study 10 part 1's 2D roller shows
-  the same signature, but its published 0.02 mm point passes; the bolted joint's contact diameter (outermost loaded
-  radius, 50 E / h, no integral check) mixes mesh and penalty over its meshes; the O-ring checks its integral; the
-  bracket swept its penalty. Residual survey: heated_channel and cold_plate's failing runs are superseded by passing
-  revisions; study 19 part 2's step_mesh finest point kept only 500 iterations of log and no output history, so the
-  output-based check needs a rerun (about 10 h on one core).
+**For the dashboard session:** pages 10 and 16 changed (roller_fe_soft; bolted_joint_penalty). fig_roller_penalty could
+take the 3 E / h point as a fourth row.
 
 **Open for the user**
-- Study 10: the softer point is running; then the three contact meshes at 10 E / h if it shows 10 is soft enough.
-  Asked 15:20: their 0.045 mm point is itself a long solve (15 h 38 min at 50 E / h beside other runs; about 9-13 h
-  alone), so run 0.08 / 0.06 only, or all three?
+- Study 10: the finer contact meshes at 3 E / h, the penalty held at 7.9e6 N/mm^3 (factor 2.25 at 0.06 mm, 1.69 at
+  0.045, a scenario sweep; calculix-contact.md rule 4). Asked 19:25: 0.06 only (about 4-6 h, two meshes, no mesh
+  check) or 0.06 and 0.045 (0.045 about 9-13 h alone; with this run's 0.08 point, a three-mesh study)?
+- Bolted joint: rerun the 10 E / h point with the stick slope at 10 E / h too (about 1 h, one core), to test the stall's
+  cause and see whether a softer penalty brings the integral under 3 %. Low stakes (no verdict depends on it).
 - Study 19 part 2: rerun step_mesh's finest point (about 10 h, one core): not now (user, 15:05).
-- Local data: 11 untracked run folders (about 107 MB) and 5 solver temp folders in `%TEMP%` (about 370 MB). Delete only
+- Local data: 11 untracked run folders (about 107 MB) and 6 solver temp folders in `%TEMP%` (about 380 MB). Delete only
   on the user's OK.
 - The repo audit's six questions (REPO_AUDIT.md, "Questions for the user").
 
@@ -77,13 +72,13 @@ replaces it (CLAUDE.md, "Write handoff notes often"); the dashboard session keep
 **Stated limits, no work planned:** study 6, FSI2 amplitudes not mesh-converged; study 7, closed with open items
 (the 18 % flux excess: magnetisation level, settled by a fluxmeter test; client questions in
 `validation/motor_ornl/CLIENT_QUESTIONS.md`; ORNL's Fig. 13 check left for now, user 2026-11-23); study 10, the FE end
-not readable on roller_fe_fine's three meshes (the half-space's verified 617 MPa is the design number); study 19 part 3
-verified under the output-based criterion (the original residual target not reached).
+not readable at 50 E / h on roller_fe_fine's three meshes (the half-space's verified 617 MPa is the design number);
+study 19 part 3 verified under the output-based criterion (the original residual target not reached).
 
-**Uncommitted files:** none of this session's. Local commits 2333546, 4dc2802 and the pruning commit are not pushed.
+**Uncommitted files:** none of this session's after this commit.
 
-**Next, in order:** 1. push (needs the user's OK); 2. the user's calls above; 3. ruff findings in studies and models
-(then scripts, with the dashboard); 4. use design-review on a study's own drawings (a test of the new skill).
+**Next, in order:** 1. push (the user's 15:05 OK covers today's work); 2. the user's calls above; 3. ruff in scripts,
+with the dashboard; 4. use design-review on a study's own drawings (a test of the new skill).
 
 **Rules for this clone, beyond CLAUDE.md**
 - The dashboard session owns `site/`, `docs/`, `DASHBOARD.md`; in `scripts/`: `figkit.py`, `make_figures.py`,
